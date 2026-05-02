@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MTCRE Modul 3: VPN Tunneling</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #e74c3c;
+            --secondary: #3498db;
+            --success: #27ae60;
+            --bg: #f4f7f6;
+            --card-bg: #ffffff;
+            --text: #333;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+        header {
+            background: linear-gradient(135deg, var(--primary), #34495e);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        header h1 { margin: 0; font-size: 2.5rem; }
+        main {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 0 20px;
+        }
+        .card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border-left: 5px solid var(--secondary);
+        }
+        h2 { color: var(--primary); border-bottom: 2px solid #eee; padding-bottom: 10px; }
+
+        /* Navigation Tabs */
+        .nav-container {
+            display: flex;
+            justify-content: center;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .tab-btn {
+            padding: 15px 30px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--primary);
+            transition: all 0.3s ease;
+            border-bottom: 4px solid transparent;
+        }
+
+        .tab-btn:hover { background-color: #f0f0f0; }
+        .tab-btn.active { border-bottom-color: var(--accent); color: var(--accent); }
+
+        /* Main Content */
+        main {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 0 20px;
+        }
+
+        .section-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .section-content.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border-left: 5px solid var(--secondary);
+        }
+
+        h2 { color: var(--primary); border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        h3 { color: var(--secondary); margin-top: 1.5rem; }
+
+        /* Code Blocks */
+        pre {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 15px;
+            border-radius: 6px;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Monaco', monospace;
+        }
+        .cmd { color: #ce9178; } /* Command color */
+        .param { color: #9cdcfe; } /* Parameter color */
+
+        /* Quiz Styles */
+        .quiz-option {
+            display: block;
+            padding: 10px;
+            margin: 10px 0;
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .quiz-option:hover { background: #e9ecef; }
+        .quiz-option input { margin-right: 10px; }
+        
+        .btn-submit {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-top: 10px;
+        }
+        .btn-submit:hover { background: #c0392b; }
+
+        .result-box {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            display: none;
+            font-weight: bold;
+        }
+        .correct { background: #d4edda; color: #155724; }
+        .wrong { background: #f8d7da; color: #721c24; }
+
+        /* Sidebar Styles */
+        .sidebar {
+            height: 100%;
+            width: 250px;
+            position: fixed;
+            z-index: 200;
+            top: 0;
+            left: 0;
+            background-color: var(--primary);
+            overflow-x: hidden;
+            padding-top: 20px;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+            transform: translateX(0);
+            transition: transform 0.3s ease;
+        }
+        .sidebar a {
+            padding: 10px 15px;
+            text-decoration: none;
+            font-size: 1.1rem;
+            color: #bdc3c7;
+            display: block;
+            transition: 0.2s;
+        }
+        .sidebar a:hover, .sidebar a.active-link {
+            color: white;
+            background-color: var(--accent);
+        }
+        .sidebar .sidebar-title {
+            color: white;
+            font-size: 1.3rem;
+            padding: 0 15px 10px 15px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #4a627a;
+        }
+        /* Adjust main content for sidebar */
+        main, header {
+            margin-left: 250px;
+            transition: margin-left 0.3s ease;
+        }
+        
+        /* Prev/Next Navigation */
+        .page-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2rem;
+            padding: 1rem;
+            background: var(--card-bg);
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        .nav-btn {
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            color: white;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+        .prev-btn {
+            background-color: var(--secondary);
+        }
+        .prev-btn:hover {
+            background-color: #2980b9;
+        }
+        .next-btn {
+            background-color: var(--success);
+        }
+        .next-btn:hover {
+            background-color: #2ecc71;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2 class="sidebar-title">Daftar Modul</h2>
+        <a href="index.html">🏠 Home</a>
+        <a href="modul_1_static_routing.html">Modul 1: Static Routing</a>
+        <a href="modul_2_point_to_point.html">Modul 2: Point-to-Point</a>
+        <a href="modul_3_vpn_tunneling.html" class="active-link">Modul 3: VPN Tunneling</a>
+        <a href="modul_4_ospf_basic.html">Modul 4: OSPF Basic</a>
+        <a href="modul_5_ospf_advanced.html">Modul 5: OSPF Advanced</a>
+    </div>
+
+    <header>
+        <h1>MTCRE Learning Hub</h1>
+        <p>Modul 3: VPN Tunneling</p>
+    </header>
+
+    <div class="nav-container">
+        <button class="tab-btn active" onclick="openTab('materi')">📚 Materi</button>
+        <button class="tab-btn" onclick="openTab('lab')">💻 Lab Praktik</button>
+        <button class="tab-btn" onclick="openTab('kuis')">📝 Kuis</button>
+    </div>
+
+    <main>
+        <div id="materi" class="section-content active">
+            <div class="card">
+                <h2>1. Apa itu VPN dan Tunneling?</h2>
+                <p><strong>Virtual Private Network (VPN)</strong> adalah sebuah teknologi yang memungkinkan pembuatan koneksi aman dan terenkripsi melalui jaringan publik, seperti internet. Tujuannya adalah seolah-olah membuat "kabel pribadi" virtual di atas infrastruktur yang tidak aman.</p>
+                <p>Dasar dari VPN adalah <strong>tunneling</strong>. Tunneling adalah sebuah proses di mana sebuah paket data (payload) dibungkus (dienkapsulasi) di dalam paket data lain. Paket pembungkus ini yang kemudian berjalan di jaringan publik. Saat tiba di tujuan, paket pembungkus dibuka dan paket asli (payload) diteruskan ke tujuan akhirnya.</p>
+                
+                <div class="visual-box" style="background: #222; height: auto; padding: 1rem; text-align: center;">
+                    <svg width="90%" viewBox="0 0 400 150">
+                        <text x="200" y="15" text-anchor="middle" fill="#fff" font-size="10">Konsep Tunneling</text>
+                        
+                        <!-- PC A -->
+                        <rect x="10" y="60" width="50" height="30" rx="3" fill="#3498db" />
+                        <text x="35" y="80" text-anchor="middle" fill="white" font-size="10">PC A</text>
+                        <text x="35" y="100" text-anchor="middle" fill="#bdc3c7" font-size="9">192.168.1.10</text>
+
+                        <!-- Router A -->
+                        <rect x="80" y="55" width="60" height="40" rx="5" fill="#27ae60" />
+                        <text x="110" y="78" text-anchor="middle" fill="white" font-size="12">R-A</text>
+                        
+                        <!-- Internet -->
+                        <path d="M 140 75 C 180 35, 220 35, 260 75 C 220 115, 180 115, 140 75 Z" fill="#444" />
+                        <text x="200" y="78" text-anchor="middle" fill="white" font-size="12">Internet</text>
+                        
+                        <!-- Router B -->
+                        <rect x="260" y="55" width="60" height="40" rx="5" fill="#27ae60" />
+                        <text x="290" y="78" text-anchor="middle" fill="white" font-size="12">R-B</text>
+
+                        <!-- PC B -->
+                        <rect x="340" y="60" width="50" height="30" rx="3" fill="#3498db" />
+                        <text x="365" y="80" text-anchor="middle" fill="white" font-size="10">PC B</text>
+                        <text x="365" y="100" text-anchor="middle" fill="#bdc3c7" font-size="9">192.168.2.20</text>
+
+                        <!-- Tunnel Line -->
+                        <line x1="80" y1="75" x2="320" y2="75" stroke="rgba(231, 76, 60, 0.7)" stroke-width="20" stroke-dasharray="5 5"/>
+                        <text x="200" y="130" fill="white" font-size="10" text-anchor="middle">Paket dari PC A (private) dibungkus dan dikirim melalui tunnel di internet.</text>
+                    </svg>
+                </div>
+                
+                <h3>Tujuan Penggunaan VPN</h3>
+                <ul>
+                    <li><strong>Keamanan:</strong> Melindungi data dari penyadapan (eavesdropping) saat transit di jaringan publik dengan enkripsi.</li>
+                    <li><strong>Remote Access:</strong> Memungkinkan karyawan yang bekerja dari rumah atau di perjalanan untuk mengakses sumber daya di jaringan kantor pusat seolah-olah mereka berada di sana.</li>
+                    <li><strong>Site-to-Site:</strong> Menghubungkan dua atau lebih jaringan kantor di lokasi geografis yang berbeda menjadi satu jaringan privat yang utuh.</li>
+                    <li><strong>Bypass Geoblocking:</strong> Mengakses konten atau layanan yang dibatasi berdasarkan lokasi geografis.</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h2>2. Jenis-Jenis Tunnel di MikroTik</h2>
+                <p>RouterOS menyediakan berbagai macam protokol tunneling, masing-masing dengan karakteristiknya sendiri.</p>
+
+                <h3>Tunnel Tanpa Enkripsi (Plain Tunnels)</h3>
+                <p>Tunnel ini hanya melakukan enkapsulasi tanpa enkripsi. Cocok untuk menghubungkan jaringan yang sudah aman atau ketika performa lebih penting daripada kerahasiaan data.</p>
+                <ul>
+                    <li><strong>IPIP (IP in IP):</strong> Standar (RFC 2003), sangat ringan dan cepat. Hanya bisa membawa trafik IPv4. Paling sederhana dan overhead paling rendah.</li>
+                    <li><strong>EoIP (Ethernet over IP):</strong> Protokol proprietary MikroTik. Mampu membawa trafik Layer 2 (seperti frame Ethernet), sehingga seolah-olah kedua lokasi terhubung oleh kabel LAN yang sama. Bisa membawa IPv4, IPv6, dan protokol non-IP lainnya. Berguna untuk "menjembatani" dua lokasi secara transparan.</li>
+                    <li><strong>GRE (Generic Routing Encapsulation):</strong> Standar (RFC 2784), mirip IPIP tapi lebih fleksibel. Bisa membawa trafik IPv4, IPv6, dan lainnya. Sedikit lebih besar overhead-nya dibanding IPIP.</li>
+                </ul>
+
+                <h3>Tunnel dengan Enkripsi (Secure Tunnels)</h3>
+                <p>Tunnel ini memberikan enkapsulasi sekaligus enkripsi yang kuat, menjadikannya pilihan utama untuk VPN.</p>
+                <ul>
+                    <li><strong>PPTP (Point-to-Point Tunneling Protocol):</strong> Protokol lama, mudah dikonfigurasi, dan didukung hampir semua OS. <strong>Namun, dianggap tidak aman lagi</strong> karena enkripsinya (MPPE) sudah bisa dipecahkan. Sebaiknya dihindari.</li>
+                    <li><strong>L2TP (Layer 2 Tunneling Protocol):</strong> Sebenarnya tidak menyediakan enkripsi sendiri. L2TP biasanya dipasangkan dengan <strong>IPsec</strong> untuk memberikan keamanan (disebut L2TP/IPsec). Kombinasi ini sangat populer, aman, dan didukung luas oleh berbagai perangkat.</li>
+                    <li><strong>SSTP (Secure Socket Tunneling Protocol):</strong> Protokol proprietary Microsoft, sekarang juga ada di MikroTik. Menggunakan SSL/TLS (seperti HTTPS) untuk enkripsi. Sangat andal dalam menembus firewall karena berjalan di port TCP 443.</li>
+                    <li><strong>OpenVPN:</strong> Proyek open-source yang sangat populer, fleksibel, dan dianggap sangat aman. Menggunakan SSL/TLS. Bisa berjalan di atas UDP (lebih cepat) atau TCP (lebih andal).</li>
+                    <li><strong>IPsec (Internet Protocol Security):</strong> Bukan sekadar protokol, melainkan sebuah framework atau kumpulan protokol untuk mengamankan komunikasi IP. Sangat kuat, fleksibel, dan menjadi standar industri untuk VPN site-to-site. Bisa beroperasi dalam mode transport atau tunnel.</li>
+                </ul>
+                <p><strong>Rekomendasi:</strong> Untuk keamanan terbaik, gunakan <strong>IPsec (IKEv2)</strong>, <strong>L2TP/IPsec</strong>, atau <strong>OpenVPN</strong>.</p>
+            </div>
+            
+            <div class="card">
+                <h2>3. Site-to-Site vs Remote Access VPN</h2>
+                <p>Berdasarkan tujuan penggunaannya, VPN dapat dibagi menjadi dua skenario utama.</p>
+
+                <h3>Site-to-Site VPN</h3>
+                <p>Tujuan utamanya adalah untuk menghubungkan seluruh jaringan di satu lokasi ke seluruh jaringan di lokasi lain secara permanen. Contohnya menghubungkan LAN kantor pusat dengan LAN kantor cabang.</p>
+                <ul>
+                    <li>Router di setiap lokasi bertanggung jawab untuk membangun dan menjaga tunnel VPN.</li>
+                    <li>Perangkat di dalam LAN (PC, printer, server) tidak perlu tahu tentang adanya VPN. Mereka hanya mengirim trafik ke router, dan router yang meneruskannya melalui tunnel.</li>
+                    <li>Biasanya menggunakan <strong>IPsec</strong> atau <strong>GRE/EoIP over IPsec</strong>.</li>
+                </ul>
+                
+                <div class="visual-box" style="background: #222; height: auto; padding: 1rem; text-align: center;">
+                    <svg width="90%" viewBox="0 0 400 150">
+                        <text x="200" y="15" text-anchor="middle" fill="#fff" font-size="10">Site-to-Site VPN</text>
+                        <!-- Kantor A -->
+                        <rect x="10" y="40" width="120" height="70" rx="5" fill="rgba(44,62,80,0.5)" stroke="#3498db" />
+                        <text x="70" y="35" text-anchor="middle" fill="white">Kantor Pusat</text>
+                        <rect x="20" y="50" width="40" height="20" rx="2" fill="#3498db" /><text x="40" y="63" fill="white" font-size="8">LAN</text>
+                        <rect x="80" y="60" width="40" height="40" rx="5" fill="#27ae60" /><text x="100" y="82" fill="white" font-size="10">R-A</text>
+                        
+                        <!-- Kantor B -->
+                        <rect x="270" y="40" width="120" height="70" rx="5" fill="rgba(44,62,80,0.5)" stroke="#3498db" />
+                        <text x="330" y="35" text-anchor="middle" fill="white">Kantor Cabang</text>
+                        <rect x="280" y="60" width="40" height="40" rx="5" fill="#27ae60" /><text x="300" y="82" fill="white" font-size="10">R-B</text>
+                        <rect x="340" y="50" width="40" height="20" rx="2" fill="#3498db" /><text x="360" y="63" fill="white" font-size="8">LAN</text>
+                        
+                        <!-- Tunnel -->
+                        <line x1="120" y1="80" x2="280" y2="80" stroke="#e74c3c" stroke-width="3" stroke-dasharray="4"/>
+                        <text x="200" y="75" text-anchor="middle" fill="#e74c3c">IPsec Tunnel</text>
+                    </svg>
+                </div>
+
+                <h3>Remote Access VPN</h3>
+                <p>Tujuan utamanya adalah untuk memberikan akses ke jaringan internal bagi pengguna individu yang berada di luar kantor (remote). Contohnya karyawan yang bekerja dari rumah menggunakan laptopnya.</p>
+                <ul>
+                    <li>Pengguna menginstal software VPN client di laptop atau smartphone mereka.</li>
+                    <li>Koneksi VPN dibuat dari perangkat pengguna ke VPN server (biasanya router) di kantor.</li>
+                    <li>Setelah terhubung, pengguna mendapatkan IP address dari jaringan kantor dan bisa mengakses file server, printer, dll.</li>
+                    <li>Biasanya menggunakan <strong>L2TP/IPsec</strong>, <strong>SSTP</strong>, atau <strong>OpenVPN</strong>.</li>
+                </ul>
+            </div>
+            
+            <div class="card">
+                <h2>4. Mengenal IPsec Lebih Dalam</h2>
+                <p>IPsec adalah framework yang sangat kuat dan merupakan "standar emas" untuk VPN, terutama site-to-site. Memahami komponennya sangat penting.</p>
+
+                <h3>Komponen Utama IPsec</h3>
+                <ol>
+                    <li><strong>Authentication Header (AH):</strong> Memberikan jaminan <strong>integritas data</strong> (data tidak diubah di tengah jalan) dan <strong>autentikasi</strong> (data benar-benar datang dari pengirim yang sah). <strong>AH tidak menyediakan enkripsi/kerahasiaan.</strong></li>
+                    <li><strong>Encapsulating Security Payload (ESP):</strong> Memberikan <strong>integritas</strong>, <strong>autentikasi</strong>, dan yang terpenting, <strong>enkripsi (kerahasiaan)</strong> data. Karena menyediakan semua layanan keamanan, ESP hampir selalu digunakan.</li>
+                    <li><strong>Internet Key Exchange (IKE):</strong> Protokol yang bertugas untuk negosiasi parameter keamanan dan pertukaran kunci secara otomatis dan aman. IKE inilah yang membangun "terowongan" sebelum data bisa lewat.</li>
+                </ol>
+
+                <h3>Fase Negosiasi IKE</h3>
+                <p>Proses membangun tunnel IPsec terjadi dalam dua fase:</p>
+                <ul>
+                    <li><strong>IKE Phase 1 (ISAKMP SA):</strong>
+                        <ul>
+                            <li>Tujuan: Membangun sebuah channel yang aman dan terautentikasi antara dua peer VPN (router).</li>
+                            <li>Proses: Kedua router saling bertukar informasi, menyetujui proposal enkripsi/hashing (misal: AES-256, SHA256), dan menggunakan metode Diffie-Hellman untuk menghasilkan kunci rahasia bersama. Autentikasi dilakukan menggunakan <em>pre-shared key</em> atau sertifikat digital.</li>
+                            <li>Hasil: Terbentuknya <em>Security Association</em> (SA) untuk manajemen koneksi, biasa disebut ISAKMP SA.</li>
+                        </ul>
+                    </li>
+                    <li><strong>IKE Phase 2 (IPsec SA):</strong>
+                        <ul>
+                            <li>Tujuan: Menggunakan channel aman dari Phase 1 untuk menegosiasikan parameter keamanan bagi data aktual yang akan lewat.</li>
+                            <li>Proses: Kedua router menyetujui proposal keamanan untuk protokol ESP atau AH. Di sini mereka menentukan enkripsi dan algoritma hash yang akan digunakan untuk melindungi data pengguna.</li>
+                            <li>Hasil: Terbentuknya sepasang <em>Security Association</em> untuk data (satu untuk inbound, satu untuk outbound), biasa disebut IPsec SA.</li>
+                        </ul>
+                    </li>
+                </ul>
+                <p>Setelah Phase 2 selesai, tunnel IPsec siap digunakan dan trafik data bisa mulai mengalir secara aman.</p>
+            </div>
+        </div>
+        <div id="lab" class="section-content">
+            <div class="card" style="border-left-color: var(--success);">
+                <h2>Lab 1: Site-to-Site VPN (EoIP over IPsec)</h2>
+                <p><strong>Tujuan:</strong> Menghubungkan dua LAN di lokasi berbeda secara transparan (Layer 2) menggunakan EoIP yang diamankan dengan IPsec. Hasilnya, kedua LAN akan berada dalam satu segmen broadcast yang sama.</p>
+                
+                <div class="visual-box" style="background: #222; height: auto; padding: 1rem; text-align: center;">
+                    <p style="color:white; font-size: 12px;">Topologi Lab Site-to-Site</p>
+                    <svg width="95%" viewBox="0 0 500 180">
+                        <!-- Kantor A -->
+                        <rect x="10" y="40" width="140" height="100" rx="5" fill="rgba(44,62,80,0.5)" stroke="#3498db" />
+                        <text x="80" y="35" text-anchor="middle" fill="white">Kantor Pusat (A)</text>
+                        <text x="80" y="155" text-anchor="middle" fill="white" font-size="10">LAN: 192.168.10.0/24</text>
+                        <rect x="20" y="70" width="50" height="40" rx="5" fill="#27ae60" /><text x="45" y="92" fill="white" font-size="10">R-A</text>
+                        <text x="45" y="65" fill="white" font-size="9">IP Publik: 1.1.1.1</text>
+                        <rect x="80" y="80" width="60" height="20" rx="2" fill="#3498db" /><text x="110" y="93" fill="white" font-size="8">LAN A</text>
+                        <line x1="70" y1="90" x2="80" y2="90" stroke="white" />
+
+                        <!-- Kantor B -->
+                        <rect x="350" y="40" width="140" height="100" rx="5" fill="rgba(44,62,80,0.5)" stroke="#3498db" />
+                        <text x="420" y="35" text-anchor="middle" fill="white">Kantor Cabang (B)</text>
+                        <text x="420" y="155" text-anchor="middle" fill="white" font-size="10">LAN: 192.168.10.0/24</text>
+                        <rect x="430" y="70" width="50" height="40" rx="5" fill="#27ae60" /><text x="455" y="92" fill="white" font-size="10">R-B</text>
+                        <text x="455" y="65" fill="white" font-size="9">IP Publik: 2.2.2.2</text>
+                        <rect x="360" y="80" width="60" height="20" rx="2" fill="#3498db" /><text x="390" y="93" fill="white" font-size="8">LAN B</text>
+                        <line x1="420" y1="90" x2="430" y2="90" stroke="white" />
+                        
+                        <!-- Tunnel -->
+                        <text x="250" y="60" text-anchor="middle" fill="#e74c3c">IPsec Tunnel</text>
+                        <line x1="70" y1="90" x2="430" y2="90" stroke="#e74c3c" stroke-width="3" />
+                        <text x="250" y="95" text-anchor="middle" fill="white" font-size="9">(Enkripsi)</text>
+                        <text x="250" y="120" text-anchor="middle" fill="#3498db">EoIP Tunnel</text>
+                        <line x1="70" y1="90" x2="430" y2="90" stroke="#3498db" stroke-width="15" stroke-opacity="0.3" />
+                        <text x="250" y="135" text-anchor="middle" fill="white" font-size="9">(Layer 2 Bridge)</text>
+                    </svg>
+                </div>
+
+                <p><strong>Asumsi:</strong> Router A punya IP publik 1.1.1.1 dan Router B punya 2.2.2.2. LAN di kedua sisi akan memakai segmen IP yang sama.</p>
+
+                <h4>Langkah 1: Konfigurasi IPsec (Kedua Router)</h4>
+                <p>IPsec akan membuat jalur aman. Konfigurasi ini identik di kedua router.</p>
+                <pre><code><span class="cmd"># 1. IPsec Proposal (Algoritma Enkripsi)</span>
+<span class="cmd">/ip ipsec proposal</span>
+<span class="cmd">set</span> [ <span class="param">find default=yes</span> ] <span class="param">auth-algorithms</span>=sha256 <span class="param">enc-algorithms</span>=aes-128-cbc
+
+<span class="cmd"># 2. IPsec Peer (Siapa teman kita) - Di Router A</span>
+<span class="cmd">/ip ipsec peer</span>
+<span class="cmd">add</span> <span class="param">address</span>=2.2.2.2 <span class="param">secret</span>=rahasia-banget
+<span class="cmd"># Di Router B, address-nya adalah 1.1.1.1</span>
+
+<span class="cmd"># 3. IPsec Policy (Trafik apa yang dienkripsi)</span>
+<span class="cmd">/ip ipsec policy</span>
+<span class="cmd">add</span> <span class="param">src-address</span>=1.1.1.1 <span class="param">dst-address</span>=2.2.2.2 <span class="param">tunnel</span>=yes <span class="param">protocol</span>=gre <span class="param">action</span>=encrypt
+<span class="cmd"># Di Router B, src-address=2.2.2.2 dan dst-address=1.1.1.1</span>
+<span class="cmd"># Kenapa protocol=gre? Karena EoIP dibungkus dalam GRE oleh MikroTik.</span></code></pre>
+                
+                <h4>Langkah 2: Konfigurasi EoIP Tunnel (Kedua Router)</h4>
+                <pre><code><span class="cmd"># Di Router A</span>
+<span class="cmd">/interface eoip</span>
+<span class="cmd">add</span> <span class="param">name</span>=eoip-to-B <span class="param">remote-address</span>=2.2.2.2 <span class="param">tunnel-id</span>=10
+
+<span class="cmd"># Di Router B</span>
+<span class="cmd">/interface eoip</span>
+<span class="cmd">add</span> <span class="param">name</span>=eoip-to-A <span class="param">remote-address</span>=1.1.1.1 <span class="param">tunnel-id</span>=10</code></pre>
+
+                <h4>Langkah 3: Membuat Bridge (Kedua Router)</h4>
+                <p>Kita akan bridge interface LAN (misal `ether2`) dengan tunnel EoIP.</p>
+                <pre><code><span class="cmd"># Di Router A</span>
+<span class="cmd">/interface bridge</span>
+<span class="cmd">add</span> <span class="param">name</span>=bridge-lan
+<span class="cmd">/interface bridge port</span>
+<span class="cmd">add</span> <span class="param">bridge</span>=bridge-lan <span class="param">interface</span>=ether2 <span class="cmd_comment"># Interface ke LAN A</span>
+<span class="cmd">add</span> <span class="param">bridge</span>=bridge-lan <span class="param">interface</span>=eoip-to-B
+
+<span class="cmd"># Di Router B</span>
+<span class="cmd">/interface bridge</span>
+<span class="cmd">add</span> <span class="param">name</span>=bridge-lan
+<span class="cmd">/interface bridge port</span>
+<span class="cmd">add</span> <span class="param">bridge</span>=bridge-lan <span class="param">interface</span>=ether2 <span class="cmd_comment"># Interface ke LAN B</span>
+<span class="cmd">add</span> <span class="param">bridge</span>=bridge-lan <span class="param">interface</span>=eoip-to-A</code></pre>
+
+                <h4>Langkah 4: Verifikasi</h4>
+                <ol>
+                    <li>Pasang PC di LAN A dan PC di LAN B. Beri IP 192.168.10.10/24 di PC A dan 192.168.10.20/24 di PC B.</li>
+                    <li>Coba ping dari PC A ke PC B. Jika berhasil, bridge Layer 2 Anda sudah berjalan di atas tunnel IPsec.</li>
+                    <li>Di MikroTik, cek status IPsec: `/ip ipsec active-peers print` dan `/ip ipsec installed-sa print`. Seharusnya ada peer yang aktif dan SA yang terpasang.</li>
+                </ol>
+            </div>
+
+            <div class="card" style="border-left-color: var(--success);">
+                <h2>Lab 2: Remote Access VPN (L2TP/IPsec)</h2>
+                <p><strong>Tujuan:</strong> Mengkonfigurasi router kantor agar karyawan bisa terhubung dari mana saja (misal: dari rumah) menggunakan VPN client bawaan Windows/macOS/Android.</p>
+                
+                <h4>Langkah 1: Aktifkan L2TP Server</h4>
+                <pre><code><span class="cmd">/interface l2tp-server server</span>
+<span class="cmd">set</span> <span class="param">enabled</span>=yes <span class="param">use-ipsec</span>=yes <span class="param">ipsec-secret</span>=rahasia-vpn-kantor</code></pre>
+                <p>Parameter `use-ipsec=yes` sangat penting, ini memaksa client untuk menggunakan enkripsi IPsec.</p>
+                
+                <h4>Langkah 2: Buat IP Pool</h4>
+                <p>Kita siapkan rentang IP yang akan diberikan kepada client VPN saat mereka terhubung.</p>
+                <pre><code><span class="cmd">/ip pool</span>
+<span class="cmd">add</span> <span class="param">name</span>=pool-vpn <span class="param">ranges</span>=192.168.89.10-192.168.89.50</code></pre>
+
+                <h4>Langkah 3: Buat PPP Profile</h4>
+                <p>Profile mendefinisikan parameter koneksi, seperti IP address lokal (router) dan IP pool untuk remote.</p>
+                <pre><code><span class="cmd">/ppp profile</span>
+<span class="cmd">add</span> <span class="param">name</span>=profile-vpn <span class="param">local-address</span>=192.168.89.1 <span class="param">remote-address</span>=pool-vpn</code></pre>
+
+                <h4>Langkah 4: Buat User VPN</h4>
+                <p>Buat username dan password untuk karyawan yang akan terhubung.</p>
+                <pre><code><span class="cmd">/ppp secret</span>
+<span class="cmd">add</span> <span class="param">name</span>=user1 <span class="param">password</span>=pass-user1 <span class="param">service</span>=l2tp <span class="param">profile</span>=profile-vpn</code></pre>
+                
+                <h4>Langkah 5: Firewall</h4>
+                <p>Pastikan Anda membuka port yang diperlukan di firewall (jika ada filter input). L2TP/IPsec butuh port UDP 500, 4500, dan protokol ESP (50).</p>
+                <pre><code><span class="cmd">/ip firewall filter</span>
+<span class="cmd">add</span> <span class="param">chain</span>=input <span class="param">protocol</span>=udp <span class="param">dst-port</span>=500,4500 <span class="param">action</span>=accept
+<span class="cmd">add</span> <span class="param">chain</span>=input <span class="param">protocol</span>=ipsec-esp <span class="param">action</span>=accept</code></pre>
+
+                <h4>Langkah 6: Verifikasi</h4>
+                <ol>
+                    <li>Gunakan perangkat Anda (Windows, macOS, Android, iOS).</li>
+                    <li>Buat koneksi VPN baru. Pilih tipe <strong>L2TP/IPsec with pre-shared key</strong>.</li>
+                    <li>Masukkan IP publik router kantor sebagai server address, username `user1`, password `pass-user1`, dan pre-shared key `rahasia-vpn-kantor`.</li>
+                    <li>Hubungkan. Jika berhasil, perangkat Anda akan mendapatkan IP dari `pool-vpn` (misal 192.168.89.50).</li>
+                    <li>Coba akses sumber daya di LAN kantor, misalnya ping ke server lokal.</li>
+                    <li>Di MikroTik, Anda bisa lihat client yang aktif di menu `/interface l2tp-server` dan `/ppp active-connections`.</li>
+                </ol>
+            </div>
+
+            <div class="card" style="border-left-color: var(--success);">
+                <h2>Lab 3: L2TP Client (Router-as-Client)</h2>
+                <p><strong>Tujuan:</strong> Mengkonfigurasi sebuah router MikroTik (misalnya di cabang atau rumah) untuk terhubung sebagai client ke L2TP server di kantor pusat. Ini berguna untuk skenario site-to-site di mana client memiliki IP publik dinamis.</p>
+
+                <h4>Topologi</h4>
+                <p>Kita akan menggunakan L2TP server dari Lab 2 sebagai tujuan. Router baru (Router C) akan menjadi client.</p>
+
+                <div class="visual-box" style="background: #222; height: auto; padding: 1rem; text-align: center;">
+                    <svg width="90%" viewBox="0 0 400 150">
+                        <text x="200" y="15" text-anchor="middle" fill="#fff" font-size="10">Router-to-Site VPN</text>
+                        <!-- Kantor Pusat -->
+                        <rect x="10" y="40" width="120" height="70" rx="5" fill="rgba(44,62,80,0.5)" stroke="#3498db" />
+                        <text x="70" y="35" text-anchor="middle" fill="white">Kantor Pusat</text>
+                        <rect x="20" y="60" width="40" height="40" rx="5" fill="#27ae60" /><text x="40" y="82" fill="white" font-size="10">L2TP Server</text>
+                        
+                        <!-- Router Client -->
+                        <rect x="270" y="40" width="120" height="70" rx="5" fill="rgba(44,62,80,0.5)" stroke="#e67e22" />
+                        <text x="330" y="35" text-anchor="middle" fill="white">Router Client (Rumah)</text>
+                        <rect x="280" y="60" width="40" height="40" rx="5" fill="#c0392b" /><text x="300" y="82" fill="white" font-size="10">L2TP Client</text>
+                        <rect x="340" y="50" width="40" height="20" rx="2" fill="#3498db" /><text x="360" y="63" fill="white" font-size="8">LAN Rumah</text>
+                        <line x1="320" y1="70" x2="340" y2="60" stroke="white" />
+                        
+                        <!-- Tunnel -->
+                        <line x1="60" y1="80" x2="280" y2="80" stroke="#e74c3c" stroke-width="3" stroke-dasharray="4"/>
+                        <text x="170" y="75" text-anchor="middle" fill="#e74c3c">L2TP/IPsec</text>
+                    </svg>
+                </div>
+                
+                <h4>Langkah 1: Konfigurasi L2TP Client di Router C</h4>
+                <p>Di router yang akan menjadi client (Router C):</p>
+                <pre><code><span class="cmd">/interface l2tp-client</span>
+<span class="cmd">add</span> <span class="param">name</span>=l2tp-to-office <span class="param">connect-to</span>=1.1.1.1 <span class="cmd">\# IP Publik L2TP Server</span> \
+    <span class="param">user</span>=user1 <span class="param">password</span>=pass-user1 <span class="param">use-ipsec</span>=yes <span class="param">ipsec-secret</span>=rahasia-vpn-kantor</code></pre>
+                <ul>
+                    <li><strong>connect-to:</strong> IP publik dari L2TP server (router kantor pusat).</li>
+                    <li><strong>user/password:</strong> Akun yang dibuat di `/ppp secret` pada server.</li>
+                    <li><strong>use-ipsec:</strong> `yes` untuk enkripsi.</li>
+                    <li><strong>ipsec-secret:</strong> Harus cocok dengan yang ada di server.</li>
+                </ul>
+
+                <h4>Langkah 2: Verifikasi Koneksi</h4>
+                <p>Setelah konfigurasi ditambahkan, interface `l2tp-to-office` akan mencoba terhubung. Cek statusnya.</p>
+                <pre><code><span class="cmd">/interface l2tp-client print</span>
+<span class="cmd">Flags: R - running</span> 
+ <span class="cmd">0 R name="l2tp-to-office" ... status="connected"</span></code></pre>
+                <p>Jika `status="connected"`, berarti tunnel sudah terbentuk. Router Anda juga akan mendapatkan IP address dari pool VPN server.</p>
+                <pre><code><span class="cmd">/ip address print</span>
+<span class="cmd">Flags: D - DYNAMIC</span> 
+ <span class="cmd">#   ADDRESS            NETWORK         INTERFACE</span>
+ <span class="cmd">...</span>
+ <span class="cmd">3 D 192.168.89.50/32   192.168.89.1    l2tp-to-office</span></code></pre>
+
+                 <h4>Langkah 3: Menambahkan Route</h4>
+                 <p>Meskipun sudah terhubung, LAN di belakang Router C belum bisa berkomunikasi dengan LAN di kantor pusat. Kita perlu menambahkan static route.</p>
+                 <p>Asumsikan LAN kantor pusat adalah `192.168.10.0/24`.</p>
+                 <pre><code><span class="cmd">/ip route</span>
+<span class="cmd">add</span> <span class="param">dst-address</span>=192.168.10.0/24 <span class="param">gateway</span>=l2tp-to-office</code></pre>
+                <p>Dengan route ini, semua trafik dari Router C yang ditujukan ke LAN kantor akan dilewatkan melalui tunnel L2TP.</p>
+                
+                <h4>Langkah 4: Verifikasi Akhir</h4>
+                <p>Dari PC di belakang Router C, coba ping ke sebuah server di LAN kantor pusat (misal 192.168.10.1). Jika berhasil, koneksi router-to-site Anda telah sukses.</p>
+            </div>
+        </div>
+        <div id="kuis" class="section-content">
+            <div class="card" style="border-left-color: var(--accent);">
+                <h2>Uji Pemahaman</h2>
+                <p>Jawablah pertanyaan berikut untuk menguji pemahaman Anda tentang VPN dan Tunneling.</p>
+
+                <form id="quizForm">
+                    <!-- Soal 1 -->
+                    <div class="question-block">
+                        <h3>1. Protokol tunnel manakah yang beroperasi di Layer 2 dan memungkinkan bridging transparan antara dua lokasi?</h3>
+                        <label class="quiz-option"><input type="radio" name="q1" value="a"> IPIP</label>
+                        <label class="quiz-option"><input type="radio" name="q1" value="b"> GRE</label>
+                        <label class="quiz-option"><input type="radio" name="q1" value="c"> EoIP</label>
+                    </div>
+
+                    <!-- Soal 2 -->
+                    <div class="question-block">
+                        <h3>2. Mengapa PPTP tidak direkomendasikan lagi untuk penggunaan di lingkungan produksi?</h3>
+                        <label class="quiz-option"><input type="radio" name="q2" value="a"> Karena lambat dan memiliki overhead tinggi.</label>
+                        <label class="quiz-option"><input type="radio" name="q2" value="b"> Karena enkripsinya (MPPE) sudah dianggap tidak aman dan dapat dipecahkan.</label>
+                        <label class="quiz-option"><input type="radio" name="q2" value="c"> Karena hanya didukung oleh perangkat MikroTik.</label>
+                    </div>
+
+                    <!-- Soal 3 -->
+                    <div class="question-block">
+                        <h3>3. Anda ingin menghubungkan LAN kantor pusat dengan LAN kantor cabang agar kedua jaringan bisa saling berkomunikasi. Skenario VPN apa yang paling tepat?</h3>
+                        <label class="quiz-option"><input type="radio" name="q3" value="a"> Remote Access VPN</label>
+                        <label class="quiz-option"><input type="radio" name="q3" value="b"> Site-to-Site VPN</label>
+                        <label class="quiz-option"><input type="radio" name="q3" value="c"> Clientless VPN</label>
+                    </div>
+                    
+                    <!-- Soal 4 -->
+                    <div class="question-block">
+                        <h3>4. Protokol apa yang paling sering dipasangkan dengan L2TP untuk memberikan enkripsi?</h3>
+                        <label class="quiz-option"><input type="radio" name="q4" value="a"> SSL/TLS</label>
+                        <label class="quiz-option"><input type="radio" name="q4" value="b"> IPsec</label>
+                        <label class="quiz-option"><input type="radio" name="q4" value="c"> PPTP</label>
+                    </div>
+
+                    <!-- Soal 5 -->
+                    <div class="question-block">
+                        <h3>5. Apa tujuan utama dari IKE Phase 1 dalam negosiasi IPsec?</h3>
+                        <label class="quiz-option"><input type="radio" name="q5" value="a"> Menegosiasikan parameter enkripsi untuk trafik data pengguna.</label>
+                        <label class="quiz-option"><input type="radio" name="q5" value="b"> Membangun sebuah channel yang aman dan terautentikasi untuk melindungi negosiasi selanjutnya.</label>
+                        <label class="quiz-option"><input type="radio" name="q5" value="c"> Mengirim data pengguna secara langsung.</label>
+                    </div>
+
+                    <!-- Soal 6 -->
+                    <div class="question-block">
+                        <h3>6. Manakah komponen IPsec yang menyediakan enkripsi/kerahasiaan data?</h3>
+                        <label class="quiz-option"><input type="radio" name="q6" value="a"> Authentication Header (AH)</label>
+                        <label class="quiz-option"><input type="radio" name="q6" value="b"> Encapsulating Security Payload (ESP)</label>
+                        <label class="quiz-option"><input type="radio" name="q6" value="c"> Internet Key Exchange (IKE)</label>
+                    </div>
+                    
+                    <!-- Soal 7 -->
+                    <div class="question-block">
+                        <h3>7. Seorang karyawan ingin mengakses file server di kantor dari laptopnya saat bekerja dari rumah. Skenario VPN apa yang paling sesuai?</h3>
+                        <label class="quiz-option"><input type="radio" name="q7" value="a"> Site-to-Site VPN</label>
+                        <label class="quiz-option"><input type="radio" name="q7" value="b"> Remote Access VPN</label>
+                        <label class="quiz-option"><input type="radio" name="q7" value="c"> Bridge VPN</label>
+                    </div>
+
+                    <button type="button" class="btn-submit" onclick="checkQuiz()">Cek Jawaban</button>
+                </form>
+
+                <div id="quizResult" class="result-box"></div>
+            </div>
+        </div>
+
+        <div class="page-nav">
+            <a href="modul_2_point_to_point.html" class="nav-btn prev-btn">⬅️ Kembali ke Modul 2</a>
+            <a href="modul_4_ospf_basic.html" class="nav-btn next-btn">Lanjut ke Modul 4 ➡️</a>
+        </div>
+    </main>
+
+<script>
+    function openTab(tabName) {
+        const contents = document.querySelectorAll('.section-content');
+        contents.forEach(content => content.classList.remove('active'));
+        const buttons = document.querySelectorAll('.tab-btn');
+        buttons.forEach(btn => btn.classList.remove('active'));
+        document.getElementById(tabName).classList.add('active');
+        event.currentTarget.classList.add('active');
+    }
+
+    // Quiz Logic
+    function checkQuiz() {
+        const answers = {
+            q1: 'c',
+            q2: 'b',
+            q3: 'b',
+            q4: 'b',
+            q5: 'b',
+            q6: 'b',
+            q7: 'b'
+        };
+        
+        let score = 0;
+        const total = Object.keys(answers).length;
+        const form = document.getElementById('quizForm');
+        const formData = new FormData(form);
+        
+        for (const [question, correctAnswer] of Object.entries(answers)) {
+            const userAnswer = formData.get(question);
+            const questionBlock = form.querySelector(`input[name="${question}"]`).closest('.question-block');
+            // reset style
+            questionBlock.style.border = 'none';
+
+            if (userAnswer === correctAnswer) {
+                score++;
+            } else {
+                questionBlock.style.border = '2px solid var(--accent)';
+            }
+        }
+
+        const resultBox = document.getElementById('quizResult');
+        resultBox.style.display = 'block';
+        
+        if(score === total) {
+            resultBox.className = 'result-box correct';
+            resultBox.innerHTML = `Luar biasa! Skor Anda ${score}/${total}. Pemahaman Anda sangat baik.`;
+        } else {
+            resultBox.className = 'result-box wrong';
+            resultBox.innerHTML = `Skor Anda ${score}/${total}. Perhatikan kembali pertanyaan yang ditandai merah dan pelajari materinya.`;
+        }
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>3. Bridge | MikroTik Master</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
+    <script>
+      function toggleAnswer(id) {
+        var x = document.getElementById(id);
+        if (!x) return;
+        var btn = document.querySelector("[onclick*=\"toggleAnswer('" + id + "')\"]") || document.activeElement;
+        var isHidden = x.classList.contains("hidden");
+        if (isHidden) {
+          x.classList.remove("hidden");
+          x.setAttribute("aria-hidden", "false");
+          x.setAttribute("tabindex", "-1");
+          if (btn && btn.tagName)
+            try {
+              btn.setAttribute("aria-expanded", "true");
+            } catch (e) {}
+          try {
+            x.focus();
+          } catch (e) {}
+        } else {
+          x.classList.add("hidden");
+          x.setAttribute("aria-hidden", "true");
+          if (btn && btn.tagName)
+            try {
+              btn.setAttribute("aria-expanded", "false");
+            } catch (e) {}
+        }
+      }
+      document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll(".answer-box").forEach(function (el) {
+          if (el.classList.contains("hidden")) el.setAttribute("aria-hidden", "true");
+        });
+      });
+      function toggleSidebar() {
+        const sidebar = document.getElementById("sidebar");
+        sidebar.classList.toggle("-translate-x-full");
+      }
+    </script>
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: #f8fafc;
+        color: #334155;
+      }
+      .nav-link:hover {
+        background-color: #1e293b;
+        color: white;
+      }
+      .code-box {
+        background: #1e293b;
+        color: #34d399;
+        padding: 1.5rem;
+        border-radius: 0.5rem;
+        font-family: monospace;
+        overflow-x: auto;
+        margin-bottom: 1.5rem;
+        border-left: 4px solid #10b981;
+        font-size: 0.85rem;
+      }
+      .section-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin: 3rem 0 1.5rem;
+        border-bottom: 2px solid #e2e8f0;
+        padding-bottom: 0.5rem;
+      }
+      .section-icon {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        background: #e0e7ff;
+        color: #4338ca;
+        font-size: 1.2rem;
+      }
+      h2 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin: 0;
+      }
+      h3 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #334155;
+        margin-top: 1.5rem;
+        margin-bottom: 0.75rem;
+      }
+      ul,
+      ol {
+        margin-bottom: 1rem;
+        padding-left: 1.5rem;
+      }
+      ul {
+        list-style-type: disc;
+      }
+      ol {
+        list-style-type: decimal;
+      }
+      p {
+        margin-bottom: 1rem;
+        line-height: 1.7;
+      }
+
+      /* Visual Diagrams */
+      .diagram-container {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 0.75rem;
+        padding: 2rem;
+        margin: 2rem 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 2rem;
+      }
+      .device-node {
+        background: #f1f5f9;
+        border: 2px solid #cbd5e1;
+        padding: 1rem;
+        border-radius: 8px;
+        text-align: center;
+        min-width: 100px;
+        font-weight: bold;
+        font-size: 0.8rem;
+      }
+
+      /* Quiz */
+      .quiz-card {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 0.5rem;
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+        transition: all 0.2s;
+      }
+      .quiz-card:hover {
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        border-color: #cbd5e1;
+      }
+      .quiz-btn {
+        background-color: #4f46e5;
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 0.375rem;
+        font-size: 0.875rem;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+      .quiz-btn:hover {
+        background-color: #4338ca;
+      }
+      .answer-box {
+        margin-top: 1rem;
+        padding: 1rem;
+        background-color: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        border-radius: 0.375rem;
+        color: #166534;
+      }
+
+      /* OSI Layer Specifics */
+      .layer-box {
+        transition: transform 0.2s;
+        cursor: default;
+      }
+      .layer-box:hover {
+        transform: scale(1.02);
+        z-index: 10;
+      }
+      .flow-arrow {
+        width: 2px;
+        height: 100%;
+        background: #cbd5e1;
+        position: absolute;
+        left: -20px;
+        top: 0;
+      }
+      .flow-arrow::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: -4px;
+        width: 10px;
+        height: 10px;
+        background: #cbd5e1;
+        border-radius: 50%;
+      }
+      .flow-arrow::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -4px;
+        width: 10px;
+        height: 10px;
+        background: #cbd5e1;
+        border-radius: 50%;
+      }
+    </style>
+  </head>
+  <body class="flex h-screen overflow-hidden">
+    <aside id="sidebar" class="bg-gray-900 w-64 flex-shrink-0 fixed inset-y-0 left-0 transform -translate-x-full md:relative md:translate-x-0 transition-transform duration-200 z-50 flex flex-col h-full border-r border-gray-800">
+      <div class="h-16 flex items-center px-6 bg-gray-950 border-b border-gray-800">
+        <i class="fas fa-network-wired text-red-500 text-xl mr-3"></i>
+        <span class="text-white font-bold text-lg">MikroTik<span class="text-red-500">Master</span></span>
+      </div>
+      <div class="flex-1 overflow-y-auto py-4 space-y-1 custom-scrollbar">
+        <div class="px-6 mb-2 text-xs font-bold text-gray-500 uppercase tracking-wider mt-4">Main Menu</div>
+
+        <a href="index.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-th-large text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          Dashboard
+        </a>
+
+        <div class="px-6 mt-6 mb-2 text-xs font-bold text-gray-500 uppercase tracking-wider">Modul 0: Pre-request</div>
+
+        <a href="fundamental.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-cube text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          Fundamental Net
+        </a>
+
+        <a href="osi_module.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-layer-group text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          OSI Layer Model
+        </a>
+
+        <a href="ip_module.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-globe text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          IP & Subnetting
+        </a>
+
+        <a href="mac_module.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-fingerprint text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          MAC Address
+        </a>
+
+        <div class="px-6 mt-6 mb-2 text-xs font-bold text-gray-500 uppercase tracking-wider">Modul MTCNA</div>
+
+        <a href="mtcna_module.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-power-off text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          1. Intro & Mgmt
+        </a>
+
+        <a href="mtcna_dhcp.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-server text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          2. DHCP & ARP
+        </a>
+
+        <a href="mtcna_bridge.html" class="block px-6 py-3 text-sm font-medium bg-gray-800 text-white border-r-4 border-red-500 transition-all group">
+          <i class="fas fa-random text-red-500 w-6 text-center mr-2"></i>
+          3. Bridging
+        </a>
+
+        <a href="mtcna_routing.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-route text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          4. Routing
+        </a>
+
+        <a href="mtcna_wireless.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-wifi text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          5. Wireless
+        </a>
+
+        <a href="mtcna_firewall.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-shield-alt text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          6. Firewall
+        </a>
+
+        <a href="mtcna_qos.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-tachometer-alt text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          7. QoS
+        </a>
+
+        <a href="mtcna_tunnel.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-archway text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          8. Tunnels
+        </a>
+      </div>
+      <div class="p-4 bg-gray-950 border-t border-gray-800 text-xs text-gray-500 text-center">&copy; 2026 Edisi Lengkap V3</div>
+    </aside>
+
+    <div class="flex-1 flex flex-col h-full overflow-hidden relative">
+      <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6 md:px-8 z-40 shadow-sm">
+        <button onclick="toggleSidebar()" class="md:hidden text-gray-600"><i class="fas fa-bars text-xl"></i></button>
+        <div class="text-sm font-medium text-gray-500 hidden md:block"><i class="fas fa-graduation-cap mr-2"></i> Learning Path: MTCNA Certification</div>
+        <a href="index.html" class="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-200"><i class="fas fa-th-large mr-2"></i> Dashboard</a>
+      </header>
+      <main class="flex-1 overflow-y-auto p-6 md:p-10 bg-gray-50">
+        <div class="max-w-5xl mx-auto">
+          <div class="border-b pb-6 mb-8">
+            <span class="bg-blue-100 text-blue-800 text-xs font-bold px-3 py-1 rounded-full uppercase mb-2 inline-block">Modul 3</span>
+            <h1 class="text-4xl font-bold text-gray-900">Bridging</h1>
+          </div>
+          <div class="section-header">
+            <div class="section-icon"><i class="fas fa-book-open"></i></div>
+            <h2 class="text-2xl font-bold">Materi</h2>
+          </div>
+          <p>Mengubah Router menjadi Switch (L2). Gabung interface jadi satu segmen.</p>
+          <div class="section-header">
+            <div class="section-icon bg-green-100 text-green-600"><i class="fas fa-terminal"></i></div>
+            <h2 class="text-2xl font-bold">Lab & Visualisasi</h2>
+          </div>
+
+          <div class="card bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden p-6 mb-6">
+            <h3 class="text-lg font-bold mb-2">Penjelasan Detail: Bridging (Layer 2)</h3>
+            <p class="text-sm text-gray-700">Bridge berfungsi seperti <em>switch</em> sederhana: meneruskan frame berdasarkan tabel MAC (Forwarding Database). Proses utamanya:</p>
+            <ul class="text-sm text-gray-700 list-disc pl-6 mb-3">
+              <li><strong>MAC Learning:</strong> Ketika bridge menerima frame, ia mencatat MAC sumber dan port masuk ke tabel.</li>
+              <li><strong>Forwarding:</strong> Jika tujuan ada di tabel, bridge meneruskan frame hanya ke port tujuan (unicast). Jika tidak, frame di-flood ke semua port (broadcast/flood).</li>
+              <li><strong>Filtering:</strong> Bridge dapat memblokir atau memfilter berdasarkan aturan, atau bekerja dengan VLAN dan STP untuk menghindari loop.</li>
+            </ul>
+
+            <div class="diagram-container">
+              <div class="bridge-diagram relative w-full p-4 bg-gray-50 rounded">
+                <div class="flex items-center justify-between">
+                  <div class="device text-center">
+                    <div class="text-sm font-bold">Host A</div>
+                    <div class="text-xs text-gray-500">MAC: AA:AA:AA:AA:AA:01<br />Port: ether2</div>
+                    <div class="mt-2 text-blue-500 text-2xl"><i class="fas fa-laptop"></i></div>
+                  </div>
+
+                  <div class="device text-center">
+                    <div class="text-sm font-bold">Bridge (BR1)</div>
+                    <div class="text-xs text-gray-500">Bridge: BR1</div>
+                    <div class="mt-2 text-red-500 text-2xl"><i class="fas fa-network-wired"></i></div>
+                  </div>
+
+                  <div class="device text-center">
+                    <div class="text-sm font-bold">Host B</div>
+                    <div class="text-xs text-gray-500">MAC: BB:BB:BB:BB:BB:02<br />Port: ether3</div>
+                    <div class="mt-2 text-green-500 text-2xl"><i class="fas fa-desktop"></i></div>
+                  </div>
+                </div>
+
+                <div class="relative mt-4 h-28 bg-white rounded border p-4 overflow-hidden">
+                  <div id="frameA" class="frame from-left"><span class="frame-label">Frame A → B (unknown)</span></div>
+                  <div id="frameB" class="frame from-right hidden"><span class="frame-label">Frame A → B (unicast)</span></div>
+
+                  <svg class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
+                    <line x1="18%" y1="60%" x2="50%" y2="60%" stroke="#e2e8f0" stroke-width="2"></line>
+                    <line x1="50%" y1="60%" x2="82%" y2="60%" stroke="#e2e8f0" stroke-width="2"></line>
+                    <circle cx="50%" cy="60%" r="32" fill="#fff" stroke="#e2e8f0"></circle>
+                  </svg>
+
+                  <div class="absolute right-4 top-4 text-xs text-gray-600 bg-white p-2 rounded border" id="macTable">
+                    <div class="font-semibold">MAC Table</div>
+                    <div id="macEntries" class="text-xs text-gray-700 mt-1">(kosong)</div>
+                  </div>
+                </div>
+
+                <div class="mt-4 flex gap-3 items-center">
+                  <button id="bridgePlay" class="quiz-btn">Play</button>
+                  <button id="bridgePause" class="quiz-btn hidden">Pause</button>
+                  <button id="bridgeStep" class="quiz-btn">Step</button>
+                  <button id="bridgeReset" class="quiz-btn">Reset</button>
+                  <div class="text-sm text-gray-500">Animasi: Broadcast (learning) → Unicast (forwarding setelah belajar)</div>
+                </div>
+
+                <div id="bridgeStepInfo" class="step-info">Status: Siap — tekan Play atau Step.</div>
+                <div id="bridgeLive" aria-live="polite" aria-atomic="true" style="position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0"></div>
+              </div>
+            </div>
+
+            <style>
+              /* Bridge animation frames */
+              .frame {
+                position: absolute;
+                top: 30%;
+                left: 6%;
+                width: 30%;
+                padding: 6px 10px;
+                background: linear-gradient(90deg, #60a5fa, #06b6d4);
+                color: white;
+                border-radius: 999px;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                font-weight: 700;
+                transform: translateX(0);
+                opacity: 0;
+              }
+              .frame.from-left {
+                left: 8%;
+              }
+              .frame.from-right {
+                left: 60%;
+                background: linear-gradient(90deg, #34d399, #10b981);
+              }
+              .frame.animate-to-center {
+                animation: toCenter 1.2s ease-in-out forwards;
+                opacity: 1;
+              }
+              .frame.animate-to-right {
+                animation: toRight 1.2s ease-in-out forwards;
+                opacity: 1;
+              }
+              .frame.hidden {
+                display: none;
+              }
+              @keyframes toCenter {
+                0% {
+                  transform: translateX(0);
+                  opacity: 1;
+                }
+                50% {
+                  transform: translateX(36%);
+                  opacity: 1;
+                }
+                100% {
+                  transform: translateX(36%);
+                  opacity: 0.15;
+                }
+              }
+              @keyframes toRight {
+                0% {
+                  transform: translateX(0);
+                  opacity: 1;
+                }
+                50% {
+                  transform: translateX(-36%);
+                  opacity: 1;
+                }
+                100% {
+                  transform: translateX(-36%);
+                  opacity: 0.15;
+                }
+              }
+
+              .mac-entry {
+                font-family: monospace;
+              }
+              .step-info {
+                background: #f8fafc;
+                border-left: 4px solid #06b6d4;
+                padding: 0.5rem 0.75rem;
+                border-radius: 6px;
+                color: #0f172a;
+                font-size: 0.95rem;
+              }
+            </style>
+
+            <script>
+              (function () {
+                const play = document.getElementById("bridgePlay");
+                const pause = document.getElementById("bridgePause");
+                const step = document.getElementById("bridgeStep");
+                const reset = document.getElementById("bridgeReset");
+                const frameA = document.getElementById("frameA");
+                const frameB = document.getElementById("frameB");
+                const macEntries = document.getElementById("macEntries");
+                let timers = [],
+                  running = false,
+                  state = 0; // 0 initial, 1 learned
+
+                function clearAll() {
+                  timers.forEach((t) => clearTimeout(t));
+                  timers = [];
+                }
+                function resetAll() {
+                  clearAll();
+                  [frameA, frameB].forEach((f) => {
+                    f.className = "frame";
+                    f.classList.remove("animate-to-center", "animate-to-right");
+                    f.style.opacity = 0;
+                    f.classList.remove("hidden");
+                  });
+                  macEntries.innerHTML = "(kosong)";
+                  running = false;
+                  state = 0;
+                  pause.classList.add("hidden");
+                  play.classList.remove("hidden");
+                }
+
+                function stepSeq() {
+                  // 1: broadcast (learning), 2: unicast after learning
+                  resetAll();
+                  // 1) Broadcast from A to center -> bridge floods -> learn A
+                  frameA.classList.add("animate-to-center");
+                  frameA.style.opacity = 1;
+                  macEntries.innerHTML = "Mempelajari: AA:AA:AA:AA:AA:01 → ether2";
+                  timers.push(
+                    setTimeout(() => {
+                      macEntries.innerHTML = 'MAC Table:<br/><span class="mac-entry">AA:AA:AA:AA:AA:01 — ether2</span>';
+                    }, 900)
+                  );
+                  // 2) After learning, send unicast frame (show frameB moving center->right toward B)
+                  timers.push(
+                    setTimeout(() => {
+                      frameA.style.opacity = 0;
+                      frameB.classList.remove("hidden");
+                      frameB.classList.add("animate-to-right");
+                      frameB.style.opacity = 1;
+                      macEntries.innerHTML += '<br/><span class="mac-entry">(forwarding unicast ke ether3)</span>';
+                    }, 1800)
+                  );
+                }
+
+                function loop() {
+                  if (!running) return;
+                  stepSeq();
+                  timers.push(setTimeout(loop, 4000));
+                }
+
+                play.addEventListener("click", () => {
+                  running = true;
+                  play.classList.add("hidden");
+                  pause.classList.remove("hidden");
+                  stepSeq();
+                  timers.push(setTimeout(loop, 4000));
+                });
+                pause.addEventListener("click", () => {
+                  running = false;
+                  pause.classList.add("hidden");
+                  play.classList.remove("hidden");
+                  clearAll();
+                });
+                step.addEventListener("click", () => {
+                  running = false;
+                  pause.classList.add("hidden");
+                  play.classList.remove("hidden");
+                  clearAll();
+                  stepSeq();
+                });
+                reset.addEventListener("click", () => {
+                  resetAll();
+                });
+
+                window.addEventListener("unload", () => {
+                  clearAll();
+                });
+                // init
+                resetAll();
+              })();
+            </script>
+
+            <div class="mt-6">
+              <div class="text-sm text-gray-700">Contoh Langkah Praktis (RouterOS):</div>
+              <div class="code-box mt-3">
+                <span class="text-gray-400"># 1. Buat bridge</span><br />
+                /interface bridge add name=BR1<br />
+                <span class="text-gray-400"># 2. Tambahkan port ke bridge</span><br />
+                /interface bridge port add bridge=BR1 interface=ether2<br />
+                /interface bridge port add bridge=BR1 interface=ether3<br />
+                <span class="text-gray-400"># 3. (Opsional) Aktifkan STP untuk menghindari loop</span><br />
+                /interface bridge set BR1 protocol-mode=stp<br />
+                <span class="text-gray-400"># 4. (Opsional) Tambahkan static MAC (untuk keamanan)</span><br />
+                /interface bridge host add mac-address=AA:AA:AA:AA:AA:01 interface=ether2
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-6">
+            <h3 class="text-lg font-bold mb-2">Mode Wireless yang dapat di-bridge</h3>
+            <p class="text-sm text-gray-700">Berikut mode wireless di RouterOS yang mendukung bridging (L2) dan catatan pentingnya:</p>
+            <ul class="text-sm text-gray-700 list-disc pl-6 mb-3">
+              <li><strong>ap bridge</strong> — Mode access point standar; bisa di-bridge langsung ke interface bridge. Cocok untuk jaringan L2.</li>
+              <li><strong>ap bridge + WDS</strong> — Mengizinkan link L2 ke station WDS; berguna untuk mesh/pengulangan L2.</li>
+              <li><strong>station-wds</strong> — Client mode yang mempertahankan L2 (forward MAC) lewat link WDS.</li>
+              <li><strong>station-pseudobridge</strong> — Mengemulasi bridge untuk sebagian trafik (ada beberapa keterbatasan ARP/ICMP); cocok untuk menghubungkan client ke AP tanpa WDS.</li>
+              <li><strong>station-bridge</strong> — Mode legacy yang membawa MAC per host (bergantung versi RouterOS, gunakan hati-hati dan uji di lab).</li>
+              <li><strong>Virtual AP (VAP)</strong> — Beberapa SSID (vap) dapat dibuat dan di-bridge ke bridge yang sama untuk berbagi segment L2.</li>
+            </ul>
+            <div class="text-sm text-gray-500 mb-2">
+              Catatan penting: <em>station (native)</em> biasanya berfungsi sebagai client L2 terbatas atau L3 (tergantung driver/versi). Jika Anda membutuhkan forwarding MAC end-to-end, gunakan WDS, station-pseudobridge, atau
+              station-bridge sesuai kebutuhan.
+            </div>
+            <div class="code-box mt-3">
+              <span class="text-gray-400"># contoh: AP bridge dengan WDS dinamis</span><br />
+              /interface wireless set wlan1 mode=ap-bridge wds-mode=dynamic wds-default-bridge=BR1<br />
+              /interface bridge add name=BR1<br />
+              /interface bridge port add bridge=BR1 interface=wlan1<br />
+              <span class="text-gray-400"># contoh: station-pseudobridge (client yang meneruskan beberapa MAC)</span><br />
+              /interface wireless set wlan2 mode=station-pseudobridge
+            </div>
+          </div>
+
+          <div class="mt-6">
+            <h3 class="text-lg font-bold mb-2">Contoh Konfigurasi WDS (Langkah demi langkah)</h3>
+            <p class="text-sm text-gray-700">Di contoh ini, kita konfigurasi dua MikroTik sebagai WDS pair sehingga AP1 dan AP2 melakukan bridge L2 antar client.</p>
+            <ol class="text-sm text-gray-700 list-decimal pl-6 mb-3">
+              <li>
+                <strong>Pada AP1 (Master):</strong>
+                <div class="code-box mt-2">
+                  <span class="text-gray-400"># set wlan1 sebagai AP + WDS</span><br />
+                  /interface wireless set wlan1 mode=ap-bridge wds-mode=dynamic wds-default-bridge=BR1<br />
+                  /interface bridge add name=BR1<br />
+                  /interface bridge port add bridge=BR1 interface=wlan1
+                </div>
+              </li>
+              <li>
+                <strong>Pada AP2 (Remote):</strong>
+                <div class="code-box mt-2">
+                  <span class="text-gray-400"># set wlan1 sebagai AP + WDS</span><br />
+                  /interface wireless set wlan1 mode=ap-bridge wds-mode=dynamic wds-default-bridge=BR1<br />
+                  /interface bridge add name=BR1<br />
+                  /interface bridge port add bridge=BR1 interface=wlan1
+                </div>
+              </li>
+              <li class="mt-2">Jika menggunakan mode static WDS, tambahkan entry WDS pada masing-masing AP untuk MAC/remote interface.</li>
+            </ol>
+            <div class="text-sm text-gray-500 mb-4">
+              Catatan: Pastikan <em>security profile</em> (WPA2) sama pada kedua sisi dan bahwa driver wireless mendukung WDS; uji di lab sebelum produksi. Selain itu, perhatikan batasan jumlah MAC yang dapat diteruskan melalui link
+              wireless.
+            </div>
+          </div>
+
+          <div class="mt-6 overflow-x-auto">
+            <h3 class="text-lg font-bold mb-2">Perbandingan Mode Wireless (ringkas)</h3>
+            <table class="w-full text-sm border-collapse">
+              <thead>
+                <tr class="bg-gray-100">
+                  <th class="p-2 text-left border-b">Mode</th>
+                  <th class="p-2 text-left border-b">Perilaku L2</th>
+                  <th class="p-2 text-left border-b">Kelebihan</th>
+                  <th class="p-2 text-left border-b">Kekurangan</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="p-2 border-b">ap-bridge + WDS</td>
+                  <td class="p-2 border-b">Full L2, MAC per host diteruskan</td>
+                  <td class="p-2 border-b">Transparent L2, ideal untuk mesh</td>
+                  <td class="p-2 border-b">Ruang alamat MAC lebih besar; kompatibilitas driver</td>
+                </tr>
+                <tr>
+                  <td class="p-2 border-b">station-wds</td>
+                  <td class="p-2 border-b">L2 diantara WDS endpoints</td>
+                  <td class="p-2 border-b">Client tetap L2-aware</td>
+                  <td class="p-2 border-b">Kurang umum di device client</td>
+                </tr>
+                <tr>
+                  <td class="p-2 border-b">station-pseudobridge</td>
+                  <td class="p-2 border-b">Semi-L2 (beberapa trafik L2 dibawa)</td>
+                  <td class="p-2 border-b">Kerja baik tanpa dukungan WDS</td>
+                  <td class="p-2 border-b">Bukan full transparent; ada limit ARP/ICMP</td>
+                </tr>
+                <tr>
+                  <td class="p-2 border-b">station-bridge</td>
+                  <td class="p-2 border-b">Legacy L2 behavior, bawa MAC client</td>
+                  <td class="p-2 border-b">Full L2 bila didukung</td>
+                  <td class="p-2 border-b">Deprecated/tergantung versi RouterOS</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="mt-6">
+            <h3 class="text-lg font-bold mb-2">Diagram: L2 vs L3 pada Mode Wireless</h3>
+            <div class="diagram-container">
+              <div class="flex items-center gap-6">
+                <div class="device-node text-center">
+                  <div class="font-bold">Client A</div>
+                  <div class="text-xs text-gray-500">MAC: AA:...:01</div>
+                </div>
+                <div class="device-node text-center bg-indigo-50 border-indigo-200">
+                  <div class="font-bold">AP (ap-bridge + WDS)</div>
+                  <div class="text-xs text-gray-500">Transparan L2</div>
+                </div>
+                <div class="device-node text-center">
+                  <div class="font-bold">Client B</div>
+                  <div class="text-xs text-gray-500">MAC: BB:...:02</div>
+                </div>
+              </div>
+              <div class="text-xs text-gray-500 mt-3">Panah menunjukkan frame Ethernet (MAC) diteruskan end-to-end saat WDS aktif.</div>
+            </div>
+          </div>
+
+          <div class="mt-6">
+            <h3 class="text-lg font-bold mb-2">WDS Statis & Verifikasi</h3>
+            <p class="text-sm text-gray-700">Jika Anda ingin men-setup WDS statis (tanpa dynamic discovery), tambahkan entry WDS dengan MAC remote pada masing-masing sisi dan verifikasi status link.</p>
+            <div class="code-box mt-2">
+              <span class="text-gray-400"># contoh: tambah WDS statis pada AP (format bisa berbeda tergantung versi)</span><br />
+              /interface wireless wds add remote-mac=AA:BB:CC:DD:EE:02 interface=wlan1<br />
+              /interface wireless wds add remote-mac=AA:BB:CC:DD:EE:01 interface=wlan1<br />
+              <span class="text-gray-400"># verifikasi</span><br />
+              /interface wireless registration-table print<br />
+              /interface bridge host print<br />
+              /interface bridge fdb print<br />
+              /tool sniffer quick interface=wlan1<br />
+              /ping 192.168.2.2 (dari router/host untuk cek reachability)
+            </div>
+            <div class="text-sm text-gray-500 mt-2">Catatan: untuk link WDS statis, pastikan <em>security profile</em>, channel, dan mode (ht, vht) cocok di kedua sisi agar link stabil.</div>
+          </div>
+
+          <div class="mt-6">
+            <h3 class="text-lg font-bold mb-2">Animasi: Frame lewat WDS</h3>
+            <div class="diagram-container">
+              <div class="relative w-full p-4 bg-gray-50 rounded">
+                <div class="flex items-center justify-between">
+                  <div class="text-center">
+                    <div class="font-bold">Client A</div>
+                    <div class="text-xs text-gray-500">AA:AA:...:01</div>
+                  </div>
+
+                  <div class="text-center">
+                    <div class="font-bold">AP1</div>
+                    <div class="text-xs text-gray-500">wlan1</div>
+                  </div>
+
+                  <div class="text-center">
+                    <div class="font-bold">WDS Link</div>
+                    <div class="text-xs text-gray-500">L2 Tunnel</div>
+                  </div>
+
+                  <div class="text-center">
+                    <div class="font-bold">AP2</div>
+                    <div class="text-xs text-gray-500">wlan1</div>
+                  </div>
+
+                  <div class="text-center">
+                    <div class="font-bold">Client B</div>
+                    <div class="text-xs text-gray-500">BB:BB:...:02</div>
+                  </div>
+                </div>
+
+                <div class="relative mt-6 h-24 bg-white rounded border p-4 overflow-hidden">
+                  <div id="wdsFrame" class="wds-frame">Frame: AA → BB</div>
+
+                  <svg class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
+                    <line x1="6%" y1="50%" x2="22%" y2="50%" stroke="#e2e8f0" stroke-width="2"></line>
+                    <line x1="28%" y1="50%" x2="72%" y2="50%" stroke="#e2e8f0" stroke-width="2"></line>
+                    <line x1="78%" y1="50%" x2="94%" y2="50%" stroke="#e2e8f0" stroke-width="2"></line>
+                  </svg>
+
+                  <div class="absolute right-4 top-4 text-xs text-gray-600 bg-white p-2 rounded border">
+                    <div class="font-semibold">Status</div>
+                    <div id="wdsStatus" class="text-xs text-gray-700 mt-1">Siap</div>
+                  </div>
+                </div>
+
+                <div class="mt-4 flex gap-3 items-center">
+                  <button id="wdsPlay" class="quiz-btn">Play</button>
+                  <button id="wdsPause" class="quiz-btn hidden">Pause</button>
+                  <button id="wdsStep" class="quiz-btn">Step</button>
+                  <button id="wdsReset" class="quiz-btn">Reset</button>
+                  <div class="text-sm text-gray-500">Animasi: Frame dikirim Client A → AP1 → WDS → AP2 → Client B</div>
+                </div>
+
+                <div id="wdsStepInfo" class="step-info mt-3">Status: Siap — tekan Play atau Step.</div>
+                <div id="wdsLive" aria-live="polite" aria-atomic="true" style="position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0"></div>
+              </div>
+            </div>
+
+            <style>
+              .wds-frame {
+                position: absolute;
+                left: 4%;
+                top: 40%;
+                padding: 6px 10px;
+                background: linear-gradient(90deg, #60a5fa, #06b6d4);
+                color: white;
+                border-radius: 999px;
+                font-weight: 700;
+                transform: translateX(0);
+                opacity: 0;
+              }
+              .wds-frame.animate-wds {
+                animation: wdsMove 2s linear forwards;
+                opacity: 1;
+              }
+              @keyframes wdsMove {
+                0% {
+                  transform: translateX(0);
+                  opacity: 1;
+                }
+                30% {
+                  transform: translateX(28%);
+                  opacity: 1;
+                }
+                60% {
+                  transform: translateX(56%);
+                  opacity: 1;
+                }
+                100% {
+                  transform: translateX(92%);
+                  opacity: 0.15;
+                }
+              }
+            </style>
+
+            <script>
+              (function () {
+                const play = document.getElementById("wdsPlay");
+                const pause = document.getElementById("wdsPause");
+                const step = document.getElementById("wdsStep");
+                const reset = document.getElementById("wdsReset");
+                const frame = document.getElementById("wdsFrame");
+                const status = document.getElementById("wdsStatus");
+                const stepInfo = document.getElementById("wdsStepInfo");
+                const live = document.getElementById("wdsLive");
+                let timers = [],
+                  running = false,
+                  stage = 0;
+
+                function announce(text) {
+                  live.textContent = text;
+                  stepInfo.textContent = text;
+                  status.textContent = text.split(" — ")[0];
+                }
+
+                function clearAll() {
+                  timers.forEach((t) => clearTimeout(t));
+                  timers = [];
+                }
+
+                function resetAll() {
+                  clearAll();
+                  frame.classList.remove("animate-wds");
+                  frame.style.opacity = 0;
+                  running = false;
+                  stage = 0;
+                  pause.classList.add("hidden");
+                  play.classList.remove("hidden");
+                  announce("Status: Siap — tekan Play atau Step.");
+                }
+
+                function stepSeq() {
+                  resetAll();
+                  // step 1: A -> AP1
+                  announce("Langkah 1 — Client A ke AP1 (MAC: AA...01)");
+                  frame.style.left = "4%";
+                  frame.classList.add("animate-wds");
+                  frame.style.opacity = 1;
+                  timers.push(
+                    setTimeout(() => {
+                      // step 2: AP1 -> WDS link
+                      announce("Langkah 2 — Traversal lewat WDS link (AP1 → AP2)");
+                      frame.style.left = "32%";
+                      frame.classList.remove("animate-wds");
+                      void frame.offsetWidth;
+                      frame.classList.add("animate-wds");
+                    }, 700)
+                  );
+
+                  timers.push(
+                    setTimeout(() => {
+                      // step 3: AP2 -> Client B (arrive)
+                      announce("Langkah 3 — AP2 → Client B (BB...02) — Frame diterima");
+                      frame.style.left = "64%";
+                      frame.classList.remove("animate-wds");
+                      void frame.offsetWidth;
+                      frame.classList.add("animate-wds");
+                    }, 1400)
+                  );
+                }
+
+                function loop() {
+                  if (!running) return;
+                  stepSeq();
+                  timers.push(setTimeout(loop, 3200));
+                }
+
+                play.addEventListener("click", () => {
+                  running = true;
+                  play.classList.add("hidden");
+                  pause.classList.remove("hidden");
+                  stepSeq();
+                  timers.push(setTimeout(loop, 3200));
+                });
+                pause.addEventListener("click", () => {
+                  running = false;
+                  pause.classList.add("hidden");
+                  play.classList.remove("hidden");
+                  clearAll();
+                });
+                step.addEventListener("click", () => {
+                  running = false;
+                  pause.classList.add("hidden");
+                  play.classList.remove("hidden");
+                  clearAll();
+                  stepSeq();
+                });
+                reset.addEventListener("click", resetAll);
+                window.addEventListener("unload", () => clearAll());
+                resetAll();
+              })();
+            </script>
+          </div>
+
+          <div class="section-header">
+            <div class="section-icon bg-purple-100 text-purple-600"><i class="fas fa-question-circle"></i></div>
+            <h2 class="text-2xl font-bold">Kuis</h2>
+          </div>
+
+          <!-- Auto-Quiz Bridge -->
+          <div class="quiz-card" id="autoQuizBridge">
+            <p class="font-bold mb-2">Soal Latihan Bridge (Auto-Grade)</p>
+            <div class="text-sm text-gray-700 mb-3">
+              <div class="mb-2" data-correct="b">
+                <div class="font-medium">1) Dimana sebaiknya IP diletakkan jika membuat bridge?</div>
+                <label><input type="radio" name="b1" value="a" /> a) Di salah satu port fisik</label><br />
+                <label><input type="radio" name="b1" value="b" /> b) Pada interface bridge (master)</label>
+                <div class="mt-1 mq-feedback text-sm"></div>
+              </div>
+              <div class="mb-2" data-correct="a">
+                <div class="font-medium">2) Apa fungsi MAC learning pada bridge?</div>
+                <label><input type="radio" name="b2" value="a" /> a) Mencatat MAC sumber dan port masuk</label><br />
+                <label><input type="radio" name="b2" value="b" /> b) Menetapkan IP ke client</label>
+                <div class="mt-1 mq-feedback text-sm"></div>
+              </div>
+              <div class="mb-2" data-correct="a">
+                <div class="font-medium">3) Apa yang terjadi jika tujuan frame tidak ada di MAC table?</div>
+                <label><input type="radio" name="b3" value="a" /> a) Bridge akan flood frame ke semua port</label><br />
+                <label><input type="radio" name="b3" value="b" /> b) Frame dibuang</label>
+                <div class="mt-1 mq-feedback text-sm"></div>
+              </div>
+            </div>
+            <div class="flex gap-2 items-center">
+              <button class="quiz-btn" onclick="gradeQuiz('autoQuizBridge')">Grade</button>
+              <button class="quiz-btn bg-gray-200 text-gray-800" onclick="resetQuiz('autoQuizBridge')">Reset</button>
+              <div id="autoQuizBridgeResult" class="text-sm text-gray-700 ml-3"></div>
+            </div>
+          </div>
+          <div class="quiz-card">
+            <p class="font-bold mb-2">1. Dimana pasang IP di Bridge?</p>
+            <button type="button" onclick="toggleAnswer('q1')" aria-controls="q1" aria-expanded="false" class="quiz-btn">Jawab</button>
+            <div id="q1" class="answer-box hidden">Di Interface Bridge (Master).</div>
+          </div>
+
+          <div class="quiz-card">
+            <p class="font-bold mb-2">2. Apa fungsi STP pada bridge?</p>
+            <button type="button" onclick="toggleAnswer('ebridge1')" aria-controls="ebridge1" aria-expanded="false" class="quiz-btn">Jawab</button>
+            <div id="ebridge1" class="answer-box hidden">STP mencegah loop di jaringan dengan memblokir link redundant dan memilih sebuah root path.</div>
+          </div>
+          <div class="quiz-card">
+            <p class="font-bold mb-2">3. Perintah untuk menampilkan MAC table di RouterOS adalah ...</p>
+            <button type="button" onclick="toggleAnswer('ebridge2')" aria-controls="ebridge2" aria-expanded="false" class="quiz-btn">Jawab</button>
+            <div id="ebridge2" class="answer-box hidden">Gunakan <code>/interface bridge host print</code> (atau <code>/interface bridge fdb print</code> tergantung versi).</div>
+          </div>
+          <div class="quiz-card">
+            <p class="font-bold mb-2">4. Bagaimana menambahkan static MAC pada bridge?</p>
+            <button type="button" onclick="toggleAnswer('ebridge3')" aria-controls="ebridge3" aria-expanded="false" class="quiz-btn">Jawab</button>
+            <div id="ebridge3" class="answer-box hidden">/interface bridge host add mac-address=AA:AA:AA:AA:AA:01 interface=ether2</div>
+          </div>
+        </div>
+        <script src="assets/js/quiz-grader.js"></script>
+        <footer class="mt-12 text-center text-gray-400 text-sm pb-8"><p>&copy; 2026 MikroTik Master. Materi Pendidikan Jaringan Komputer.</p></footer>
+      </main>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MTCRE Modul 4: OSPF Basic</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #e74c3c;
+            --secondary: #3498db;
+            --success: #27ae60;
+            --bg: #f4f7f6;
+            --card-bg: #ffffff;
+            --text: #333;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+        header {
+            background: linear-gradient(135deg, var(--primary), #34495e);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        header h1 { margin: 0; font-size: 2.5rem; }
+        main {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 0 20px;
+        }
+        .card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border-left: 5px solid var(--secondary);
+        }
+        h2 { color: var(--primary); border-bottom: 2px solid #eee; padding-bottom: 10px; }
+
+        /* Navigation Tabs */
+        .nav-container {
+            display: flex;
+            justify-content: center;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .tab-btn {
+            padding: 15px 30px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--primary);
+            transition: all 0.3s ease;
+            border-bottom: 4px solid transparent;
+        }
+
+        .tab-btn:hover { background-color: #f0f0f0; }
+        .tab-btn.active { border-bottom-color: var(--accent); color: var(--accent); }
+
+        /* Main Content */
+        main {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 0 20px;
+        }
+
+        .section-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .section-content.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border-left: 5px solid var(--secondary);
+        }
+
+        h2 { color: var(--primary); border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        h3 { color: var(--secondary); margin-top: 1.5rem; }
+
+        /* Code Blocks */
+        pre {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 15px;
+            border-radius: 6px;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Monaco', monospace;
+        }
+        .cmd { color: #ce9178; } /* Command color */
+        .param { color: #9cdcfe; } /* Parameter color */
+
+        /* Quiz Styles */
+        .quiz-option {
+            display: block;
+            padding: 10px;
+            margin: 10px 0;
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .quiz-option:hover { background: #e9ecef; }
+        .quiz-option input { margin-right: 10px; }
+        
+        .btn-submit {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-top: 10px;
+        }
+        .btn-submit:hover { background: #c0392b; }
+
+        .result-box {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            display: none;
+            font-weight: bold;
+        }
+        .correct { background: #d4edda; color: #155724; }
+        .wrong { background: #f8d7da; color: #721c24; }
+
+        /* Sidebar Styles */
+        .sidebar {
+            height: 100%;
+            width: 250px;
+            position: fixed;
+            z-index: 200;
+            top: 0;
+            left: 0;
+            background-color: var(--primary);
+            overflow-x: hidden;
+            padding-top: 20px;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+            transform: translateX(0);
+            transition: transform 0.3s ease;
+        }
+        .sidebar a {
+            padding: 10px 15px;
+            text-decoration: none;
+            font-size: 1.1rem;
+            color: #bdc3c7;
+            display: block;
+            transition: 0.2s;
+        }
+        .sidebar a:hover, .sidebar a.active-link {
+            color: white;
+            background-color: var(--accent);
+        }
+        .sidebar .sidebar-title {
+            color: white;
+            font-size: 1.3rem;
+            padding: 0 15px 10px 15px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #4a627a;
+        }
+        /* Adjust main content for sidebar */
+        main, header {
+            margin-left: 250px;
+            transition: margin-left 0.3s ease;
+        }
+        
+        /* Prev/Next Navigation */
+        .page-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2rem;
+            padding: 1rem;
+            background: var(--card-bg);
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        .nav-btn {
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            color: white;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+        .prev-btn {
+            background-color: var(--secondary);
+        }
+        .prev-btn:hover {
+            background-color: #2980b9;
+        }
+        .next-btn {
+            background-color: var(--success);
+        }
+        .next-btn:hover {
+            background-color: #2ecc71;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2 class="sidebar-title">Daftar Modul</h2>
+        <a href="index.html">🏠 Home</a>
+        <a href="modul_1_static_routing.html">Modul 1: Static Routing</a>
+        <a href="modul_2_point_to_point.html">Modul 2: Point-to-Point</a>
+        <a href="modul_3_vpn_tunneling.html">Modul 3: VPN Tunneling</a>
+        <a href="modul_4_ospf_basic.html" class="active-link">Modul 4: OSPF Basic</a>
+        <a href="modul_5_ospf_advanced.html">Modul 5: OSPF Advanced</a>
+    </div>
+
+    <header>
+        <h1>MTCRE Learning Hub</h1>
+        <p>Modul 4: OSPF Basic</p>
+    </header>
+
+    <div class="nav-container">
+        <button class="tab-btn active" onclick="openTab('materi')">📚 Materi</button>
+        <button class="tab-btn" onclick="openTab('lab')">💻 Lab Praktik</button>
+        <button class="tab-btn" onclick="openTab('kuis')">📝 Kuis</button>
+    </div>
+
+    <main>
+        <div id="materi" class="section-content active">
+            <div class="card">
+                <h2>1. Pengenalan OSPF (Open Shortest Path First)</h2>
+                <p>OSPF adalah sebuah <strong>Interior Gateway Protocol (IGP)</strong> yang menggunakan algoritma <strong>Link-State</strong>. Berbeda dengan routing protocol Distance-Vector (seperti RIP) yang hanya tahu "jarak" ke tujuan, OSPF membangun sebuah "peta" topologi jaringan yang lengkap.</p>
+                <ul>
+                    <li><strong>Open Standard:</strong> Didefinisikan dalam RFC 2328, sehingga bisa berjalan di perangkat dari vendor yang berbeda-beda.</li>
+                    <li><strong>Link-State:</strong> Setiap router OSPF akan mengumpulkan informasi (link-state) dari router lain yang terhubung dengannya, lalu menyebarkan informasi ini ke semua router lain dalam satu area. Hasilnya, setiap router memiliki database topologi (LSDB) yang identik.</li>
+                    <li><strong>Fast Convergence:</strong> Ketika terjadi perubahan topologi (misal: link putus), OSPF dapat menghitung ulang rute dengan sangat cepat.</li>
+                    <li><strong>Efficient:</strong> Update routing hanya dikirim ketika ada perubahan (triggered updates), tidak secara periodik.</li>
+                    <li><strong>Scalable:</strong> Dengan konsep "Area", OSPF bisa diimplementasikan di jaringan skala besar.</li>
+                </ul>
+
+                <h3>Komponen Utama OSPF</h3>
+                <p>Ada beberapa istilah dasar yang wajib dipahami:</p>
+                <ul>
+                    <li><strong>Router ID:</strong> Sebuah alamat IP 32-bit yang unik untuk mengidentifikasi sebuah router dalam domain OSPF. Biasanya diambil dari IP address tertinggi di interface loopback, atau IP tertinggi di interface fisik jika loopback tidak ada. Best practice-nya adalah mengaturnya secara manual.</li>
+                    <li><strong>Area:</strong> Untuk skalabilitas, OSPF membagi jaringan menjadi beberapa "area". Semua router dalam satu area memiliki Link-State Database (LSDB) yang sama. Area 0 (<code>0.0.0.0</code>) adalah area khusus yang disebut <strong>backbone area</strong>, dan semua area lain harus terhubung ke area ini.</li>
+                    <li><strong>Cost:</strong> OSPF menggunakan "cost" sebagai metrik untuk menentukan rute terbaik. Cost terendah adalah rute terbaik. Secara default, cost dihitung berdasarkan bandwidth interface (cost = 10^8 / bandwidth in bps), tetapi bisa diubah secara manual.</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h2>2. Bagaimana OSPF Bekerja?</h2>
+                <p>Proses OSPF dalam membangun tabel routing dapat diringkas dalam beberapa langkah:</p>
+                
+                <div class="visual-box" style="background: #222; height: auto; padding: 1rem; text-align: center;">
+                    <p style="color:white; font-size: 12px;">Proses Pembentukan Adjacency OSPF</p>
+                    <svg width="95%" viewBox="0 0 500 120">
+                        <rect x="20" y="40" width="80" height="40" rx="5" fill="#3498db" /><text x="60" y="65" text-anchor="middle" fill="white">R1</text>
+                        <rect x="140" y="40" width="80" height="40" rx="5" fill="#3498db" /><text x="180" y="65" text-anchor="middle" fill="white">R2</text>
+                        <!-- Hello Packet -->
+                        <g id="ospf-hello">
+                            <rect x="100" y="55" width="40" height="10" rx="2" fill="#f1c40f"/>
+                            <text x="120" y="62" font-size="7" text-anchor="middle">Hello</text>
+                        </g>
+                        <!-- DBD Packet -->
+                        <g id="ospf-dbd" style="opacity:0;">
+                            <rect x="100" y="55" width="40" height="10" rx="2" fill="#2ecc71"/>
+                            <text x="120" y="62" font-size="7" text-anchor="middle">DBD</text>
+                        </g>
+                        <!-- Full Adjacency -->
+                        <line x1="60" y1="80" x2="180" y2="80" stroke="white" stroke-width="2" stroke-dasharray="3" />
+                        <text id="ospf-status" x="120" y="95" fill="white" font-size="9">2-Way</text>
+                        <style>
+                            @keyframes ospf_anim {
+                                0%, 20% { transform: translateX(0); opacity: 1; }
+                                40%, 60% { transform: translateX(40px); opacity: 1; }
+                                80%, 100% { transform: translateX(0); opacity: 1; }
+                            }
+                            @keyframes ospf_status_change {
+                                0%, 60% { opacity: 1; } 61%, 100% { opacity: 0; }
+                            }
+                            @keyframes ospf_dbd_anim {
+                                0%, 60% { opacity: 0; } 61%, 100% { opacity: 1; }
+                            }
+                            #ospf-hello { animation: ospf_anim 5s infinite; }
+                            #ospf-status { animation: ospf_status_change 5s infinite; }
+                            #ospf-dbd { animation: ospf_dbd_anim 5s infinite alternate; }
+                            #ospf-dbd text { font-weight: bold; }
+                        </style>
+                    </svg>
+                    <text x="250" y="115" text-anchor="middle" fill="white" font-size="9">Router bertukar Hello Packet -> State 2-Way -> Bertukar DBD -> Adjacency FULL</text>
+                </div>
+
+                <ol>
+                    <li><strong>Menjadi Tetangga (Neighbor):</strong> Router mengirimkan paket "Hello" secara periodik ke semua interface yang aktif OSPF. Jika dua router saling menerima Hello Packet satu sama lain dan beberapa parameternya cocok (area ID, subnet mask, hello/dead interval, autentikasi), mereka akan menjadi "neighbor".</li>
+                    <li><strong>Membentuk Adjacency:</strong> Setelah menjadi neighbor, mereka akan melanjutkan ke proses pembentukan "adjacency" (hubungan lebih dalam). Mereka akan bertukar <strong>Database Description (DBD)</strong> packets, yang berisi ringkasan dari LSDB masing-masing.</li>
+                    <li><strong>Sinkronisasi Database:</strong> Router akan membandingkan DBD yang diterima dengan LSDB miliknya. Jika ada informasi yang lebih baru atau belum ada, router akan mengirimkan <strong>Link-State Request (LSR)</strong> untuk meminta detailnya. Router lain akan membalas dengan <strong>Link-State Update (LSU)</strong> yang berisi <strong>Link-State Advertisement (LSA)</strong> yang diminta.</li>
+                    <li><strong>Membangun Peta Topologi:</strong> Setelah proses pertukaran selesai, semua router dalam satu area akan memiliki LSDB yang identik. LSDB ini adalah "peta" lengkap dari seluruh topologi jaringan di area tersebut.</li>
+                    <li><strong>Menjalankan Algoritma SPF:</strong> Setiap router akan menjalankan algoritma <strong>Shortest Path First (Dijkstra)</strong> terhadap LSDB miliknya. Algoritma ini menghitung rute terpendek dari dirinya sendiri ke semua tujuan lain. Hasil perhitungan inilah yang kemudian dimasukkan ke dalam tabel routing (Routing Information Base/RIB).</li>
+                </ol>
+            </div>
+
+            <div class="card">
+                <h2>3. Konfigurasi OSPF Dasar di MikroTik</h2>
+                <p>Konfigurasi OSPF di RouterOS cukup straightforward. Kita perlu mendefinisikan instance OSPF, area, dan network mana saja yang akan di-advertise.</p>
+                
+                <h4>Langkah 1: Tentukan Router ID</h4>
+                <p>Ini adalah langkah pertama dan paling penting. Atur Router ID secara manual agar tidak berubah-ubah.</p>
+                <pre><code><span class="cmd">/routing ospf instance</span>
+<span class="cmd">set</span> [ <span class="param">find default=yes</span> ] <span class="param">router-id</span>=1.1.1.1 <span class="cmd"># Gunakan IP yang unik, misal IP loopback</span></code></pre>
+
+                <h4>Langkah 2: Definisikan Area</h4>
+                <p>Untuk konfigurasi dasar, kita hanya butuh satu area, yaitu backbone area.</p>
+                <pre><code><span class="cmd">/routing ospf area</span>
+<span class="cmd"># Area backbone sudah ada secara default, tidak perlu diubah</span>
+<span class="cmd"># 0   name="backbone" area-id=0.0.0.0 </span></code></pre>
+
+                <h4>Langkah 3: Umumkan Network</h4>
+                <p>Ini adalah bagian inti, di mana kita memberitahu OSPF network mana saja yang akan diikutkan dalam proses OSPF dan di-advertise ke router lain.</p>
+                <pre><code><span class="cmd">/routing ospf network</span>
+<span class="cmd"># Mengumumkan network LAN 192.168.10.0/24 ke dalam area backbone</span>
+<span class="cmd">add</span> <span class="param">network</span>=192.168.10.0/24 <span class="param">area</span>=backbone
+
+<span class="cmd"># Mengumumkan network Point-to-Point 10.0.0.0/30 ke dalam area backbone</span>
+<span class="cmd">add</span> <span class="param">network</span>=10.0.0.0/30 <span class="param">area</span>=backbone</code></pre>
+                <p>Perintah di atas akan membuat OSPF aktif pada interface yang IP-nya masuk dalam range network tersebut.</p>
+
+                <h4>Langkah 4: Passive Interface (Opsional tapi Penting)</h4>
+                <p>Interface yang terhubung ke LAN (client, PC, switch) tidak perlu mengirim atau menerima OSPF Hello packet. Mengaktifkan OSPF di interface LAN adalah sebuah risiko keamanan dan pemborosan resource. Kita bisa membuatnya menjadi "passive".</p>
+                <p>Interface passive akan tetap di-advertise network-nya, tetapi tidak akan membentuk adjacency dengan perangkat lain di interface tersebut.</p>
+                <pre><code><span class="cmd">/routing ospf interface-template</span>
+<span class="cmd"># Membuat template untuk interface LAN agar menjadi passive</span>
+<span class="cmd">add</span> <span class="param">interfaces</span>=ether2-lan <span class="param">passive</span>=yes <span class="param">area</span>=backbone
+<span class="cmd"># 'interfaces' bisa diisi nama interface atau list interface</span></code></pre>
+                <p>Sebagai alternatif, Anda bisa mengatur interface secara spesifik di `/routing ospf interface`.</p>
+            </div>
+        </div>
+        <div id="lab" class="section-content">
+            <div class="card" style="border-left-color: var(--success);">
+                <h2>Lab: Konfigurasi OSPF Single-Area</h2>
+                <p><strong>Tujuan:</strong> Mengkonfigurasi OSPF dasar pada 3 router dalam satu area (backbone area 0) dan memverifikasi konektivitas.</p>
+                
+                <div class="visual-box" style="background: #222; height: auto; padding: 1rem; text-align: center;">
+                    <p style="color:white; font-size: 12px;">Topologi Lab OSPF Basic</p>
+                    <svg width="95%" viewBox="0 0 500 180">
+                        <!-- R1 -->
+                        <rect x="30" y="70" width="80" height="40" rx="5" fill="#3498db" /><text x="70" y="92" fill="white">R1</text>
+                        <text x="70" y="65" fill="#bdc3c7" font-size="9">RID: 1.1.1.1</text>
+                        <rect x="10" y="130" width="120" height="20" rx="2" fill="rgba(44,62,80,0.7)" /><text x="70" y="144" fill="white" font-size="9">LAN A: 192.168.1.0/24</text>
+                        <line x1="70" y1="110" x2="70" y2="130" stroke="white"/>
+
+                        <!-- R2 -->
+                        <rect x="210" y="70" width="80" height="40" rx="5" fill="#3498db" /><text x="250" y="92" fill="white">R2</text>
+                        <text x="250" y="65" fill="#bdc3c7" font-size="9">RID: 2.2.2.2</text>
+
+                        <!-- R3 -->
+                        <rect x="390" y="70" width="80" height="40" rx="5" fill="#3498db" /><text x="430" y="92" fill="white">R3</text>
+                        <text x="430" y="65" fill="#bdc3c7" font-size="9">RID: 3.3.3.3</text>
+                        <rect x="370" y="130" width="120" height="20" rx="2" fill="rgba(44,62,80,0.7)" /><text x="430" y="144" fill="white" font-size="9">LAN B: 192.168.3.0/24</text>
+                        <line x1="430" y1="110" x2="430" y2="130" stroke="white"/>
+
+                        <!-- Links -->
+                        <line x1="110" y1="90" x2="210" y2="90" stroke="white" />
+                        <text x="160" y="85" fill="white" font-size="9">10.1.2.0/30</text>
+                        <line x1="290" y1="90" x2="390" y2="90" stroke="white" />
+                        <text x="340" y="85" fill="white" font-size="9">10.2.3.0/30</text>
+                    </svg>
+                </div>
+                
+                <h4>Langkah 1: Konfigurasi Dasar (di semua router)</h4>
+                <p>Set identity dan IP address sesuai topologi. Buat juga interface loopback untuk Router ID yang stabil (best practice).</p>
+                <pre><code><span class="cmd"># --- Di R1 ---</span>
+/system identity set name=R1
+/interface bridge add name=loopback
+/ip address
+add address=1.1.1.1/32 interface=loopback
+add address=192.168.1.1/24 interface=ether2 <span class="cmd_comment"># LAN A</span>
+add address=10.1.2.1/30 interface=ether1 <span class="cmd_comment"># Ke R2</span>
+
+<span class="cmd"># --- Di R2 ---</span>
+/system identity set name=R2
+/interface bridge add name=loopback
+/ip address
+add address=2.2.2.2/32 interface=loopback
+add address=10.1.2.2/30 interface=ether1 <span class="cmd_comment"># Ke R1</span>
+add address=10.2.3.1/30 interface=ether2 <span class="cmd_comment"># Ke R3</span>
+
+<span class="cmd"># --- Di R3 ---</span>
+/system identity set name=R3
+/interface bridge add name=loopback
+/ip address
+add address=3.3.3.3/32 interface=loopback
+add address=192.168.3.1/24 interface=ether2 <span class="cmd_comment"># LAN B</span>
+add address=10.2.3.2/30 interface=ether1 <span class="cmd_comment"># Ke R2</span></code></pre>
+                
+                <h4>Langkah 2: Konfigurasi OSPF Instance</h4>
+                <p>Di setiap router, konfigurasikan OSPF instance dan set Router ID menggunakan IP loopback.</p>
+                <pre><code><span class="cmd"># --- Di R1 ---</span>
+/routing ospf instance set [find] router-id=1.1.1.1
+<span class="cmd"># --- Di R2 ---</span>
+/routing ospf instance set [find] router-id=2.2.2.2
+<span class="cmd"># --- Di R3 ---</span>
+/routing ospf instance set [find] router-id=3.3.3.3</code></pre>
+
+                <h4>Langkah 3: Konfigurasi OSPF Network</h4>
+                <p>Umumkan network yang terhubung langsung ke setiap router. Semua network akan masuk ke `area=backbone`.</p>
+                <pre><code><span class="cmd"># --- Di R1 ---</span>
+/routing ospf network
+add network=10.1.2.0/30 area=backbone
+add network=192.168.1.0/24 area=backbone
+
+<span class="cmd"># --- Di R2 ---</span>
+/routing ospf network
+add network=10.1.2.0/30 area=backbone
+add network=10.2.3.0/30 area=backbone
+
+<span class="cmd"># --- Di R3 ---</span>
+/routing ospf network
+add network=10.2.3.0/30 area=backbone
+add network=192.168.3.0/24 area=backbone</code></pre>
+                
+                <h4>Langkah 4: Konfigurasi Passive Interface</h4>
+                <p>Amankan dan efisiensikan OSPF dengan membuat interface LAN menjadi passive. OSPF tidak akan mengirim Hello packet di interface ini.</p>
+                <pre><code><span class="cmd"># --- Di R1 ---</span>
+/routing ospf interface-template
+add interfaces=ether2 passive=yes area=backbone <span class="cmd_comment"># ether2 adalah LAN A</span>
+
+<span class="cmd"># --- Di R3 ---</span>
+/routing ospf interface-template
+add interfaces=ether2 passive=yes area=backbone <span class="cmd_comment"># ether2 adalah LAN B</span></code></pre>
+
+                <h4>Langkah 5: Verifikasi</h4>
+                <ol>
+                    <li><strong>Cek Neighbor:</strong> Di R2, Anda harus melihat dua neighbor (R1 dan R3) dengan status `Full`.
+                        <pre><code>[R2] > /routing ospf neighbor print
+<span class="cmd"> # INTERFACE   ROUTER-ID       STATE    ADDRESS</span>
+ <span class="cmd">0 ether1      1.1.1.1         Full     10.1.2.1</span>
+ <span class="cmd">1 ether2      3.3.3.3         Full     10.2.3.2</span></code></pre>
+                    </li>
+                    <li><strong>Cek Tabel Routing:</strong> Di R1, cek apakah R1 sudah "belajar" tentang LAN B (192.168.3.0/24) dari R3 melalui OSPF.
+                         <pre><code>[R1] > /ip route print where comment="OSPF"
+<span class="cmd"> #      DST-ADDRESS        GATEWAY     DISTANCE</span>
+ <span class="cmd">...</span>
+ <span class="cmd"> ;;; OSPF</span>
+ <span class="cmd">ADC  10.2.3.0/30        10.1.2.2    110</span>
+ <span class="cmd">ADC  192.168.3.0/24     10.1.2.2    110</span></code></pre>
+                         Flag `o` (di Winbox) atau `D` (dynamic) dengan `comment=OSPF` (di v7) menandakan rute tersebut berasal dari OSPF. Distance default OSPF adalah 110.
+                    </li>
+                    <li><strong>Ping Test:</strong> Dari PC di LAN A (misal 192.168.1.10), lakukan ping ke PC di LAN B (misal 192.168.3.10). Seharusnya berhasil.</li>
+                </ol>
+            </div>
+        </div>
+        <div id="kuis" class="section-content">
+            <div class="card" style="border-left-color: var(--accent);">
+                <h2>Uji Pemahaman</h2>
+                <p>Jawablah pertanyaan berikut untuk menguji pemahaman Anda tentang OSPF Basic.</p>
+
+                <form id="quizForm">
+                    <!-- Soal 1 -->
+                    <div class="question-block">
+                        <h3>1. OSPF diklasifikasikan sebagai protokol routing jenis apa?</h3>
+                        <label class="quiz-option"><input type="radio" name="q1" value="a"> Distance Vector</label>
+                        <label class="quiz-option"><input type="radio" name="q1" value="b"> Link-State</label>
+                        <label class="quiz-option"><input type="radio" name="q1" value="c"> Path Vector</label>
+                    </div>
+
+                    <!-- Soal 2 -->
+                    <div class="question-block">
+                        <h3>2. Apa fungsi utama dari OSPF Router ID?</h3>
+                        <label class="quiz-option"><input type="radio" name="q2" value="a"> Sebagai metrik untuk pemilihan rute terbaik.</label>
+                        <label class="quiz-option"><input type="radio" name="q2" value="b"> Untuk mengidentifikasi router secara unik dalam sebuah domain OSPF.</label>
+                        <label class="quiz-option"><input type="radio" name="q2" value="c"> Untuk menentukan interface mana yang akan menjadi passive.</label>
+                    </div>
+
+                    <!-- Soal 3 -->
+                    <div class="question-block">
+                        <h3>3. Bagaimana OSPF menentukan rute terbaik ke sebuah tujuan?</h3>
+                        <label class="quiz-option"><input type="radio" name="q3" value="a"> Berdasarkan jumlah hop (lompatan) paling sedikit.</label>
+                        <label class="quiz-option"><input type="radio" name="q3" value="b"> Berdasarkan nilai "Cost" terendah.</label>
+                        <label class="quiz-option"><input type="radio" name="q3" value="c"> Berdasarkan Router ID tertinggi.</label>
+                    </div>
+                    
+                    <!-- Soal 4 -->
+                    <div class="question-block">
+                        <h3>4. Apa yang terjadi jika Anda mengatur sebuah interface menjadi `passive=yes` dalam konfigurasi OSPF?</h3>
+                        <label class="quiz-option"><input type="radio" name="q4" value="a"> Network dari interface tersebut tidak akan diiklankan ke router lain.</label>
+                        <label class="quiz-option"><input type="radio" name="q4" value="b"> Interface tersebut tidak akan mengirim/menerima Hello Packet, tetapi network-nya tetap diiklankan.</label>
+                        <label class="quiz-option"><input type="radio" name="q4" value="c"> Router akan mati.</label>
+                    </div>
+
+                    <!-- Soal 5 -->
+                    <div class="question-block">
+                        <h3>5. Perintah apa yang digunakan untuk memberitahu OSPF network mana saja yang harus diiklankan?</h3>
+                        <label class="quiz-option"><input type="radio" name="q5" value="a"> /routing ospf instance</label>
+                        <label class="quiz-option"><input type="radio" name="q5" value="b"> /routing ospf interface-template</label>
+                        <label class="quiz-option"><input type="radio" name="q5" value="c"> /routing ospf network</label>
+                    </div>
+
+                    <!-- Soal 6 -->
+                    <div class="question-block">
+                        <h3>6. Dua router OSPF tidak akan menjadi neighbor jika parameter berikut berbeda, KECUALI...</h3>
+                        <label class="quiz-option"><input type="radio" name="q6" value="a"> Area ID</label>
+                        <label class="quiz-option"><input type="radio" name="q6" value="b"> Subnet Mask</label>
+                        <label class="quiz-option"><input type="radio" name="q6" value="c"> Router ID</label>
+                    </div>
+
+                    <button type="button" class="btn-submit" onclick="checkQuiz()">Cek Jawaban</button>
+                </form>
+
+                <div id="quizResult" class="result-box"></div>
+            </div>
+        </div>
+
+        <div class="page-nav">
+            <a href="modul_3_vpn_tunneling.html" class="nav-btn prev-btn">⬅️ Kembali ke Modul 3</a>
+            <a href="modul_5_ospf_advanced.html" class="nav-btn next-btn">Lanjut ke Modul 5 ➡️</a>
+        </div>
+    </main>
+
+<script>
+    function openTab(tabName) {
+        const contents = document.querySelectorAll('.section-content');
+        contents.forEach(content => content.classList.remove('active'));
+        const buttons = document.querySelectorAll('.tab-btn');
+        buttons.forEach(btn => btn.classList.remove('active'));
+        document.getElementById(tabName).classList.add('active');
+        event.currentTarget.classList.add('active');
+    }
+
+    // Quiz Logic
+    function checkQuiz() {
+        const answers = {
+            q1: 'b',
+            q2: 'b',
+            q3: 'b',
+            q4: 'b',
+            q5: 'c',
+            q6: 'c'
+        };
+        
+        let score = 0;
+        const total = Object.keys(answers).length;
+        const form = document.getElementById('quizForm');
+        const formData = new FormData(form);
+        
+        for (const [question, correctAnswer] of Object.entries(answers)) {
+            const userAnswer = formData.get(question);
+            const questionBlock = form.querySelector(`input[name="${question}"]`).closest('.question-block');
+            // reset style
+            questionBlock.style.border = 'none';
+
+            if (userAnswer === correctAnswer) {
+                score++;
+            } else {
+                questionBlock.style.border = '2px solid var(--accent)';
+            }
+        }
+
+        const resultBox = document.getElementById('quizResult');
+        resultBox.style.display = 'block';
+        
+        if(score === total) {
+            resultBox.className = 'result-box correct';
+            resultBox.innerHTML = `Luar biasa! Skor Anda ${score}/${total}. Pemahaman Anda sangat baik.`;
+        } else {
+            resultBox.className = 'result-box wrong';
+            resultBox.innerHTML = `Skor Anda ${score}/${total}. Perhatikan kembali pertanyaan yang ditandai merah dan pelajari materinya.`;
+        }
+    }
+</script>
+
+</body>
+</html>

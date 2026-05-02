@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>8. Tunnel | MikroTik Master</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
+    <script>
+      function toggleAnswer(id) {
+        var x = document.getElementById(id);
+        if (!x) return;
+        var btn = document.querySelector("[onclick*=\"toggleAnswer('" + id + "')\"]") || document.activeElement;
+        var isHidden = x.classList.contains("hidden");
+        if (isHidden) {
+          x.classList.remove("hidden");
+          x.setAttribute("aria-hidden", "false");
+          x.setAttribute("tabindex", "-1");
+          if (btn && btn.tagName)
+            try {
+              btn.setAttribute("aria-expanded", "true");
+            } catch (e) {}
+          try {
+            x.focus();
+          } catch (e) {}
+        } else {
+          x.classList.add("hidden");
+          x.setAttribute("aria-hidden", "true");
+          if (btn && btn.tagName)
+            try {
+              btn.setAttribute("aria-expanded", "false");
+            } catch (e) {}
+        }
+      }
+      document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll(".answer-box").forEach(function (el) {
+          if (el.classList.contains("hidden")) el.setAttribute("aria-hidden", "true");
+        });
+      });
+      function toggleSidebar() {
+        const sidebar = document.getElementById("sidebar");
+        sidebar.classList.toggle("-translate-x-full");
+      }
+    </script>
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: #f8fafc;
+        color: #334155;
+      }
+      .nav-link:hover {
+        background-color: #1e293b;
+        color: white;
+      }
+      .code-box {
+        background: #1e293b;
+        color: #34d399;
+        padding: 1.5rem;
+        border-radius: 0.5rem;
+        font-family: monospace;
+        overflow-x: auto;
+        margin-bottom: 1.5rem;
+        border-left: 4px solid #10b981;
+        font-size: 0.85rem;
+      }
+      .section-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin: 3rem 0 1.5rem;
+        border-bottom: 2px solid #e2e8f0;
+        padding-bottom: 0.5rem;
+      }
+      .section-icon {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        background: #e0e7ff;
+        color: #4338ca;
+        font-size: 1.2rem;
+      }
+      h2 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin: 0;
+      }
+      h3 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #334155;
+        margin-top: 1.5rem;
+        margin-bottom: 0.75rem;
+      }
+      ul,
+      ol {
+        margin-bottom: 1rem;
+        padding-left: 1.5rem;
+      }
+      ul {
+        list-style-type: disc;
+      }
+      ol {
+        list-style-type: decimal;
+      }
+      p {
+        margin-bottom: 1rem;
+        line-height: 1.7;
+      }
+
+      /* Visual Diagrams */
+      .diagram-container {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 0.75rem;
+        padding: 2rem;
+        margin: 2rem 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 2rem;
+      }
+      .device-node {
+        background: #f1f5f9;
+        border: 2px solid #cbd5e1;
+        padding: 1rem;
+        border-radius: 8px;
+        text-align: center;
+        min-width: 100px;
+        font-weight: bold;
+        font-size: 0.8rem;
+      }
+
+      /* Quiz */
+      .quiz-card {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 0.5rem;
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+        transition: all 0.2s;
+      }
+      .quiz-card:hover {
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        border-color: #cbd5e1;
+      }
+      .quiz-btn {
+        background-color: #4f46e5;
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 0.375rem;
+        font-size: 0.875rem;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+      .quiz-btn:hover {
+        background-color: #4338ca;
+      }
+      .answer-box {
+        margin-top: 1rem;
+        padding: 1rem;
+        background-color: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        border-radius: 0.375rem;
+        color: #166534;
+      }
+
+      /* OSI Layer Specifics */
+      .layer-box {
+        transition: transform 0.2s;
+        cursor: default;
+      }
+      .layer-box:hover {
+        transform: scale(1.02);
+        z-index: 10;
+      }
+      .flow-arrow {
+        width: 2px;
+        height: 100%;
+        background: #cbd5e1;
+        position: absolute;
+        left: -20px;
+        top: 0;
+      }
+      .flow-arrow::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: -4px;
+        width: 10px;
+        height: 10px;
+        background: #cbd5e1;
+        border-radius: 50%;
+      }
+      .flow-arrow::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -4px;
+        width: 10px;
+        height: 10px;
+        background: #cbd5e1;
+        border-radius: 50%;
+      }
+    </style>
+  </head>
+  <body class="flex h-screen overflow-hidden">
+    <aside id="sidebar" class="bg-gray-900 w-64 flex-shrink-0 fixed inset-y-0 left-0 transform -translate-x-full md:relative md:translate-x-0 transition-transform duration-200 z-50 flex flex-col h-full border-r border-gray-800">
+      <div class="h-16 flex items-center px-6 bg-gray-950 border-b border-gray-800">
+        <i class="fas fa-network-wired text-red-500 text-xl mr-3"></i>
+        <span class="text-white font-bold text-lg">MikroTik<span class="text-red-500">Master</span></span>
+      </div>
+      <div class="flex-1 overflow-y-auto py-4 space-y-1 custom-scrollbar">
+        <div class="px-6 mb-2 text-xs font-bold text-gray-500 uppercase tracking-wider mt-4">Main Menu</div>
+
+        <a href="index.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-th-large text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          Dashboard
+        </a>
+
+        <div class="px-6 mt-6 mb-2 text-xs font-bold text-gray-500 uppercase tracking-wider">Modul 0: Pre-request</div>
+
+        <a href="fundamental.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-cube text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          Fundamental Net
+        </a>
+
+        <a href="osi_module.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-layer-group text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          OSI Layer Model
+        </a>
+
+        <a href="ip_module.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-globe text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          IP & Subnetting
+        </a>
+
+        <a href="mac_module.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-fingerprint text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          MAC Address
+        </a>
+
+        <div class="px-6 mt-6 mb-2 text-xs font-bold text-gray-500 uppercase tracking-wider">Modul MTCNA</div>
+
+        <a href="mtcna_module.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-power-off text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          1. Intro & Mgmt
+        </a>
+
+        <a href="mtcna_dhcp.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-server text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          2. DHCP & ARP
+        </a>
+
+        <a href="mtcna_bridge.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-random text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          3. Bridging
+        </a>
+
+        <a href="mtcna_routing.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-route text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          4. Routing
+        </a>
+
+        <a href="mtcna_wireless.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-wifi text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          5. Wireless
+        </a>
+
+        <a href="mtcna_firewall.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-shield-alt text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          6. Firewall
+        </a>
+
+        <a href="mtcna_qos.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-tachometer-alt text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          7. QoS
+        </a>
+
+        <a href="mtcna_tunnel.html" class="block px-6 py-3 text-sm font-medium bg-gray-800 text-white border-r-4 border-red-500 transition-all group">
+          <i class="fas fa-archway text-red-500 w-6 text-center mr-2"></i>
+          8. Tunnels
+        </a>
+      </div>
+      <div class="p-4 bg-gray-950 border-t border-gray-800 text-xs text-gray-500 text-center">&copy; 2026 Edisi Lengkap V3</div>
+    </aside>
+
+    <div class="flex-1 flex flex-col h-full overflow-hidden relative">
+      <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6 md:px-8 z-40 shadow-sm">
+        <button onclick="toggleSidebar()" class="md:hidden text-gray-600"><i class="fas fa-bars text-xl"></i></button>
+        <div class="text-sm font-medium text-gray-500 hidden md:block"><i class="fas fa-graduation-cap mr-2"></i> Learning Path: MTCNA Certification</div>
+        <a href="index.html" class="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-200"><i class="fas fa-th-large mr-2"></i> Dashboard</a>
+      </header>
+      <main class="flex-1 overflow-y-auto p-6 md:p-10 bg-gray-50">
+        <div class="max-w-5xl mx-auto">
+          <div class="border-b pb-6 mb-8">
+            <span class="bg-blue-100 text-blue-800 text-xs font-bold px-3 py-1 rounded-full uppercase mb-2 inline-block">Modul 8</span>
+            <h1 class="text-4xl font-bold text-gray-900">Tunnels (VPN)</h1>
+          </div>
+          <div class="section-header">
+            <div class="section-icon"><i class="fas fa-book-open"></i></div>
+            <h2 class="text-2xl font-bold">Materi</h2>
+          </div>
+
+          <p class="text-sm text-gray-700">
+            Tunnel (VPN) memungkinkan koneksi aman antara dua jaringan atau host melalui jaringan publik. Pada MTCNA fokus pada jenis tunnel yang sering muncul di praktik MikroTik: <strong>EoIP</strong>, <strong>L2TP/IPsec</strong>,
+            <strong>SSTP</strong>, <strong>OpenVPN</strong>, <strong>WireGuard</strong>, serta IP-level tunnels (IPIP/GRE).
+          </p>
+
+          <h3 class="text-lg font-bold mb-2">Tipe Tunnel & Keamanan (singkat)</h3>
+          <table class="w-full text-sm border mb-4">
+            <thead class="bg-gray-100">
+              <tr>
+                <th class="p-2">Tipe</th>
+                <th class="p-2">Layer</th>
+                <th class="p-2">Keamanan</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="p-2">EoIP</td>
+                <td class="p-2">L2 (Ethernet over IP)</td>
+                <td class="p-2">Medium (no built-in encryption)</td>
+              </tr>
+              <tr>
+                <td class="p-2">L2TP/IPsec</td>
+                <td class="p-2">L2 + L3 (sec)</td>
+                <td class="p-2 text-green-600">High (IPsec)</td>
+              </tr>
+              <tr>
+                <td class="p-2">SSTP</td>
+                <td class="p-2">L3 (TLS over TCP 443)</td>
+                <td class="p-2 text-green-600">High</td>
+              </tr>
+              <tr>
+                <td class="p-2">OpenVPN</td>
+                <td class="p-2">L3 (TLS/SSL)</td>
+                <td class="p-2 text-green-600">High</td>
+              </tr>
+              <tr>
+                <td class="p-2">WireGuard</td>
+                <td class="p-2">L3 (modern, UDP)</td>
+                <td class="p-2 text-green-600">High (crypto modern)</td>
+              </tr>
+              <tr>
+                <td class="p-2">IPIP / GRE</td>
+                <td class="p-2">L3</td>
+                <td class="p-2">Low (no built-in encryption)</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3 class="text-lg font-bold mb-2">Kapan menggunakan apa</h3>
+          <ul class="text-sm text-gray-700 list-disc pl-6 mb-3">
+            <li><strong>EoIP:</strong> ketika butuh L2 bridging (broadcast, VLAN) antar dua RouterOS.</li>
+            <li><strong>L2TP/IPsec:</strong> client-to-site (remote user) atau site-to-site jika butuh interoperabilitas standard.</li>
+            <li><strong>WireGuard:</strong> modern, cepat, cocok untuk site-to-site ringan dan mobile clients.</li>
+            <li><strong>SSTP:</strong> berguna saat hanya port 443 yang terbuka (bypass firewall).</li>
+          </ul>
+
+          <h3 class="text-lg font-bold mb-2">Contoh Konfigurasi Ringkas</h3>
+
+          <h4 class="font-semibold mt-3">EoIP (site-to-site layer2)</h4>
+          <div class="code-box">/interface eoip add name=eoip-TUN remote-address=198.51.100.2 tunnel-id=100 /ip address add address=10.10.10.1/30 interface=eoip-TUN</div>
+
+          <h4 class="font-semibold mt-3">L2TP/IPsec (server minimal)</h4>
+          <div class="code-box">/interface l2tp-server server set enabled=yes ipsec-secret="S3cret" use-ipsec=yes /ppp secret add name="alice" password="passw0rd" service=l2tp profile=default</div>
+
+          <h4 class="font-semibold mt-3">WireGuard (basic server + peer)</h4>
+          <div class="code-box">
+            /interface wireguard add name=wg0 listen-port=51820 private-key="&lt;your-priv-key&gt;" /ip address add address=10.254.0.1/24 interface=wg0 /interface wireguard peers add interface=wg0 public-key="&lt;peer-pub&gt;"
+            allowed-address=10.254.0.2/32 endpoint-address=203.0.113.2 endpoint-port=51820
+          </div>
+
+          <h3 class="text-lg font-bold mb-2">Verifikasi & Debugging</h3>
+          <ul class="text-sm text-gray-700 list-disc pl-6 mb-3">
+            <li>Perintah umum: <code>/interface print</code>, <code>/ip address print</code>, <code>/ppp active print</code>, <code>/interface wireguard print</code>, <code>/ip ipsec active-peers</code>.</li>
+            <li>Gunakan <code>ping</code> dan <code>tool traceroute</code> melalui interface tunnel untuk cek forwarding.</li>
+            <li>Periksa firewall/NAT: pastikan port & protocol (ESP, UDP 500/4500, TCP 443, UDP 51820, TCP 1723 + GRE) diizinkan sesuai kebutuhan.</li>
+          </ul>
+
+          <h3 class="text-lg font-bold mb-2">Lab</h3>
+
+          <h4 class="text-lg font-bold mb-2">Lab 1 — Buat EoIP site-to-site</h4>
+          <div class="code-box">
+            # Router A /interface eoip add name=eoip-a remote-address=198.51.100.2 tunnel-id=10 /ip address add address=172.16.10.1/30 interface=eoip-a # Router B /interface eoip add name=eoip-b remote-address=198.51.100.1 tunnel-id=10 /ip
+            address add address=172.16.10.2/30 interface=eoip-b
+          </div>
+          <p class="text-sm text-gray-700">Verifikasi: <code>ping 172.16.10.2</code> dari Router A, cek <code>/interface eoip print</code>.</p>
+
+          <h4 class="text-lg font-bold mb-2">Lab 2 — Konfigurasi L2TP/IPsec (server-side)</h4>
+          <div class="code-box">
+            /ip ipsec peer add address=0.0.0.0/0 auth-method=pre-shared-key secret="S3cret" exchange-mode=main /interface l2tp-server server set enabled=yes ipsec-secret="S3cret" use-ipsec=yes /ppp secret add name=mobile password="m0bile"
+            service=l2tp
+          </div>
+          <p class="text-sm text-gray-700">Verifikasi: lihat <code>/ip ipsec active-peers</code> saat client terhubung dan <code>/ppp active print</code> untuk session.</p>
+
+          <h4 class="text-lg font-bold mb-2">Lab 3 — WireGuard Basic</h4>
+          <div class="code-box">
+            /interface wireguard add name=wg0 private-key="&lt;priv&gt;" listen-port=51820 /ip address add address=10.254.10.1/24 interface=wg0 /interface wireguard peers add interface=wg0 public-key="&lt;peer-pub&gt;"
+            allowed-address=10.254.10.2/32
+          </div>
+          <p class="text-sm text-gray-700">Verifikasi: <code>/interface wireguard print</code> dan <code>/ip address print</code>, ping ke peer internal.</p>
+
+          <h4 class="text-lg font-bold mb-2">Lab 4 — Konfigurasi Client (L2TP / WireGuard / SSTP)</h4>
+          <p class="text-sm text-gray-700">Contoh singkat cara menghubungkan client ke server tunnel yang sudah dikonfigurasi di sisi server.</p>
+
+          <h5 class="font-semibold mt-3">L2TP/IPsec (RouterOS client)</h5>
+          <div class="code-box">/interface l2tp-client add name=l2tp-client connect-to=203.0.113.10 user=alice password=passw0rd use-ipsec=yes ipsec-secret="S3cret" # Verifikasi: /ppp active print (lihat session dan assigned IP)</div>
+
+          <h5 class="font-semibold mt-3">WireGuard (Linux client)</h5>
+          <div class="code-box">
+            # generate keys on client wg genkey | tee client.key | wg pubkey > client.pub # configure interface (as root) ip link add dev wg-client type wireguard ip address add 10.254.0.2/24 dev wg-client wg set wg-client private-key
+            /path/to/client.key peer &lt;server-pubkey&gt; allowed-ips=10.254.0.1/32 endpoint=203.0.113.1:51820 ip link set up dev wg-client # Verifikasi: ping 10.254.0.1
+          </div>
+
+          <h5 class="font-semibold mt-3">SSTP (Windows built-in client)</h5>
+          <div class="code-box"># Use Windows VPN client: choose SSTP, server=server.example.com, username/password as provided # Verifikasi: lihat koneksi VPN di Network Connections, coba ping internal IP</div>
+
+          <p class="text-sm text-gray-700">Catatan: jika client tidak bisa negoisasi L2TP/IPsec, cek bahwa port UDP 500/4500 dan ESP tidak diblokir; untuk WireGuard pastikan endpoint IP/port dan public keys cocok pada kedua sisi.</p>
+
+          <div class="section-header">
+            <div class="section-icon bg-indigo-100 text-indigo-600"><i class="fas fa-play-circle"></i></div>
+            <h2 class="text-2xl font-bold">Interaktif: EoIP Bring-up & Ping Test</h2>
+          </div>
+
+          <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden mb-6 p-6">
+            <div class="mb-3 text-sm text-gray-700">Demo ini mensimulasikan langkah pembuatan EoIP: create interface → assign IP → ping remote. Gunakan <strong>Play</strong>, <strong>Step</strong>, dan <strong>Reset</strong>.</div>
+
+            <div id="eoipFrame" class="relative bg-gray-50 rounded-lg p-6 overflow-hidden">
+              <div class="flex items-center justify-between mb-6">
+                <div class="text-center">
+                  <div class="text-sm font-bold">Router A</div>
+                  <div class="text-xs text-gray-500">Local</div>
+                  <div class="mt-2 text-blue-500 text-2xl"><i class="fas fa-server"></i></div>
+                </div>
+                <div class="text-center">
+                  <div class="text-sm font-bold">EoIP Tunnel</div>
+                  <div class="text-xs text-gray-500">Ethernet over IP</div>
+                  <div class="mt-2 text-yellow-500 text-2xl"><i class="fas fa-archway"></i></div>
+                </div>
+                <div class="text-center">
+                  <div class="text-sm font-bold">Router B</div>
+                  <div class="text-xs text-gray-500">Remote</div>
+                  <div class="mt-2 text-green-500 text-2xl"><i class="fas fa-server"></i></div>
+                </div>
+              </div>
+
+              <div class="relative h-28 bg-white rounded border p-4 overflow-hidden">
+                <div id="eoipIcon" class="eoip w-12 h-12 bg-blue-500 text-white flex items-center justify-center rounded-full absolute left-6 top-1/2 transform -translate-y-1/2 font-semibold">E</div>
+                <div id="pingDot" class="ping hidden w-3 h-3 bg-yellow-400 rounded-full absolute left-40 top-1/2 transform -translate-y-1/2"></div>
+
+                <div id="remoteBox" class="absolute right-8 top-8 w-40 h-12 bg-green-50 border border-green-200 rounded flex items-center justify-center text-sm font-medium text-green-700">Router B</div>
+              </div>
+
+              <div class="mt-4 flex gap-3 items-center">
+                <button id="eoipPlay" class="quiz-btn">Play</button>
+                <button id="eoipPause" class="quiz-btn hidden">Pause</button>
+                <button id="eoipStep" class="quiz-btn">Step</button>
+                <button id="eoipReset" class="quiz-btn">Reset</button>
+                <div class="text-sm text-gray-500">Animasi: Create → Assign → Ping</div>
+              </div>
+
+              <div id="eoipDetails" class="mt-4 p-3 bg-white border rounded text-sm">
+                <div class="font-semibold mb-1">Current: <span id="eoipStepName">—</span></div>
+                <div id="eoipStepDesc" class="text-gray-700">Tekan Play atau Step untuk memulai demo.</div>
+                <pre id="eoipStepData" class="mt-2 bg-gray-50 p-2 rounded text-xs text-gray-800 overflow-auto">—</pre>
+              </div>
+              <div id="eoipLive" aria-live="polite" aria-atomic="true" style="position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0"></div>
+
+              <style>
+                .eoip {
+                  transition: transform 0.9s ease, background 0.3s ease;
+                }
+                .to-middle {
+                  transform: translateX(170px) translateY(-50%);
+                }
+                .to-remote {
+                  transform: translateX(360px) translateY(-50%);
+                }
+                .ping {
+                  transition: transform 0.5s linear, opacity 0.3s;
+                }
+                .ping.move {
+                  transform: translateX(260px);
+                  opacity: 1;
+                }
+              </style>
+
+              <script>
+                (function () {
+                  const play = document.getElementById("eoipPlay");
+                  const pause = document.getElementById("eoipPause");
+                  const stepBtn = document.getElementById("eoipStep");
+                  const reset = document.getElementById("eoipReset");
+                  const icon = document.getElementById("eoipIcon");
+                  const dot = document.getElementById("pingDot");
+                  const nameEl = document.getElementById("eoipStepName");
+                  const desc = document.getElementById("eoipStepDesc");
+                  const data = document.getElementById("eoipStepData");
+                  const live = document.getElementById("eoipLive");
+                  let running = false,
+                    timers = [],
+                    idx = 0;
+
+                  const steps = [
+                    {
+                      name: "Create EoIP",
+                      desc: "/interface eoip add name=eoip-a remote-address=198.51.100.2 tunnel-id=10",
+                      data: "/interface eoip add name=eoip-a remote-address=198.51.100.2 tunnel-id=10",
+                      action: () => {
+                        icon.className = "eoip w-12 h-12 bg-blue-500 text-white flex items-center justify-center rounded-full absolute left-6 top-1/2 transform -translate-y-1/2";
+                        icon.classList.add("to-middle");
+                      },
+                    },
+                    {
+                      name: "Assign IP",
+                      desc: "/ip address add address=172.16.10.1/30 interface=eoip-a",
+                      data: "/ip address add address=172.16.10.1/30 interface=eoip-a",
+                      action: () => {
+                        icon.classList.remove("to-middle");
+                        icon.classList.add("to-remote");
+                      },
+                    },
+                    {
+                      name: "Ping Test",
+                      desc: "Ping 172.16.10.2 dari Router A",
+                      data: "ping 172.16.10.2 count=3",
+                      action: () => {
+                        // show ping dots sequentially
+                        dot.classList.remove("hidden");
+                        dot.classList.remove("move");
+                        timers.push(
+                          setTimeout(() => {
+                            dot.classList.add("move");
+                          }, 150)
+                        );
+                        timers.push(
+                          setTimeout(() => {
+                            dot.classList.remove("move");
+                          }, 700)
+                        );
+                        timers.push(
+                          setTimeout(() => {
+                            dot.classList.add("move");
+                          }, 850)
+                        );
+                        timers.push(
+                          setTimeout(() => {
+                            dot.classList.remove("move");
+                          }, 1400)
+                        );
+                      },
+                    },
+                    {
+                      name: "Traffic OK",
+                      desc: "Tunnel up, L2 traffic can pass",
+                      data: "success: packets forwarded via eoip-a",
+                      action: () => {
+                        icon.classList.remove("to-remote");
+                        icon.style.background = "#10b981";
+                        dot.classList.add("hidden");
+                      },
+                    },
+                  ];
+
+                  function clearTimers() {
+                    timers.forEach((t) => clearTimeout(t));
+                    timers = [];
+                  }
+                  function render(i) {
+                    if (i < 0 || i >= steps.length) return;
+                    idx = i;
+                    const s = steps[i];
+                    nameEl.textContent = s.name;
+                    desc.textContent = s.desc;
+                    data.textContent = s.data;
+                    live.textContent = s.name + " — " + s.desc;
+                    // reset visuals
+                    icon.style.background = "";
+                    icon.className = "eoip w-12 h-12 bg-blue-500 text-white flex items-center justify-center rounded-full absolute left-6 top-1/2 transform -translate-y-1/2";
+                    dot.className = "ping hidden w-3 h-3 bg-yellow-400 rounded-full absolute left-40 top-1/2 transform -translate-y-1/2";
+                    clearTimers();
+                    s.action();
+                  }
+
+                  function next() {
+                    idx = (idx + 1) % steps.length;
+                    render(idx);
+                  }
+                  function runAuto() {
+                    if (running) {
+                      next();
+                      timers.push(setTimeout(runAuto, 1400));
+                    }
+                  }
+
+                  play.addEventListener("click", () => {
+                    if (!running) {
+                      running = true;
+                      play.classList.add("hidden");
+                      pause.classList.remove("hidden");
+                      runAuto();
+                    }
+                  });
+                  pause.addEventListener("click", () => {
+                    running = false;
+                    play.classList.remove("hidden");
+                    pause.classList.add("hidden");
+                    clearTimers();
+                  });
+                  stepBtn.addEventListener("click", () => {
+                    running = false;
+                    play.classList.remove("hidden");
+                    pause.classList.add("hidden");
+                    next();
+                  });
+                  reset.addEventListener("click", () => {
+                    running = false;
+                    play.classList.remove("hidden");
+                    pause.classList.add("hidden");
+                    clearTimers();
+                    idx = 0;
+                    render(0);
+                    icon.style.transform = "";
+                    icon.style.background = "";
+                    dot.classList.add("hidden");
+                  });
+
+                  // initialize
+                  render(0);
+                })();
+              </script>
+            </div>
+          </div>
+
+          <h3 class="text-lg font-bold mb-2">Troubleshooting Umum</h3>
+          <ul class="text-sm text-gray-700 list-disc pl-6 mb-3">
+            <li>Pastikan NAT tidak menghalangi ESP/UDP 500/4500 (IPsec NAT-T) dan GRE untuk PPTP.</li>
+            <li>Cek shared-secret / certificate mismatch jika tunnel gagal negoiasi.</li>
+            <li>Perhatikan MTU/MSS problems — lakukan MSS clamp pada firewall jika web browsing terganggu.</li>
+            <li>Jika EoIP tidak rubah, periksa reachability (routing/public IP) dan tunnel-id cocok di kedua sisi.</li>
+          </ul>
+
+          <h3 class="text-lg font-bold mb-2">Tips Ujian MTCNA</h3>
+          <ul class="text-sm text-gray-700 list-disc pl-6 mb-3">
+            <li>Ingat port & protocol yang sering ditanyakan: <strong>SSTP (TCP 443)</strong>, <strong>PPTP (TCP 1723 + GRE 47)</strong>, <strong>L2TP/IPsec (UDP 500/4500 + ESP)</strong>, <strong>WireGuard (UDP)</strong>.</li>
+            <li>Tahu perbedaan layer: EoIP = L2, IPIP/GRE = L3.</li>
+            <li>Praktik cepat konfigurasi EoIP dan L2TP/IPsec di RouterOS untuk lab ujian.</li>
+          </ul>
+
+          <h3 class="text-lg font-bold mb-2">Kuis Singkat</h3>
+          <div class="quiz-card">
+            <p class="font-bold mb-2">1. Port mana yang digunakan SSTP?</p>
+            <button type="button" onclick="toggleAnswer('q1')" aria-controls="q1" aria-expanded="false" class="quiz-btn">Jawab</button>
+            <div id="q1" class="answer-box hidden">TCP 443.</div>
+          </div>
+          <div class="quiz-card">
+            <p class="font-bold mb-2">2. EoIP adalah tunnel di layer mana?</p>
+            <button type="button" onclick="toggleAnswer('q2')" aria-controls="q2" aria-expanded="false" class="quiz-btn">Jawab</button>
+            <div id="q2" class="answer-box hidden">Layer 2 (Ethernet over IP).</div>
+          </div>
+          <div class="quiz-card">
+            <p class="font-bold mb-2">3. Jika L2TP gagal karena NAT, periksa protokol apa?</p>
+            <button type="button" onclick="toggleAnswer('q3')" aria-controls="q3" aria-expanded="false" class="quiz-btn">Jawab</button>
+            <div id="q3" class="answer-box hidden">UDP 500/4500 (IPsec NAT-T) dan ESP.</div>
+          </div>
+
+          <!-- Tambahan soal MTCNA -->
+          <div class="quiz-card">
+            <p class="font-bold mb-2">4. Apa tujuan utama penggunaan EoIP?</p>
+            <button type="button" onclick="toggleAnswer('q4')" aria-controls="q4" aria-expanded="false" class="quiz-btn">Jawab</button>
+            <div id="q4" class="answer-box hidden">Menyediakan Layer 2 tunneling (bridge) antar RouterOS untuk membawa broadcast/VLAN lewat IP.</div>
+          </div>
+
+          <div class="quiz-card">
+            <p class="font-bold mb-2">5. Mana dari berikut yang memiliki enkripsi built-in secara default?</p>
+            <button type="button" onclick="toggleAnswer('q5')" aria-controls="q5" aria-expanded="false" class="quiz-btn">Jawab</button>
+            <div id="q5" class="answer-box hidden">L2TP/IPsec, SSTP, OpenVPN, dan WireGuard memiliki enkripsi; EoIP/IPIP/GRE tidak.</div>
+          </div>
+
+          <div class="quiz-card">
+            <p class="font-bold mb-2">6. WireGuard biasanya berjalan di atas protokol apa?</p>
+            <button type="button" onclick="toggleAnswer('q6')" aria-controls="q6" aria-expanded="false" class="quiz-btn">Jawab</button>
+            <div id="q6" class="answer-box hidden">UDP (contoh default 51820) dengan modern crypto primitives.</div>
+          </div>
+
+          <div class="quiz-card">
+            <p class="font-bold mb-2">7. Parameter apa yang harus cocok pada kedua sisi saat membuat EoIP?</p>
+            <button type="button" onclick="toggleAnswer('q7')" aria-controls="q7" aria-expanded="false" class="quiz-btn">Jawab</button>
+            <div id="q7" class="answer-box hidden">remote-address dan tunnel-id harus cocok di kedua sisi (plus reachability/public IP).</div>
+          </div>
+
+          <div class="quiz-card">
+            <p class="font-bold mb-2">8. Perintah mana untuk melihat peer IPsec aktif?</p>
+            <button type="button" onclick="toggleAnswer('q8')" aria-controls="q8" aria-expanded="false" class="quiz-btn">Jawab</button>
+            <div id="q8" class="answer-box hidden">Gunakan <code>/ip ipsec active-peers</code> untuk melihat peer aktif.</div>
+          </div>
+
+          <div class="quiz-card">
+            <p class="font-bold mb-2">9. PPTP memerlukan port dan protokol apa?</p>
+            <button type="button" onclick="toggleAnswer('q9')" aria-controls="q9" aria-expanded="false" class="quiz-btn">Jawab</button>
+            <div id="q9" class="answer-box hidden">TCP 1723 dan GRE (protocol 47).</div>
+          </div>
+        </div>
+        <footer class="mt-12 text-center text-gray-400 text-sm pb-8"><p>&copy; 2026 MikroTik Master. Materi Pendidikan Jaringan Komputer.</p></footer>
+      </main>
+    </div>
+  </body>
+</html>

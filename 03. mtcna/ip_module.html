@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>IP Address | MikroTik Master</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
+    <script>
+      function toggleAnswer(id) {
+        var x = document.getElementById(id);
+        if (x.classList.contains("hidden")) {
+          x.classList.remove("hidden");
+        } else {
+          x.classList.add("hidden");
+        }
+      }
+      function toggleSidebar() {
+        const sidebar = document.getElementById("sidebar");
+        sidebar.classList.toggle("-translate-x-full");
+      }
+    </script>
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: #f8fafc;
+        color: #334155;
+      }
+      .nav-link:hover {
+        background-color: #1e293b;
+        color: white;
+      }
+      .code-box {
+        background: #1e293b;
+        color: #34d399;
+        padding: 1.5rem;
+        border-radius: 0.5rem;
+        font-family: monospace;
+        overflow-x: auto;
+        margin-bottom: 1.5rem;
+        border-left: 4px solid #10b981;
+        font-size: 0.85rem;
+      }
+      .section-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin: 3rem 0 1.5rem;
+        border-bottom: 2px solid #e2e8f0;
+        padding-bottom: 0.5rem;
+      }
+      .section-icon {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        background: #e0e7ff;
+        color: #4338ca;
+        font-size: 1.2rem;
+      }
+      h2 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin: 0;
+      }
+      h3 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #334155;
+        margin-top: 1.5rem;
+        margin-bottom: 0.75rem;
+      }
+      ul,
+      ol {
+        margin-bottom: 1rem;
+        padding-left: 1.5rem;
+      }
+      ul {
+        list-style-type: disc;
+      }
+      ol {
+        list-style-type: decimal;
+      }
+      p {
+        margin-bottom: 1rem;
+        line-height: 1.7;
+      }
+
+      /* Visual Diagrams */
+      .diagram-container {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 0.75rem;
+        padding: 2rem;
+        margin: 2rem 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 2rem;
+      }
+      .device-node {
+        background: #f1f5f9;
+        border: 2px solid #cbd5e1;
+        padding: 1rem;
+        border-radius: 8px;
+        text-align: center;
+        min-width: 100px;
+        font-weight: bold;
+        font-size: 0.8rem;
+      }
+
+      /* Quiz */
+      .quiz-card {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 0.5rem;
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+        transition: all 0.2s;
+      }
+      .quiz-card:hover {
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        border-color: #cbd5e1;
+      }
+      .quiz-btn {
+        background-color: #4f46e5;
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 0.375rem;
+        font-size: 0.875rem;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+      .quiz-btn:hover {
+        background-color: #4338ca;
+      }
+      .answer-box {
+        margin-top: 1rem;
+        padding: 1rem;
+        background-color: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        border-radius: 0.375rem;
+        color: #166534;
+      }
+
+      /* OSI Layer Specifics */
+      .layer-box {
+        transition: transform 0.2s;
+        cursor: default;
+      }
+      .layer-box:hover {
+        transform: scale(1.02);
+        z-index: 10;
+      }
+      .flow-arrow {
+        width: 2px;
+        height: 100%;
+        background: #cbd5e1;
+        position: absolute;
+        left: -20px;
+        top: 0;
+      }
+      .flow-arrow::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: -4px;
+        width: 10px;
+        height: 10px;
+        background: #cbd5e1;
+        border-radius: 50%;
+      }
+      .flow-arrow::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -4px;
+        width: 10px;
+        height: 10px;
+        background: #cbd5e1;
+        border-radius: 50%;
+      }
+    </style>
+  </head>
+  <body class="flex h-screen overflow-hidden">
+    <aside id="sidebar" class="bg-gray-900 w-64 flex-shrink-0 fixed inset-y-0 left-0 transform -translate-x-full md:relative md:translate-x-0 transition-transform duration-200 z-50 flex flex-col h-full border-r border-gray-800">
+      <div class="h-16 flex items-center px-6 bg-gray-950 border-b border-gray-800">
+        <i class="fas fa-network-wired text-red-500 text-xl mr-3"></i>
+        <span class="text-white font-bold text-lg">MikroTik<span class="text-red-500">Master</span></span>
+      </div>
+      <div class="flex-1 overflow-y-auto py-4 space-y-1 custom-scrollbar">
+        <div class="px-6 mb-2 text-xs font-bold text-gray-500 uppercase tracking-wider mt-4">Main Menu</div>
+
+        <a href="index.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-th-large text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          Dashboard
+        </a>
+
+        <div class="px-6 mt-6 mb-2 text-xs font-bold text-gray-500 uppercase tracking-wider">Modul 0: Pre-request</div>
+
+        <a href="fundamental.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-cube text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          Fundamental Net
+        </a>
+
+        <a href="osi_module.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-layer-group text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          OSI Layer Model
+        </a>
+
+        <a href="ip_module.html" class="block px-6 py-3 text-sm font-medium bg-gray-800 text-white border-r-4 border-red-500 transition-all group">
+          <i class="fas fa-globe text-red-500 w-6 text-center mr-2"></i>
+          IP & Subnetting
+        </a>
+
+        <a href="mac_module.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-fingerprint text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          MAC Address
+        </a>
+
+        <div class="px-6 mt-6 mb-2 text-xs font-bold text-gray-500 uppercase tracking-wider">Modul MTCNA</div>
+
+        <a href="mtcna_module.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-power-off text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          1. Intro & Mgmt
+        </a>
+
+        <a href="mtcna_dhcp.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-server text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          2. DHCP & ARP
+        </a>
+
+        <a href="mtcna_bridge.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-random text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          3. Bridging
+        </a>
+
+        <a href="mtcna_routing.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-route text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          4. Routing
+        </a>
+
+        <a href="mtcna_wireless.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-wifi text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          5. Wireless
+        </a>
+
+        <a href="mtcna_firewall.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-shield-alt text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          6. Firewall
+        </a>
+
+        <a href="mtcna_qos.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-tachometer-alt text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          7. QoS
+        </a>
+
+        <a href="mtcna_tunnel.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-archway text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          8. Tunnels
+        </a>
+      </div>
+      <div class="p-4 bg-gray-950 border-t border-gray-800 text-xs text-gray-500 text-center">&copy; 2026 Edisi Lengkap V3</div>
+    </aside>
+
+    <div class="flex-1 flex flex-col h-full overflow-hidden relative">
+      <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6 md:px-8 z-40 shadow-sm">
+        <button onclick="toggleSidebar()" class="md:hidden text-gray-600"><i class="fas fa-bars text-xl"></i></button>
+        <div class="text-sm font-medium text-gray-500 hidden md:block"><i class="fas fa-graduation-cap mr-2"></i> Learning Path: MTCNA Certification</div>
+        <a href="index.html" class="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-200"><i class="fas fa-th-large mr-2"></i> Dashboard</a>
+      </header>
+      <main class="flex-1 overflow-y-auto p-6 md:p-10 bg-gray-50">
+        <div class="max-w-5xl mx-auto">
+          <div class="border-b pb-6 mb-8">
+            <span class="bg-gray-200 text-gray-800 text-xs font-bold px-3 py-1 rounded-full uppercase mb-2 inline-block">Modul 0</span>
+            <h1 class="text-4xl font-bold text-gray-900">IP Address & Subnetting</h1>
+          </div>
+
+          <div class="section-header">
+            <div class="section-icon"><i class="fas fa-book-open"></i></div>
+            <h2 class="text-2xl font-bold">Materi Penjelasan</h2>
+          </div>
+
+          <h3 class="text-xl font-bold text-gray-800 mb-4">1. Analogi: Komplek Perumahan</h3>
+          <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden mb-6">
+            <div class="p-6 bg-blue-50 border-b flex items-start gap-4">
+              <div class="bg-white p-3 rounded-full text-blue-600 shadow-sm"><i class="fas fa-city text-2xl"></i></div>
+              <div>
+                <h4 class="font-bold text-blue-900 text-lg">IP Address ibarat Alamat Rumah</h4>
+                <p class="text-sm text-gray-700 mt-1">Agar tukang pos (Router) bisa mengantar paket, alamat harus jelas dan terstruktur.</p>
+              </div>
+            </div>
+            <div class="p-6 grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+              <div class="p-4 border rounded-lg bg-gray-50">
+                <div class="text-blue-500 text-3xl mb-2"><i class="fas fa-road"></i></div>
+                <strong class="block text-gray-800">Network ID</strong>
+                <span class="text-xs text-gray-500">Nama Jalan / Nama Komplek</span>
+                <p class="text-xs mt-2 text-gray-600">Semua rumah di jalan yang sama, memiliki nama jalan yang sama. (Misal: Jl. Mawar)</p>
+              </div>
+              <div class="p-4 border rounded-lg bg-gray-50">
+                <div class="text-green-500 text-3xl mb-2"><i class="fas fa-home"></i></div>
+                <strong class="block text-gray-800">Host ID</strong>
+                <span class="text-xs text-gray-500">Nomor Rumah</span>
+                <p class="text-xs mt-2 text-gray-600">Pembeda antara satu rumah dengan rumah lain di jalan yang sama. (No. 10, No. 11)</p>
+              </div>
+              <div class="p-4 border rounded-lg bg-gray-50">
+                <div class="text-red-500 text-3xl mb-2"><i class="fas fa-torii-gate"></i></div>
+                <strong class="block text-gray-800">Gateway</strong>
+                <span class="text-xs text-gray-500">Gerbang Satpam</span>
+                <p class="text-xs mt-2 text-gray-600">Satu-satunya jalan keluar untuk menuju jalan raya (Internet) atau komplek lain.</p>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="text-xl font-bold text-gray-800 mb-4">2. IP Private & Bogon (PENTING!)</h3>
+          <p>Tidak semua IP Address boleh dipakai di internet. Ada aturan khusus (RFC 1918) yang menyediakan alamat khusus untuk jaringan lokal (LAN).</p>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+            <div class="border p-4 rounded bg-green-50 border-green-200">
+              <strong class="text-green-800 text-lg">IP Private (RFC 1918)</strong>
+              <p class="text-xs text-gray-600 mt-2">Boleh dipakai bebas di LAN, tapi <strong>TIDAK BISA</strong> di-routing di internet (harus di-NAT).</p>
+              <ul class="list-disc pl-4 mt-2 text-sm text-gray-700 space-y-1">
+                <li><strong>Kelas A:</strong> 10.0.0.0 - 10.255.255.255</li>
+                <li><strong>Kelas B:</strong> 172.16.0.0 - 172.31.255.255</li>
+                <li><strong>Kelas C:</strong> 192.168.0.0 - 192.168.255.255</li>
+              </ul>
+            </div>
+            <div class="border p-4 rounded bg-red-50 border-red-200">
+              <strong class="text-red-800 text-lg">IP Bogon (Sampah/Ilegal)</strong>
+              <p class="text-xs text-gray-600 mt-2">IP yang seharusnya tidak muncul di trafik internet publik. Sering dipakai hacker untuk spoofing.</p>
+              <ul class="list-disc pl-4 mt-2 text-sm text-gray-700 space-y-1">
+                <li>IP Private (RFC 1918)</li>
+                <li><strong>Loopback:</strong> 127.0.0.0/8</li>
+                <li><strong>Link-Local:</strong> 169.254.0.0/16 (APIPA)</li>
+                <li><strong>Test-Net:</strong> 192.0.2.0/24</li>
+              </ul>
+              <div class="mt-2 text-xs bg-red-100 text-red-800 p-2 rounded"><strong>Tips Security:</strong> Blokir IP Bogon di Interface WAN (Input/Forward).</div>
+            </div>
+          </div>
+
+          <h3 class="text-xl font-bold text-gray-800 mb-4">3. Classful vs Classless (CIDR)</h3>
+          <p>Dulu, IP dibagi kaku berdasarkan Kelas (Classful). Sekarang, kita menggunakan CIDR (Classless) yang lebih fleksibel.</p>
+
+          <div class="overflow-x-auto mb-6">
+            <table class="w-full text-sm text-left border">
+              <thead class="bg-gray-800 text-white">
+                <tr>
+                  <th class="p-3">Kelas</th>
+                  <th class="p-3">Range Awal</th>
+                  <th class="p-3">Default Subnet</th>
+                  <th class="p-3">Jumlah Host</th>
+                  <th class="p-3">Penggunaan</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="bg-gray-50">
+                  <td class="p-2 border font-bold">A</td>
+                  <td class="p-2 border">1 - 126</td>
+                  <td class="p-2 border">/8 (255.0.0.0)</td>
+                  <td class="p-2 border">16 Juta</td>
+                  <td class="p-2 border">Perusahaan Raksasa</td>
+                </tr>
+                <tr class="bg-white">
+                  <td class="p-2 border font-bold">B</td>
+                  <td class="p-2 border">128 - 191</td>
+                  <td class="p-2 border">/16 (255.255.0.0)</td>
+                  <td class="p-2 border">65 Ribu</td>
+                  <td class="p-2 border">Kampus / Korporat</td>
+                </tr>
+                <tr class="bg-gray-50">
+                  <td class="p-2 border font-bold">C</td>
+                  <td class="p-2 border">192 - 223</td>
+                  <td class="p-2 border">/24 (255.255.255.0)</td>
+                  <td class="p-2 border">254</td>
+                  <td class="p-2 border">LAN Kecil / Rumah</td>
+                </tr>
+                <tr class="bg-gray-200">
+                  <td class="p-2 border font-bold text-gray-500">D</td>
+                  <td class="p-2 border text-gray-500">224 - 239</td>
+                  <td class="p-2 border text-gray-500">-</td>
+                  <td class="p-2 border text-gray-500">-</td>
+                  <td class="p-2 border text-gray-500">Multicast</td>
+                </tr>
+                <tr class="bg-gray-200">
+                  <td class="p-2 border font-bold text-gray-500">E</td>
+                  <td class="p-2 border text-gray-500">240 - 255</td>
+                  <td class="p-2 border text-gray-500">-</td>
+                  <td class="p-2 border text-gray-500">-</td>
+                  <td class="p-2 border text-gray-500">Eksperimental</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="text-xl font-bold text-gray-800 mb-4 mt-8">4. IPv4 vs IPv6</h3>
+          <p>IPv4 sudah habis. IPv6 adalah masa depan dengan jumlah alamat yang hampir tak terbatas.</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="border p-4 rounded bg-blue-50 border-blue-200">
+              <strong class="text-blue-800 text-lg">IPv4</strong>
+              <ul class="list-disc pl-4 mt-2 text-sm text-gray-600 space-y-1">
+                <li><strong>Panjang:</strong> 32 Bit.</li>
+                <li><strong>Format:</strong> Desimal (192.168.1.1).</li>
+                <li><strong>Jumlah:</strong> ~4.3 Miliar (Sudah habis).</li>
+                <li><strong>Konfig:</strong> Manual / DHCP.</li>
+                <li><strong>Fitur:</strong> Butuh NAT untuk hemat IP.</li>
+              </ul>
+            </div>
+            <div class="border p-4 rounded bg-purple-50 border-purple-200">
+              <strong class="text-purple-800 text-lg">IPv6</strong>
+              <ul class="list-disc pl-4 mt-2 text-sm text-gray-600 space-y-1">
+                <li><strong>Panjang:</strong> 128 Bit.</li>
+                <li><strong>Format:</strong> Hexadesimal (2001:0db8::1).</li>
+                <li><strong>Jumlah:</strong> 3.4 x 10^38 (Tak terbatas).</li>
+                <li><strong>Konfig:</strong> SLAAC (Otomatis) / DHCPv6.</li>
+                <li><strong>Fitur:</strong> Tidak butuh NAT (End-to-End).</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- BAGIAN 2: LAB -->
+          <hr class="my-8 border-t-2 border-gray-200" />
+          <span class="section-badge badge-lab">Bagian 2: Lab & Konfigurasi</span>
+
+          <div class="section-header">
+            <div class="section-icon bg-green-100 text-green-600"><i class="fas fa-terminal"></i></div>
+            <h2 class="text-2xl font-bold">Lab Manajemen IP</h2>
+          </div>
+          <div class="code-box">
+            # 1. Menambahkan IP IPv4 ke Interface /ip address add address=192.168.88.1/24 interface=ether2 comment="LAN-Office" # 2. Menambahkan IP IPv6 (Pastikan paket IPv6 aktif) /ipv6 address add address=2001:db8::1/64 interface=ether2
+            advertise=yes # 3. Cek Koneksi (Ping) /ping 8.8.8.8 /ping 2001:4860:4860::8888
+          </div>
+
+          <!-- BAGIAN 3: QUIZ -->
+          <hr class="my-8 border-t-2 border-gray-200" />
+          <span class="section-badge badge-quiz">Bagian 3: Kuis & Latihan</span>
+
+          <div class="section-header">
+            <div class="section-icon bg-purple-100 text-purple-600"><i class="fas fa-question-circle"></i></div>
+            <h2 class="text-2xl font-bold">Kuis</h2>
+          </div>
+          <div class="quiz-card">
+            <p class="font-bold mb-2">1. Berapa total host yang bisa digunakan (Usable IP) pada subnet /24?</p>
+            <button type="button" onclick="toggleAnswer('q1')" aria-controls="q1" aria-expanded="false" class="quiz-btn">Lihat Jawaban</button>
+            <div id="q1" class="answer-box hidden"><strong>254 Host.</strong> (256 Total - 2 untuk Network ID & Broadcast).</div>
+          </div>
+          <div class="quiz-card">
+            <p class="font-bold mb-2">2. IP 10.10.10.1 termasuk IP Kelas apa?</p>
+            <button type="button" onclick="toggleAnswer('q2')" aria-controls="q2" aria-expanded="false" class="quiz-btn">Lihat Jawaban</button>
+            <div id="q2" class="answer-box hidden"><strong>Kelas A.</strong> (Range 1 - 126).</div>
+          </div>
+          <div class="quiz-card">
+            <p class="font-bold mb-2">3. Apa fungsi Gateway dalam analogi perumahan?</p>
+            <button type="button" onclick="toggleAnswer('q3')" aria-controls="q3" aria-expanded="false" class="quiz-btn">Lihat Jawaban</button>
+            <div id="q3" class="answer-box hidden">Sebagai <strong>Pos Satpam / Pintu Keluar</strong> menuju jaringan luar (Internet).</div>
+          </div>
+
+          <div class="quiz-card">
+            <p class="font-bold mb-2">4. Berapa total host yang dapat digunakan pada subnet /24?</p>
+            <button type="button" onclick="toggleAnswer('ipq1')" aria-controls="ipq1" aria-expanded="false" class="quiz-btn">Lihat Jawaban</button>
+            <div id="ipq1" class="answer-box hidden">254 host (256 total - 2 untuk network & broadcast).</div>
+          </div>
+          <div class="quiz-card">
+            <p class="font-bold mb-2">5. Contoh perintah menambahkan IP ke interface di RouterOS?</p>
+            <button type="button" onclick="toggleAnswer('ipq2')" aria-controls="ipq2" aria-expanded="false" class="quiz-btn">Lihat Jawaban</button>
+            <div id="ipq2" class="answer-box hidden">/ip address add address=192.168.88.1/24 interface=ether2</div>
+          </div>
+          <div class="quiz-card">
+            <p class="font-bold mb-2">6. Broadcast address untuk 192.168.100.0/24 adalah ...</p>
+            <button type="button" onclick="toggleAnswer('ipq3')" aria-controls="ipq3" aria-expanded="false" class="quiz-btn">Lihat Jawaban</button>
+            <div id="ipq3" class="answer-box hidden">192.168.100.255</div>
+          </div>
+        </div>
+        <footer class="mt-12 text-center text-gray-400 text-sm pb-8"><p>&copy; 2026 MikroTik Master. Materi Pendidikan Jaringan Komputer.</p></footer>
+      </main>
+    </div>
+  </body>
+</html>

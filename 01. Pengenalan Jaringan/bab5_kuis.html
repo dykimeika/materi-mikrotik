@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bab 5: Kuis Evaluasi Master - Pak Supono</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap");
+      body {
+        font-family: "Inter", sans-serif;
+      }
+      .fade-in {
+        animation: fadeIn 0.5s ease-in-out;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Quiz Styles */
+      .option-label {
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .option-label:hover {
+        background-color: #f3f4f6;
+      }
+
+      /* States */
+      .correct-answer {
+        background-color: #dcfce7 !important;
+        border-color: #22c55e !important;
+        color: #15803d;
+      }
+      .wrong-answer {
+        background-color: #fee2e2 !important;
+        border-color: #ef4444 !important;
+        color: #b91c1c;
+      }
+      .disabled {
+        pointer-events: none;
+        opacity: 0.7;
+      }
+    </style>
+  </head>
+  <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+    <!-- Header -->
+    <header class="bg-slate-900 text-white p-6 shadow-lg sticky top-0 z-50">
+      <div class="max-w-4xl mx-auto flex justify-between items-center">
+        <div>
+          <h1 class="text-xl font-bold">Evaluasi Jaringan Komputer</h1>
+        </div>
+        <a href="index.html" class="text-sm bg-slate-700 hover:bg-slate-600 px-4 py-2 rounded transition">Kembali ke Materi</a>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-4xl mx-auto w-full p-6">
+      <!-- Intro Card -->
+      <div id="intro-card" class="bg-white p-8 rounded-xl shadow-lg border border-slate-200 text-center fade-in">
+        <div class="text-6xl mb-4">📝</div>
+        <h2 class="text-3xl font-bold text-slate-800 mb-4">Uji Pemahaman Jaringan Komputer</h2>
+        <p class="text-gray-600 mb-8 max-w-lg mx-auto">
+          Kuis ini terdiri dari <strong>20 Soal Pilihan Ganda</strong> yang mencakup OSI Layer, Ethernet, PoE, dan Wi-Fi. <br /><br />
+          Anda harus menjawab semua soal sebelum melihat skor dan pembahasan.
+        </p>
+        <button onclick="startQuiz()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transition transform hover:scale-105">Mulai Kuis</button>
+      </div>
+
+      <!-- Quiz Form (Hidden by default) -->
+      <div id="quiz-container" class="hidden space-y-8">
+        <form id="quiz-form">
+          <!-- Questions injected via JS -->
+          <div id="questions-list" class="space-y-6"></div>
+        </form>
+
+        <!-- Submit Button -->
+        <div class="text-center pt-8 border-t border-slate-200">
+          <button onclick="submitQuiz()" id="btn-submit" class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-10 rounded-full shadow-lg transition text-lg">Selesai & Lihat Skor</button>
+        </div>
+      </div>
+
+      <!-- Result Card (Hidden by default) -->
+      <div id="result-card" class="hidden bg-white p-8 rounded-xl shadow-2xl border border-slate-200 text-center fade-in mt-6">
+        <h2 class="text-2xl font-bold text-slate-800 mb-2">Hasil Evaluasi</h2>
+        <p class="text-gray-500 mb-6">Skor akhir Anda adalah:</p>
+
+        <div class="inline-block p-6 rounded-full bg-slate-50 border-4 border-blue-500 mb-6 relative">
+          <span id="final-score" class="text-5xl font-bold text-blue-600">0</span>
+          <span class="text-xl text-gray-400 font-bold">/ 100</span>
+        </div>
+
+        <div id="feedback-msg" class="text-lg font-semibold mb-8"></div>
+
+        <div class="flex justify-center gap-4">
+          <button onclick="showDiscussion()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-6 rounded-lg transition">Lihat Pembahasan / Kisi-kisi</button>
+          <button onclick="location.reload()" class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-2 px-6 rounded-lg transition">Ulangi Kuis</button>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      // Database Soal (20 Soal)
+      const questions = [
+        // --- BAB 1: OSI ---
+        {
+          q: "1. Lapisan OSI manakah yang bertanggung jawab untuk pengalamatan fisik (MAC Address)?",
+          opts: ["Physical Layer", "Data Link Layer", "Network Layer", "Transport Layer"],
+          ans: 1,
+          note: "Data Link Layer (Layer 2) menangani frame dan pengalamatan fisik (MAC Address) untuk komunikasi antar node dalam jaringan yang sama.",
+        },
+        {
+          q: "2. Protokol TCP dan UDP bekerja pada lapisan OSI nomor berapa?",
+          opts: ["Layer 3 (Network)", "Layer 4 (Transport)", "Layer 5 (Session)", "Layer 7 (Application)"],
+          ans: 1,
+          note: "Transport Layer (Layer 4) bertanggung jawab atas pengiriman data end-to-end yang andal (TCP) atau cepat (UDP).",
+        },
+        // --- BAB 2: IEEE Intro ---
+        {
+          q: "3. Standar IEEE manakah yang secara spesifik mengatur teknologi Wireless LAN (Wi-Fi)?",
+          opts: ["IEEE 802.3", "IEEE 802.15", "IEEE 802.11", "IEEE 802.1Q"],
+          ans: 2,
+          note: "IEEE 802.11 adalah keluarga standar untuk Wireless LAN. 802.3 untuk Ethernet, 802.15 untuk WPAN (Bluetooth).",
+        },
+        {
+          q: "4. Sub-standar IEEE 802.1Q digunakan untuk teknologi apa?",
+          opts: ["VLAN Tagging", "Keamanan Port", "Spanning Tree", "Power over Ethernet"],
+          ans: 0,
+          note: "802.1Q adalah standar protokol untuk Virtual LAN (VLAN) tagging pada frame Ethernet.",
+        },
+        // --- BAB 3: Ethernet ---
+        {
+          q: "5. Pada kabel Straight-Through (T568B), pin nomor berapakah yang digunakan untuk mengirim data (TX)?",
+          opts: ["1 & 2", "3 & 6", "4 & 5", "7 & 8"],
+          ans: 0,
+          note: "Pada standar T568B, Pin 1 (Putih Orange) dan Pin 2 (Orange) berfungsi sebagai TX (Transmit).",
+        },
+        {
+          q: "6. Metode akses apa yang digunakan pada Ethernet Half-Duplex untuk mendeteksi tabrakan data?",
+          opts: ["CSMA/CA", "CSMA/CD", "Token Passing", "TDMA"],
+          ans: 1,
+          note: "CSMA/CD (Collision Detection) digunakan di Ethernet kabel untuk mendeteksi lonjakan tegangan akibat tabrakan.",
+        },
+        {
+          q: "7. Berapa daya maksimum yang dapat dihantarkan oleh standar PoE++ (802.3bt Type 4)?",
+          opts: ["15.4 Watt", "30 Watt", "60 Watt", "100 Watt"],
+          ans: 3,
+          note: "IEEE 802.3bt Type 4 mendukung daya hingga 100 Watt di sisi PSE (Switch).",
+        },
+        {
+          q: "8. Apa yang dimaksud dengan 'Phantom Power' pada teknologi PoE?",
+          opts: ["Listrik nirkabel", "Listrik dikirim lewat kabel data tanpa mengganggu sinyal", "Listrik cadangan dari baterai", "Listrik hantu yang tidak terukur"],
+          ans: 1,
+          note: "Phantom Power menyuntikkan listrik DC ke titik tengah (center tap) trafo data sehingga tidak mempengaruhi sinyal data AC.",
+        },
+        {
+          q: "9. Rumus kecepatan Gigabit Ethernet (1000 Mbps) yang benar adalah...",
+          opts: ["100 MHz x 10 bit", "125 MHz x 2 bit x 4 pair", "125 MHz x 8 bit x 1 pair", "500 MHz x 2 bit"],
+          ans: 1,
+          note: "125 MHz (Clock) x 2 bit (PAM-5 symbol) x 4 pairs = 1000 Mbps.",
+        },
+        // --- BAB 4: Wi-Fi Dasar ---
+        {
+          q: "10. Pada frekuensi 2.4 GHz, kanal manakah yang tidak saling tumpang tindih (non-overlapping)?",
+          opts: ["1, 6, 11", "1, 5, 9", "2, 4, 8", "Semua kanal overlapping"],
+          ans: 0,
+          note: "Hanya kanal 1, 6, dan 11 yang memiliki jarak frekuensi cukup jauh untuk tidak saling mengganggu di spektrum 2.4 GHz.",
+        },
+        {
+          q: "11. Mengapa Wi-Fi disebut bersifat Half-Duplex?",
+          opts: ["Karena kecepatannya lambat", "Karena harus bergantian kirim dan terima", "Karena menggunakan 2 antena", "Karena hanya untuk jarak dekat"],
+          ans: 1,
+          note: "Radio Wi-Fi tidak bisa mendengar dan bicara bersamaan di frekuensi yang sama. Harus bergantian (seperti Walkie-Talkie).",
+        },
+        {
+          q: "12. Protokol apa yang digunakan Wi-Fi untuk menghindari tabrakan (Collision Avoidance)?",
+          opts: ["CSMA/CD", "CSMA/CA", "RTS/CTS Only", "MIMO"],
+          ans: 1,
+          note: "CSMA/CA (Collision Avoidance) adalah protokol utama Wi-Fi. RTS/CTS adalah mekanisme tambahan di dalamnya.",
+        },
+        // --- BAB 4: Wi-Fi Advanced ---
+        {
+          q: "13. Teknologi apa yang diperkenalkan pada Wi-Fi 4 (802.11n) untuk meningkatkan kecepatan menggunakan pantulan sinyal?",
+          opts: ["OFDMA", "MIMO", "QAM", "Beamforming"],
+          ans: 1,
+          note: "MIMO (Multiple Input Multiple Output) memanfaatkan multipath (pantulan) untuk mengirim lebih banyak data paralel.",
+        },
+        {
+          q: "14. Standar Wi-Fi manakah yang pertama kali memperkenalkan modulasi 256-QAM?",
+          opts: ["802.11n (Wi-Fi 4)", "802.11ac (Wi-Fi 5)", "802.11ax (Wi-Fi 6)", "802.11g"],
+          ans: 1,
+          note: "802.11ac (Wi-Fi 5) memperkenalkan 256-QAM. Wi-Fi 6 kemudian meningkatkannya ke 1024-QAM.",
+        },
+        {
+          q: "15. Apa fungsi utama teknologi OFDMA pada Wi-Fi 6?",
+          opts: ["Meningkatkan jangkauan sinyal", "Membagi kanal menjadi Resource Units untuk efisiensi banyak user", "Menambah daya pancar router", "Mengganti password otomatis"],
+          ans: 1,
+          note: "OFDMA membagi kanal frekuensi menjadi sub-kanal kecil (RU) agar bisa melayani banyak user sekaligus dalam satu transmisi, mengurangi latency.",
+        },
+        {
+          q: "16. Fitur 'Target Wake Time' (TWT) pada Wi-Fi 6 sangat berguna untuk...",
+          opts: ["Gaming", "Streaming 4K", "Perangkat IoT hemat baterai", "Download file besar"],
+          ans: 2,
+          note: "TWT memungkinkan perangkat 'tidur' dan hanya bangun pada jadwal tertentu, sangat menghemat baterai perangkat IoT.",
+        },
+        {
+          q: "17. Berapa lebar kanal maksimum yang didukung oleh Wi-Fi 5 dan Wi-Fi 6?",
+          opts: ["40 MHz", "80 MHz", "160 MHz", "320 MHz"],
+          ans: 2,
+          note: "Keduanya mendukung Channel Bonding hingga 160 MHz (jika spektrum tersedia).",
+        },
+        {
+          q: "18. Mekanisme RTS/CTS (Request to Send / Clear to Send) bertujuan untuk mengatasi masalah...",
+          opts: ["Hidden Node Problem", "Sinyal lemah", "Interferensi Bluetooth", "Kecepatan lambat"],
+          ans: 0,
+          note: "RTS/CTS mencegah tabrakan dari node yang tersembunyi (tidak saling dengar) dengan meminta izin ke Router pusat.",
+        },
+        {
+          q: "19. Rumus FSPL (Free Space Path Loss) menyatakan bahwa jika jarak digandakan, sinyal akan melemah sebesar...",
+          opts: ["3 dB", "6 dB", "10 dB", "20 dB"],
+          ans: 1,
+          note: "Dalam ruang bebas, setiap penggandaan jarak mengakibatkan penurunan sinyal sebesar 6 dB.",
+        },
+        {
+          q: "20. Modulasi 1024-QAM pada Wi-Fi 6 dapat memuat berapa bit data per simbol?",
+          opts: ["6 bit", "8 bit", "10 bit", "12 bit"],
+          ans: 2,
+          note: "1024-QAM = 2 pangkat 10. Jadi memuat 10 bit per simbol.",
+        },
+      ];
+
+      // Init App
+      function startQuiz() {
+        const intro = document.getElementById("intro-card");
+        const quiz = document.getElementById("quiz-container");
+        const list = document.getElementById("questions-list");
+
+        intro.classList.add("hidden");
+        quiz.classList.remove("hidden");
+        quiz.classList.add("fade-in");
+
+        // Render Questions
+        questions.forEach((item, index) => {
+          const div = document.createElement("div");
+          div.className = "bg-white p-6 rounded-lg shadow-sm border border-gray-200 question-block";
+          div.setAttribute("data-id", index);
+
+          let optionsHtml = "";
+          item.opts.forEach((opt, optIndex) => {
+            optionsHtml += `
+                        <label class="flex items-center p-3 border rounded-lg cursor-pointer option-label hover:bg-blue-50 transition">
+                            <input type="radio" name="q${index}" value="${optIndex}" class="mr-3 w-4 h-4 text-blue-600">
+                            <span>${opt}</span>
+                        </label>
+                    `;
+          });
+
+          div.innerHTML = `
+                    <p class="font-bold text-lg mb-4 text-slate-800">${item.q}</p>
+                    <div class="space-y-2 flex flex-col">${optionsHtml}</div>
+                    <div class="explanation hidden mt-4 p-4 bg-slate-100 border-l-4 border-slate-500 rounded text-sm text-slate-700">
+                        <strong>Pembahasan:</strong><br>${item.note}
+                    </div>
+                `;
+          list.appendChild(div);
+        });
+      }
+
+      // Hitung Skor
+      function submitQuiz() {
+        const blocks = document.querySelectorAll(".question-block");
+        let score = 0;
+        let answered = 0;
+
+        // Simple validation
+        blocks.forEach((block, idx) => {
+          const selected = block.querySelector(`input[name="q${idx}"]:checked`);
+          if (selected) answered++;
+        });
+
+        if (answered < questions.length) {
+          if (!confirm(`Anda baru menjawab ${answered} dari ${questions.length} soal. Yakin ingin menyelesaikannya? Skor mungkin tidak maksimal.`)) return;
+        }
+
+        // Calculate & Lock
+        blocks.forEach((block, idx) => {
+          const inputs = block.querySelectorAll("input");
+          const selected = block.querySelector(`input[name="q${idx}"]:checked`);
+          const correctAnswer = questions[idx].ans;
+
+          // Disable inputs
+          inputs.forEach((inp) => {
+            inp.disabled = true;
+            inp.parentElement.classList.add("disabled");
+          });
+
+          // Check logic for scoring only
+          if (selected && parseInt(selected.value) === correctAnswer) {
+            score++;
+          }
+        });
+
+        // Show Result
+        const finalScore = (score / questions.length) * 100;
+        document.getElementById("quiz-container").classList.add("hidden");
+        const resultCard = document.getElementById("result-card");
+        resultCard.classList.remove("hidden");
+
+        // Animate Score
+        let current = 0;
+        const scoreDisplay = document.getElementById("final-score");
+        const interval = setInterval(() => {
+          if (current >= finalScore) clearInterval(interval);
+          else current++;
+          scoreDisplay.innerText = current;
+        }, 20);
+
+        // Feedback Text
+        const msg = document.getElementById("feedback-msg");
+        if (finalScore >= 80) {
+          msg.innerHTML = "🎉 Luar Biasa! Anda sudah siap menjadi Network Engineer.";
+          msg.className = "text-lg font-bold text-green-600 mb-8";
+        } else if (finalScore >= 60) {
+          msg.innerHTML = "👍 Bagus! Tinggal sedikit lagi untuk sempurna.";
+          msg.className = "text-lg font-bold text-yellow-600 mb-8";
+        } else {
+          msg.innerHTML = "📚 Perlu Belajar Lagi. Jangan menyerah!";
+          msg.className = "text-lg font-bold text-red-600 mb-8";
+        }
+
+        // Scroll top
+        window.scrollTo(0, 0);
+      }
+
+      // Tampilkan Kisi-Kisi (Pembahasan)
+      function showDiscussion() {
+        document.getElementById("result-card").classList.add("hidden");
+        document.getElementById("quiz-container").classList.remove("hidden");
+        document.getElementById("btn-submit").classList.add("hidden"); // Hide submit button
+
+        const blocks = document.querySelectorAll(".question-block");
+
+        blocks.forEach((block, idx) => {
+          const inputs = block.querySelectorAll("input");
+          const selected = block.querySelector(`input[name="q${idx}"]:checked`);
+          const correctAnswer = questions[idx].ans;
+          const explanation = block.querySelector(".explanation");
+
+          // Reveal Explanation
+          explanation.classList.remove("hidden");
+
+          // Color coding
+          inputs.forEach((inp, i) => {
+            const label = inp.parentElement;
+
+            // Mark Correct Answer Green
+            if (i === correctAnswer) {
+              label.classList.add("correct-answer");
+              // Add checkmark text
+              const span = label.querySelector("span");
+              span.innerHTML += " ✅";
+            }
+
+            // Mark Wrong Selection Red
+            if (selected && parseInt(selected.value) === i && i !== correctAnswer) {
+              label.classList.add("wrong-answer");
+              const span = label.querySelector("span");
+              span.innerHTML += " ❌";
+            }
+          });
+        });
+
+        window.scrollTo(0, 0);
+      }
+    </script>
+  </body>
+</html>

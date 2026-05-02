@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modul 1: BGP Lanjutan - MTCINE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .nav-item { transition: all 0.2s; }
+        .nav-item:hover { transform: translateX(4px); }
+        .code-block { background-color: #1a1a1a; color: #e5e5e5; padding: 1.5rem; border-radius: 0.75rem; font-family: 'Menlo', 'Monaco', monospace; font-size: 0.875rem; overflow-x: auto; border: 1px solid #333; }
+        .comment { color: #6b7280; font-style: italic; }
+        .cmd { color: #60a5fa; font-weight: bold; }
+        .param { color: #93c5fd; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 h-screen flex overflow-hidden">
+
+    <!-- Light Sidebar -->
+    <aside class="w-64 bg-white border-r border-gray-200 hidden md:flex flex-col z-10">
+        <!-- Brand -->
+        <div class="h-16 flex items-center px-6 border-b border-gray-100">
+            <i class="fas fa-network-wired text-red-600 text-2xl mr-3"></i>
+            <div>
+                <h1 class="font-bold text-lg tracking-tight">MTCINE Portal</h1>
+                <p class="text-[10px] text-gray-400 font-semibold tracking-wider uppercase">Expert Level v7</p>
+            </div>
+        </div>
+        
+        <!-- Navigation -->
+        <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+            <a href="index.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+                <i class="fas fa-home w-6 text-gray-400 group-hover:text-gray-500"></i> Dashboard
+            </a>
+
+            <!-- Modul 1 -->
+            <div class="pt-5 pb-2 px-3 text-xs font-bold text-gray-400 uppercase tracking-wider">Modul 1: BGP</div>
+            <a href="modul1_teori.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+                <i class="fas fa-book w-6 text-gray-400 group-hover:text-gray-500"></i> Teori Dasar
+            </a>
+            <a href="modul1_advanced.html" class="flex items-center px-3 py-2 text-sm font-medium text-red-700 bg-red-50 rounded-lg group">
+                <i class="fas fa-graduation-cap w-6 text-red-500"></i> Teori Lanjutan
+            </a>
+            <a href="modul1_lab.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+                <i class="fas fa-flask w-6 text-gray-400 group-hover:text-gray-500"></i> Lab
+            </a>
+            <a href="modul1_kuis.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+                <i class="fas fa-question-circle w-6 text-gray-400 group-hover:text-gray-500"></i> Kuis
+            </a>
+
+            <!-- Modul 2 -->
+            <div class="pt-5 pb-2 px-3 text-xs font-bold text-gray-400 uppercase tracking-wider">Modul 2: MPLS</div>
+            <a href="modul2_teori.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+                <i class="fas fa-tags w-6 text-gray-400 group-hover:text-gray-500"></i> Teori
+            </a>
+            <a href="modul2_lab.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+                <i class="fas fa-project-diagram w-6 text-gray-400 group-hover:text-gray-500"></i> Lab
+            </a>
+            <a href="modul2_kuis.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+                <i class="fas fa-question-circle w-6 text-gray-400 group-hover:text-gray-500"></i> Kuis
+            </a>
+
+            <!-- Modul 3 -->
+            <div class="pt-5 pb-2 px-3 text-xs font-bold text-gray-400 uppercase tracking-wider">Modul 3: Traffic Eng</div>
+            <a href="modul3_teori.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+                <i class="fas fa-traffic-light w-6 text-gray-400 group-hover:text-gray-500"></i> Teori
+            </a>
+            <a href="modul3_lab.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+                <i class="fas fa-tools w-6 text-gray-400 group-hover:text-gray-500"></i> Lab
+            </a>
+            <a href="modul3_kuis.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+                <i class="fas fa-question-circle w-6 text-gray-400 group-hover:text-gray-500"></i> Kuis
+            </a>
+
+            <!-- Modul 4 -->
+            <div class="pt-5 pb-2 px-3 text-xs font-bold text-gray-400 uppercase tracking-wider">Modul 4: VPLS</div>
+            <a href="modul4_teori.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+                <i class="fas fa-network-wired w-6 text-gray-400 group-hover:text-gray-500"></i> Teori
+            </a>
+            <a href="modul4_lab.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+                <i class="fas fa-laptop-code w-6 text-gray-400 group-hover:text-gray-500"></i> Lab
+            </a>
+            <a href="modul4_kuis.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+                <i class="fas fa-question-circle w-6 text-gray-400 group-hover:text-gray-500"></i> Kuis
+            </a>
+        </nav>
+
+        <!-- Footer -->
+        <div class="p-4 border-t border-gray-200">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center text-red-600">
+                    <i class="fas fa-user-shield text-xs"></i>
+                </div>
+                <div>
+                    <p class="text-xs font-medium text-gray-700">ISO 27001 Ready</p>
+                    <p class="text-[10px] text-gray-500">Ver: RouterOS v7</p>
+                </div>
+            </div>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-y-auto p-6 md:p-12">
+        <div class="max-w-4xl mx-auto">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6 border-b border-gray-200 pb-4">Modul 1: BGP Lanjutan - Kebijakan & Manipulasi Trafik</h2>
+            
+            <div class="bg-white shadow rounded-lg p-6 mb-6">
+                <h3 class="text-xl font-semibold text-red-600 mb-3">1. Atribut BGP & Manipulasi Trafik</h3>
+                <p class="text-gray-600 mb-4">BGP menyediakan atribut untuk memanipulasi bagaimana trafik masuk (ingress) dan keluar (egress) dari AS Anda.</p>
+                
+                <div class="p-4 bg-blue-50 rounded-lg border border-blue-200 mb-4">
+                    <h4 class="font-bold text-blue-800">Manipulasi Egress (Jalur Keluar)</h4>
+                    <p class="text-sm text-blue-700 mt-1">Mengontrol bagaimana AS Anda memilih jalur untuk mencapai tujuan di internet. Atribut yang paling umum digunakan adalah <strong>Weight</strong> (spesifik per router) dan <strong>Local Preference</strong> (berlaku untuk seluruh AS).</p>
+                    <ul class="list-disc pl-5 mt-2 text-sm text-blue-700 space-y-1">
+                        <li><strong>Weight:</strong> Atribut khusus MikroTik/Cisco, tidak dikirim ke BGP peer. Hanya berpengaruh pada router lokal. Nilai tertinggi lebih diutamakan. Berguna untuk router yang terhubung ke banyak BGP peer.</li>
+                        <li><strong>Local Preference:</strong> Atribut standar yang disebarkan ke semua peer iBGP di dalam AS Anda. Nilai tertinggi lebih diutamakan (default 100). Ini adalah cara standar untuk memilih titik keluar (exit-point) untuk seluruh AS.</li>
+                    </ul>
+                    <div class="code-block mt-3">
+                        <span class="comment"># Contoh: Membuat semua trafik keluar via ISP-A (Local Pref 200)</span><br>
+                        <span class="cmd">/routing filter rule</span><br>
+                        <span class="cmd">add</span> <span class="param">chain=bgp-in-isp-a rule="set bgp-local-pref 200; accept"</span>
+                    </div>
+                </div>
+
+                <div class="p-4 bg-green-50 rounded-lg border border-green-200">
+                    <h4 class="font-bold text-green-800">Manipulasi Ingress (Jalur Masuk)</h4>
+                    <p class="text-sm text-green-700 mt-1">Mempengaruhi bagaimana AS lain memilih jalur untuk mencapai network Anda. Atribut yang paling umum digunakan adalah <strong>AS-Path Prepending</strong> dan <strong>MED (Multi-Exit Discriminator)</strong>.</p>
+                    <ul class="list-disc pl-5 mt-2 text-sm text-green-700 space-y-1">
+                        <li><strong>AS-Path Prepending:</strong> Menambahkan nomor AS Anda sendiri berulang kali ke dalam AS-Path yang diiklankan. Karena BGP memilih AS-Path terpendek, ini membuat jalur tersebut menjadi kurang menarik.</li>
+                        <li><strong>MED:</strong> Dikirim ke satu AS tetangga untuk memberitahu mereka titik masuk mana yang lebih disukai jika ada beberapa koneksi ke AS yang sama. Nilai terendah lebih diutamakan.</li>
+                    </ul>
+                    <div class="code-block mt-3">
+                        <span class="comment"># Contoh: Membuat jalur via ISP-B kurang menarik dengan AS-Path Prepend</span><br>
+                        <span class="cmd">/routing filter rule</span><br>
+                        <span class="cmd">add</span> <span class="param">chain=bgp-out-isp-b rule="set bgp-prepend 3; accept"</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white shadow rounded-lg p-6 mb-6">
+                <h3 class="text-xl font-semibold text-gray-800 mb-3">2. Kebijakan Routing Lanjutan</h3>
+                <ul class="space-y-4 text-sm text-gray-700">
+                    <li><strong>Next-Hop-Self:</strong> Saat sebuah router eBGP mengiklankan route ke peer iBGP, next-hop dari route tersebut adalah IP dari router eBGP luar. Peer iBGP di dalam AS Anda mungkin tidak tahu cara mencapai next-hop tersebut. `next-hop-choice=force-self` (v7) memaksa router untuk mengganti next-hop menjadi alamat IP-nya sendiri.</li>
+                    <li><strong>eBGP Multihop:</strong> Secara default, eBGP peer harus terhubung langsung (TTL=1). Jika ada perangkat non-BGP di antara dua peer eBGP, Anda perlu menaikkan nilai `multihop` agar paket BGP tidak di-drop.</li>
+                </ul>
+            </div>
+
+            <div class="bg-white shadow rounded-lg p-6 mb-6">
+                <h3 class="text-xl font-semibold text-gray-800 mb-3">3. Filtering Lanjutan</h3>
+                <p class="text-gray-600 mb-4">Filter di RouterOS v7 sangat powerful dan menggunakan sintaks seperti skrip. Anda bisa memfilter berdasarkan banyak hal, termasuk AS-Path menggunakan regular expression (regex).</p>
+                <div class="code-block">
+                    <span class="comment"># Contoh: Menolak route yang berasal dari AS 12345</span><br/>
+                    <span class="cmd">/routing filter rule</span><br>
+                    <span class="cmd">add</span> <span class="param">chain=bgp-in rule="if (bgp-as-path ~ \"_12345_\") { reject }"</span>
+                </div>
+                <p class="text-gray-600 mt-4 text-sm"><strong>Soft Configuration:</strong> Di RouterOS v7, konsep "soft-reconfiguration" sudah tidak relevan. Perubahan pada filter secara otomatis memicu pengiriman ulang prefix yang terpengaruh tanpa perlu mereset sesi BGP secara manual.</p>
+            </div>
+
+            <div class="bg-white shadow rounded-lg p-6 mb-6">
+                <h3 class="text-xl font-semibold text-gray-800 mb-3">4. BGP Communities</h3>
+                <p class="text-gray-600 mb-4">Communities adalah "label" atau "tag" yang bisa ditempelkan pada sebuah route untuk memberikan instruksi khusus kepada BGP peer lain.</p>
+                <ul class="list-disc pl-5 space-y-2 text-sm text-gray-700">
+                    <li><strong>Well-known Communities:</strong>
+                        <ul class="list-circle pl-5">
+                            <li>`no-export`: Jangan iklankan route ini ke eBGP peer manapun.</li>
+                            <li>`no-advertise`: Jangan iklankan route ini ke peer manapun (iBGP maupun eBGP).</li>
+                            <li>`local-as`: Jangan iklankan route ini keluar dari sub-AS (dalam skenario confederation).</li>
+                        </ul>
+                    </li>
+                    <li><strong>Custom Communities:</strong> Anda bisa membuat community sendiri (misal: `65001:100`) untuk menerapkan kebijakan routing tertentu, seperti memicu `prepend` atau mengubah `local-preference` di sisi peer.</li>
+                </ul>
+            </div>
+
+            <div class="bg-white shadow rounded-lg p-6 mb-6">
+                <h3 class="text-xl font-semibold text-gray-800 mb-3">5. Manajemen Prefix</h3>
+                <ul class="space-y-4 text-sm text-gray-700">
+                    <li><strong>Aggregation:</strong> Menggabungkan beberapa prefix spesifik menjadi satu prefix yang lebih umum (summary) untuk diiklankan. Ini membantu menjaga tabel routing global tetap ringkas.</li>
+                    <li><strong>Private AS Removal:</strong> Jika Anda menggunakan AS private (64512-65535) untuk jaringan internal, nomor AS ini harus dihapus dari AS-Path sebelum diiklankan ke internet publik. RouterOS melakukan ini secara otomatis pada sesi eBGP.</li>
+                </ul>
+            </div>
+
+            <div class="bg-white shadow rounded-lg p-6 mb-6">
+                <h3 class="text-xl font-semibold text-gray-800 mb-3">6. Desain Jaringan & Multihoming</h3>
+                <p class="text-gray-600 mb-4">Multihoming adalah koneksi ke lebih dari satu ISP untuk redundansi dan/atau load balancing.</p>
+                <ul class="list-disc pl-5 space-y-2 text-sm text-gray-700">
+                    <li><strong>Stub Network (1 ISP):</strong> Anda hanya punya satu koneksi ke internet. Biasanya hanya menerima `default route` atau `full table` dari ISP.</li>
+                    <li><strong>Non-Stub Network (2+ ISP):</strong> Anda terhubung ke dua atau lebih ISP. Di sini, manipulasi atribut BGP menjadi sangat penting untuk mengontrol alur trafik.</li>
+                    <li><strong>Load Balancing:</strong>
+                        <ul class="list-circle pl-5">
+                            <li><strong>Egress (Upload):</strong> Gunakan `Local Preference` untuk menentukan ISP mana yang menjadi jalur utama untuk trafik keluar Anda.</li>
+                            <li><strong>Ingress (Download):</strong> Gunakan `AS-Path Prepending` atau iklankan prefix yang lebih spesifik ke salah satu ISP untuk membuatnya lebih menarik bagi jaringan lain.</li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

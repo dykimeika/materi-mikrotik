@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MTCRE Modul 1: Static Routing</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #e74c3c; /* MikroTik Red-ish */
+            --secondary: #3498db;
+            --success: #27ae60;
+            --bg: #f4f7f6;
+            --card-bg: #ffffff;
+            --text: #333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--primary), #34495e);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        header h1 { margin: 0; font-size: 2.5rem; }
+        header p { opacity: 0.8; margin-top: 10px; }
+
+        /* Navigation Tabs */
+        .nav-container {
+            display: flex;
+            justify-content: center;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .tab-btn {
+            padding: 15px 30px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--primary);
+            transition: all 0.3s ease;
+            border-bottom: 4px solid transparent;
+        }
+
+        .tab-btn:hover { background-color: #f0f0f0; }
+        .tab-btn.active { border-bottom-color: var(--accent); color: var(--accent); }
+
+        /* Main Content */
+        main {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 0 20px;
+        }
+
+        .section-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .section-content.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border-left: 5px solid var(--secondary);
+        }
+
+        h2 { color: var(--primary); border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        h3 { color: var(--secondary); margin-top: 1.5rem; }
+
+        /* Visual / Animation Area */
+        .visual-box {
+            background: #2c3e50;
+            height: 200px;
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+            margin: 20px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        /* Simple CSS Animation for Routing */
+        .router {
+            width: 50px;
+            height: 50px;
+            background: var(--secondary);
+            border-radius: 50%;
+            position: absolute;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            box-shadow: 0 0 10px rgba(52, 152, 219, 0.5);
+        }
+        .r1 { left: 10%; }
+        .r2 { right: 10%; }
+        
+        .packet {
+            width: 15px;
+            height: 15px;
+            background: var(--accent);
+            border-radius: 50%;
+            position: absolute;
+            left: 10%;
+            animation: routePacket 2s infinite ease-in-out;
+        }
+
+        .line {
+            position: absolute;
+            width: 80%;
+            height: 2px;
+            background: #555;
+            top: 50%;
+            left: 10%;
+        }
+
+        @keyframes routePacket {
+            0% { left: 12%; opacity: 1; }
+            50% { left: 85%; opacity: 1; }
+            51% { left: 85%; opacity: 0; }
+            100% { left: 12%; opacity: 0; }
+        }
+
+        /* Code Blocks */
+        pre {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 15px;
+            border-radius: 6px;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Monaco', monospace;
+        }
+        .cmd { color: #ce9178; } /* Command color */
+        .param { color: #9cdcfe; } /* Parameter color */
+
+        /* Quiz Styles */
+        .quiz-option {
+            display: block;
+            padding: 10px;
+            margin: 10px 0;
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .quiz-option:hover { background: #e9ecef; }
+        .quiz-option input { margin-right: 10px; }
+        
+        .btn-submit {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-top: 10px;
+        }
+        .btn-submit:hover { background: #c0392b; }
+
+        .result-box {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            display: none;
+            font-weight: bold;
+        }
+        .correct { background: #d4edda; color: #155724; }
+        .wrong { background: #f8d7da; color: #721c24; }
+
+        /* Sidebar Styles */
+        .sidebar {
+            height: 100%;
+            width: 250px;
+            position: fixed;
+            z-index: 200;
+            top: 0;
+            left: 0;
+            background-color: var(--primary);
+            overflow-x: hidden;
+            padding-top: 20px;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+            transform: translateX(0);
+            transition: transform 0.3s ease;
+        }
+        .sidebar a {
+            padding: 10px 15px;
+            text-decoration: none;
+            font-size: 1.1rem;
+            color: #bdc3c7;
+            display: block;
+            transition: 0.2s;
+        }
+        .sidebar a:hover, .sidebar a.active-link {
+            color: white;
+            background-color: var(--accent);
+        }
+        .sidebar .sidebar-title {
+            color: white;
+            font-size: 1.3rem;
+            padding: 0 15px 10px 15px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #4a627a;
+        }
+        /* Adjust main content for sidebar */
+        main, .nav-container, header {
+            margin-left: 250px;
+            transition: margin-left 0.3s ease;
+        }
+        
+        /* Prev/Next Navigation */
+        .page-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2rem;
+            padding: 1rem;
+            background: var(--card-bg);
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        .nav-btn {
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            color: white;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+        .prev-btn {
+            background-color: var(--secondary);
+        }
+        .prev-btn:hover {
+            background-color: #2980b9;
+        }
+        .next-btn {
+            background-color: var(--success);
+        }
+        .next-btn:hover {
+            background-color: #2ecc71;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2 class="sidebar-title">Daftar Modul</h2>
+        <a href="index.html">🏠 Home</a>
+        <a href="modul_1_static_routing.html" class="active-link">Modul 1: Static Routing</a>
+        <a href="modul_2_point_to_point.html">Modul 2: Point-to-Point</a>
+        <a href="modul_3_vpn_tunneling.html">Modul 3: VPN Tunneling</a>
+        <a href="modul_4_ospf_basic.html">Modul 4: OSPF Basic</a>
+        <a href="modul_5_ospf_advanced.html">Modul 5: OSPF Advanced</a>
+    </div>
+
+<header>
+    <h1>MTCRE Learning Hub</h1>
+    <p>MikroTik Certified Routing Engineer - Modul 1</p>
+</header>
+
+<div class="nav-container">
+    <button class="tab-btn active" onclick="openTab('materi')">📚 Materi</button>
+    <button class="tab-btn" onclick="openTab('lab')">💻 Lab Praktik</button>
+    <button class="tab-btn" onclick="openTab('kuis')">📝 Kuis</button>
+</div>
+
+<main>
+    <!-- SECTION: MATERI -->
+    <div id="materi" class="section-content active">
+        <div class="card">
+            <h2>1. Static Routing Advanced</h2>
+            <p>Pada level MTCRE, Static Routing tidak hanya membahas cara menghubungkan dua network, tetapi juga membahas redundansi dan failover.</p>
+            
+            <h3>Pemilihan Rute Terbaik (Best Path Selection)</h3>
+            <p>Ketika sebuah router memiliki beberapa pilihan rute untuk mencapai tujuan yang sama, ada dua aturan utama yang digunakan untuk memilih jalur terbaik:</p>
+
+            <h4>1. Aturan Prefix Terpanjang (Longest Prefix Match)</h4>
+            <p>Router akan selalu memprioritaskan rute yang memiliki prefix network paling spesifik (paling panjang). Aturan ini berlaku bahkan jika rute yang kurang spesifik memiliki <em>distance</em> yang lebih rendah.</p>
+            <p>Contoh: Sebuah paket ditujukan untuk IP <code>10.10.20.5</code>. Router memiliki dua pilihan rute:</p>
+            <pre><code><span class="cmd">/ip route</span>
+<span class="cmd">add</span> <span class="param">dst-address</span>=10.10.0.0/16 <span class="param">gateway</span>=192.168.1.1 <span class="param">distance</span>=1
+<span class="cmd">add</span> <span class="param">dst-address</span>=10.10.20.0/24 <span class="param">gateway</span>=192.168.2.1 <span class="param">distance</span>=5</code></pre>
+            <p>Meskipun rute pertama memiliki distance 1, router akan memilih rute kedua (via gateway <code>192.168.2.1</code>). Mengapa? Karena prefix <code>/24</code> lebih panjang dan lebih spesifik daripada <code>/16</code> dalam mendeskripsikan tujuan <code>10.10.20.5</code>.</p>
+
+            <h4>2. Aturan Administrative Distance</h4>
+            <p>Jika router menemukan beberapa rute dengan <strong>prefix yang sama persis</strong>, maka pemilihan akan dilanjutkan berdasarkan nilai <em>Administrative Distance</em> (atau `distance` di RouterOS).</p>
+            <p>Contoh: Sebuah paket ditujukan ke <code>8.8.8.8</code> dan rute yang ada adalah sebagai berikut:</p>
+            <pre><code><span class="cmd">/ip route</span>
+<span class="cmd"># Rute via ISP A</span>
+<span class="cmd">add</span> <span class="param">dst-address</span>=0.0.0.0/0 <span class="param">gateway</span>=1.1.1.1 <span class="param">distance</span>=1
+<span class="cmd"># Rute via ISP B</span>
+<span class="cmd">add</span> <span class="param">dst-address</span>=0.0.0.0/0 <span class="param">gateway</span>=2.2.2.2 <span class="param">distance</span>=2</code></pre>
+            <p>Di sini, kedua rute memiliki prefix yang sama (<code>0.0.0.0/0</code>). Maka, router akan memilih rute dengan distance terendah, yaitu via gateway <code>1.1.1.1</code>. Rute kedua akan menjadi rute cadangan (backup) jika rute pertama tidak aktif.</p>
+
+
+            <h3>Check Gateway</h3>
+            <p>Fitur <code>check-gateway</code> digunakan untuk memantau status gateway. Jika gateway mati (tidak merespon ping/arp), maka rute tersebut akan dinonaktifkan (inactive) dan trafik akan dialihkan ke jalur backup.</p>
+            <ul>
+                <li><strong>Ping:</strong> Mengirim ICMP Echo Request.</li>
+                <li><strong>Arp:</strong> Memeriksa tabel ARP.</li>
+            </ul>
+
+            <h3>Distance</h3>
+            <p>Distance menentukan prioritas rute. Semakin kecil nilainya, semakin diprioritaskan. Default distance untuk static route adalah <strong>1</strong>.</p>
+        </div>
+
+        <div class="card">
+            <h2>2. Failover</h2>
+            <p>Failover adalah sebuah mekanisme untuk memastikan konektivitas jaringan tetap terjaga (redundansi) dengan menyediakan jalur cadangan (backup) yang akan aktif secara otomatis ketika jalur utama (primary) mengalami kegagalan.</p>
+
+            <div class="visual-box" style="background: #222;">
+                <svg width="300" height="150" viewBox="0 0 300 150">
+                    <rect x="10" y="60" width="60" height="40" rx="5" fill="#3498db" />
+                    <text x="40" y="85" text-anchor="middle" fill="white" font-size="12">Router</text>
+                    <rect x="230" y="20" width="60" height="40" rx="5" fill="#27ae60" />
+                    <text x="260" y="45" text-anchor="middle" fill="white" font-size="12">GW 1 (Utama)</text>
+                    <rect x="230" y="100" width="60" height="40" rx="5" fill="#e74c3c" />
+                    <text x="260" y="125" text-anchor="middle" fill="white" font-size="12">GW 2 (Backup)</text>
+                    <line id="failover-line1" x1="70" y1="80" x2="230" y2="40" stroke="#27ae60" stroke-width="3" />
+                    <line id="failover-line2" x1="70" y1="80" x2="230" y2="120" stroke="#e74c3c" stroke-width="2" stroke-dasharray="5,5" />
+                    <text id="failover-status" x="150" y="80" fill="white" text-anchor="middle">Jalur Utama Aktif</text>
+                    <style>
+                        @keyframes failover_anim {
+                            0%, 40% { stroke: #27ae60; stroke-dasharray: none; }
+                            50%, 100% { stroke: #c0392b; stroke-dasharray: 5,5; }
+                        }
+                        @keyframes failover_anim_backup {
+                            0%, 40% { stroke: #e74c3c; stroke-dasharray: 5,5; }
+                            50%, 100% { stroke: #27ae60; stroke-dasharray: none; }
+                        }
+                         #failover-line1 { animation: failover_anim 5s infinite; }
+                         #failover-line2 { animation: failover_anim_backup 5s infinite; }
+                    </style>
+                </svg>
+            </div>
+
+            <h3>Metode Failover pada MikroTik</h3>
+            <p>Ada beberapa cara untuk mengimplementasikan failover di RouterOS:</p>
+            <ul>
+                <li><strong>Recursive Gateway (Nexthop Lookup):</strong> Metode paling umum dan sederhana. Router akan memeriksa keberadaan gateway utama. Jika gateway utama tidak dapat dijangkau, router akan menggunakan gateway cadangan. Penjelasan lebih rinci ada di sub-bab Nexthop Lookup.</li>
+                <li><strong>Check Gateway (Ping/ARP):</strong> Seperti yang sudah dibahas sebelumnya, parameter <code>check-gateway</code> pada static route akan memonitor status gateway. Jika ping ke gateway gagal atau entri ARP hilang, rute tersebut akan menjadi <em>inactive</em>, dan rute dengan <em>distance</em> lebih tinggi akan mengambil alih.</li>
+                <li><strong>Scripting (Netwatch):</strong> Untuk skenario yang lebih kompleks, kita bisa menggunakan Netwatch untuk memonitor host tertentu (misalnya `8.8.8.8`). Jika host tersebut down, script yang kita siapkan (misalnya menonaktifkan route utama) akan dijalankan.</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>3. Load Balance</h2>
+            <p>Load Balance adalah teknik untuk mendistribusikan beban trafik jaringan ke beberapa jalur koneksi secara bersamaan. Tujuannya adalah untuk mengoptimalkan penggunaan bandwidth, memperkecil waktu respon, dan menghindari overload pada salah satu jalur.</p>
+            
+            <h3>Metode Load Balance pada MikroTik</h3>
+            
+            <h4>ECMP (Equal Cost Multi-Path)</h4>
+            <p>Metode paling mudah. Cukup dengan membuat dua atau lebih static route ke tujuan yang sama (misal `0.0.0.0/0`) dengan <em>distance</em> yang sama. RouterOS akan otomatis membagi trafik per-koneksi secara bergantian (round-robin) atau berdasarkan hash. Kekurangannya, ECMP tidak mempertimbangkan kapasitas bandwidth masing-masing link.</p>
+            <div class="visual-box" style="background: #222; height: 220px;">
+                <svg width="90%" height="180" viewBox="0 0 350 180">
+                    <text x="175" y="15" text-anchor="middle" fill="#fff" font-size="12">ECMP: Trafik dibagi per koneksi</text>
+                    <rect x="10" y="70" width="60" height="40" rx="5" fill="#3498db" /><text x="40" y="95" text-anchor="middle" fill="white" font-size="12">Router</text>
+                    <rect x="280" y="30" width="60" height="40" rx="5" fill="#27ae60" /><text x="310" y="55" text-anchor="middle" fill="white" font-size="12">GW 1</text>
+                    <rect x="280" y="110" width="60" height="40" rx="5" fill="#27ae60" /><text x="310" y="135" text-anchor="middle" fill="white" font-size="12">GW 2</text>
+                    <line x1="70" y1="90" x2="280" y2="50" stroke="#aaa" stroke-width="2" />
+                    <line x1="70" y1="90" x2="280" y2="130" stroke="#aaa" stroke-width="2" />
+                    
+                    <g class="ecmp-conn" id="ecmp-conn1">
+                        <circle cx="80" cy="90" r="5" fill="#e74c3c" />
+                        <circle cx="95" cy="90" r="5" fill="#e74c3c" />
+                    </g>
+                    <g class="ecmp-conn" id="ecmp-conn2">
+                        <circle cx="80" cy="90" r="5" fill="#f1c40f" />
+                        <circle cx="95" cy="90" r="5" fill="#f1c40f" />
+                        <circle cx="110" cy="90" r="5" fill="#f1c40f" />
+                    </g>
+                    <style>
+                        .ecmp-conn { animation-duration: 4s; animation-iteration-count: infinite; animation-timing-function: linear; position: absolute; }
+                        #ecmp-conn1 { animation-name: ecmp_path1; }
+                        #ecmp-conn2 { animation-name: ecmp_path2; animation-delay: 2s; }
+                        @keyframes ecmp_path1 { 0% { transform: translate(0, 0); opacity: 1; } 90% { transform: translate(200px, -40px); opacity: 1; } 100% { transform: translate(200px, -40px); opacity: 0; } }
+                        @keyframes ecmp_path2 { 0% { transform: translate(0, 0); opacity: 1; } 90% { transform: translate(200px, 40px); opacity: 1; } 100% { transform: translate(200px, 40px); opacity: 0; } }
+                    </style>
+                </svg>
+            </div>
+
+            <h4>PCC (Per Connection Classifier)</h4>
+            <p>Metode yang lebih canggih. PCC mengklasifikasikan trafik berdasarkan informasi koneksi (src-address, dst-address, src-port, dst-port) lalu mengelompokkannya. Kita bisa membuat aturan, misal "kelompok koneksi 1 lewat GW1" dan "kelompok koneksi 2 lewat GW2". Ini memungkinkan pembagian beban yang lebih seimbang (misal 60%-40%) jika kita punya ISP beda kecepatan.</p>
+            <div class="visual-box" style="background: #222; height: 220px;">
+                <svg width="90%" height="180" viewBox="0 0 350 180">
+                     <text x="175" y="15" text-anchor="middle" fill="#fff" font-size="12">PCC: Koneksi diklasifikasi & diarahkan</text>
+                     <rect x="10" y="70" width="60" height="40" rx="5" fill="#3498db" /><text x="40" y="95" text-anchor="middle" fill="white" font-size="12">Router</text>
+                     <rect x="280" y="30" width="60" height="40" rx="5" fill="#27ae60" /><text x="310" y="55" text-anchor="middle" fill="white" font-size="10">GW 1 (60%)</text>
+                     <rect x="280" y="110" width="60" height="40" rx="5" fill="#e67e22" /><text x="310" y="135" text-anchor="middle" fill="white" font-size="10">GW 2 (40%)</text>
+                     <line x1="70" y1="90" x2="280" y2="50" stroke="#aaa" stroke-width="2" />
+                     <line x1="70" y1="90" x2="280" y2="130" stroke="#aaa" stroke-width="2" />
+                     
+                     <circle class="pcc-packet" id="pcc1" cx="80" cy="90" r="5" fill="#e74c3c" />
+                     <circle class="pcc-packet" id="pcc2" cx="80" cy="90" r="5" fill="#f1c40f" />
+                     <circle class="pcc-packet" id="pcc3" cx="80" cy="90" r="5" fill="#9b59b6" />
+                     <circle class="pcc-packet" id="pcc4" cx="80" cy="90" r="5" fill="#3498db" />
+                     <style>
+                        .pcc-packet { animation-duration: 5s; animation-iteration-count: infinite; animation-timing-function: linear; }
+                        #pcc1, #pcc3 { animation-name: pcc_path1; }
+                        #pcc2 { animation-name: pcc_path2; }
+                        #pcc4 { animation-name: pcc_path1; animation-delay: -2s; }
+                        @keyframes pcc_path1 { 0%{opacity:1;transform:translateX(0px)} 80%{opacity:1;transform:translate(200px,-40px)} 100%{opacity:0;transform:translate(200px,-40px)} }
+                        @keyframes pcc_path2 { 0%{opacity:1;transform:translateX(0px)} 80%{opacity:1;transform:translate(200px,40px)} 100%{opacity:0;transform:translate(200px,40px)} }
+                        #pcc1 { animation-delay: 0s; }
+                        #pcc2 { animation-delay: 1s; }
+                        #pcc3 { animation-delay: 2s; }
+                        #pcc4 { animation-delay: 3s; }
+                     </style>
+                </svg>
+            </div>
+
+            <h4>NTH</h4>
+            <p>NTH (Next-Thing) bekerja di level paket, bukan koneksi. Router akan mengirim paket secara bergiliran ke setiap gateway. Misal, paket 1 ke GW1, paket 2 ke GW2, paket 3 ke GW1, dst. Metode ini bisa jadi masalah untuk aplikasi sensitif seperti perbankan, karena satu koneksi bisa terlihat datang dari beberapa IP yang berbeda.</p>
+            <div class="visual-box" style="background: #222; height: 220px;">
+                 <svg width="90%" height="180" viewBox="0 0 350 180">
+                    <text x="175" y="15" text-anchor="middle" fill="#fff" font-size="12">NTH: Paket dikirim bergantian</text>
+                     <rect x="10" y="70" width="60" height="40" rx="5" fill="#3498db" /><text x="40" y="95" text-anchor="middle" fill="white" font-size="12">Router</text>
+                     <rect x="280" y="30" width="60" height="40" rx="5" fill="#27ae60" /><text x="310" y="55" text-anchor="middle" fill="white" font-size="12">GW 1</text>
+                     <rect x="280" y="110" width="60" height="40" rx="5" fill="#27ae60" /><text x="310" y="135" text-anchor="middle" fill="white" font-size="12">GW 2</text>
+                     <line x1="70" y1="90" x2="280" y2="50" stroke="#aaa" stroke-width="2" />
+                     <line x1="70" y1="90" x2="280" y2="130" stroke="#aaa" stroke-width="2" />
+                    
+                    <circle class="nth-packet" id="nth1" cx="80" cy="90" r="5" fill="#e74c3c" />
+                    <circle class="nth-packet" id="nth2" cx="80" cy="90" r="5" fill="#e74c3c" />
+                     <style>
+                        .nth-packet { animation: nth_anim 4s infinite linear; }
+                        #nth2 { animation-delay: 2s; }
+                        @keyframes nth_anim { 0% { transform: translate(0,0); opacity:1; } 45% { transform: translate(200px, -40px); opacity:1; } 49% { opacity:0; } 50% { transform: translate(0,0); opacity:0; } 51% { opacity:1; } 95% { transform: translate(200px, 40px); opacity:1; } 100% { opacity:0; } }
+                     </style>
+                </svg>
+            </div>
+
+            <h4>Bonding</h4>
+            <p>Metode ini menggabungkan beberapa interface fisik (misal ether1 dan ether2) menjadi satu interface virtual (misal `bonding1`). Link ini akan memiliki akumulasi bandwidth dari semua membernya. Metode ini memberikan load balance sekaligus failover, namun membutuhkan perangkat di sisi ISP (atau router lain) yang juga mendukung bonding (LACP).</p>
+            <div class="visual-box" style="background: #222; height: 220px;">
+                <svg width="90%" height="180" viewBox="0 0 350 180">
+                    <text x="175" y="15" text-anchor="middle" fill="#fff" font-size="12">Bonding: Menggabungkan link menjadi satu</text>
+                     <rect x="10" y="70" width="60" height="40" rx="5" fill="#3498db" /><text x="40" y="95" text-anchor="middle" fill="white" font-size="12">Router</text>
+                     <rect x="280" y="70" width="60" height="40" rx="5" fill="#3498db" /><text x="310" y="95" text-anchor="middle" fill="white" font-size="12">Switch</text>
+                    
+                     <line x1="70" y1="80" x2="280" y2="80" stroke="#27ae60" stroke-width="4" />
+                     <line x1="70" y1="100" x2="280" y2="100" stroke="#27ae60" stroke-width="4" />
+
+                     <rect x="60" y="75" width="230" height="30" rx="15" fill="rgba(44, 62, 80, 0.7)" stroke="#3498db" stroke-width="2" />
+                     <text x="175" y="95" fill="white" text-anchor="middle">Interface Bonding (2Gbps)</text>
+                </svg>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>4. Nexthop Lookup</h2>
+            <p>Nexthop Lookup adalah salah satu cara RouterOS menentukan rute mana yang akan digunakan. Router tidak hanya melihat gateway secara langsung, tetapi juga "mencari tahu" bagaimana cara mencapai gateway tersebut. Ini adalah kunci dari metode failover rekursif.</p>
+            
+            <h3>Bagaimana Cara Kerjanya?</h3>
+            <p>Perhatikan contoh konfigurasi failover berikut:</p>
+            <pre><code><span class="cmd">/ip route</span>
+<span class="cmd"># Rute utama via ISP1, memantau 8.8.8.8</span>
+<span class="cmd">add</span> <span class="param">dst-address</span>=0.0.0.0/0 <span class="param">gateway</span>=8.8.8.8 <span class="param">check-gateway</span>=ping <span class="param">distance</span>=1
+<span class="cmd"># Cara mencapai 8.8.8.8 adalah via gateway ISP1</span>
+<span class="cmd">add</span> <span class="param">dst-address</span>=8.8.8.8/32 <span class="param">gateway</span>=192.168.1.1 
+
+<span class="cmd"># Rute backup via ISP2</span>
+<span class="cmd">add</span> <span class="param">dst-address</span>=0.0.0.0/0 <span class="param">gateway</span>=10.10.10.1 <span class="param">distance</span>=2</code></pre>
+
+            <p>Dalam kasus ini:</p>
+            <ol>
+                <li>Rute utama (distance 1) memiliki gateway `8.8.8.8`.</li>
+                <li>RouterOS melakukan "Nexthop Lookup": "Bagaimana cara saya ke `8.8.8.8`?".</li>
+                <li>RouterOS menemukan rute kedua (`dst-address=8.8.8.8/32`) yang mengatakan untuk ke `8.8.8.8` harus lewat gateway `192.168.1.1`. Ini disebut <em>recursive route</em>.</li>
+                <li>Selama `8.8.8.8` bisa di-ping melalui `192.168.1.1`, rute utama akan terus aktif.</li>
+                <li>Jika ping ke `8.8.8.8` gagal (misalnya karena koneksi ISP1 putus), rute utama akan menjadi <em>inactive</em>.</li>
+                <li>RouterOS kemudian akan beralih ke rute dengan distance terdekat berikutnya, yaitu rute backup (distance 2) dengan gateway `10.10.10.1`.</li>
+            </ol>
+            <p>Metode ini lebih andal daripada hanya mengecek gateway fisik ISP (`192.168.1.1`), karena bisa jadi gateway tersebut bisa di-ping, namun ISP-nya sendiri sedang ada gangguan routing ke internet.</p>
+        </div>
+    </div>
+
+    <!-- SECTION: LAB -->
+    <div id="lab" class="section-content">
+
+        <!-- LAB 1: Advanced Failover -->
+        <div class="card" style="border-left-color: var(--success);">
+            <h2>Lab 1: Advanced Failover (Recursive Nexthop)</h2>
+            <p><strong>Tujuan:</strong> Membuat koneksi failover yang lebih andal. Rute utama akan dinonaktifkan jika tidak bisa ping ke target di internet (misal 8.8.8.8), bukan hanya ke gateway ISP.</p>
+            
+            <div class="visual-box" style="background: #222; height: auto; padding: 1rem;">
+                <svg width="100%" height="180" viewBox="0 0 400 180">
+                    <text x="200" y="15" text-anchor="middle" fill="#fff" font-size="12">Topologi Lab Failover</text>
+                    <!-- Router -->
+                    <rect x="10" y="70" width="60" height="40" rx="5" fill="#3498db" /><text x="40" y="95" text-anchor="middle" fill="white" font-size="12">Router</text>
+                    <!-- LAN -->
+                    <rect x="10" y="140" width="60" height="20" rx="5" fill="#777" /><text x="40" y="155" text-anchor="middle" fill="white" font-size="10">LAN</text>
+                    <line x1="40" y1="110" x2="40" y2="140" stroke="white" />
+                    <!-- ISP -->
+                    <rect x="170" y="30" width="60" height="40" rx="5" fill="#27ae60" /><text x="200" y="55" text-anchor="middle" fill="white" font-size="12">ISP 1</text>
+                    <rect x="170" y="110" width="60" height="40" rx="5" fill="#e67e22" /><text x="200" y="135" text-anchor="middle" fill="white" font-size="12">ISP 2</text>
+                    <!-- Internet -->
+                    <cloud-icon x="320" y="70" width="60" height="40" fill="#fff" />
+                    <text x="350" y="120" text-anchor="middle" fill="white" font-size="12">Internet</text>
+                    <text x="350" y="85" text-anchor="middle" fill="white" font-size="10">8.8.8.8</text>
+                    
+                    <line x1="70" y1="90" x2="170" y2="50" stroke="#aaa" />
+                    <line x1="70" y1="90" x2="170" y2="130" stroke="#aaa" />
+                    <path d="M 230 50 C 280 50, 280 90, 320 90" stroke="#27ae60" stroke-width="2" fill="none" id="lab1-path1" />
+                    <path d="M 230 130 C 280 130, 280 90, 320 90" stroke="#e67e22" stroke-width="2" fill="none" stroke-dasharray="5,5" id="lab1-path2" />
+                </svg>
+            </div>
+
+            <h4>Langkah 1: Konfigurasi Dasar</h4>
+            <p>Asumsikan IP Address dan NAT sudah terkonfigurasi.</p>
+            <pre><code><span class="cmd">/ip address</span>
+<span class="cmd">add</span> <span class="param">address</span>=192.168.1.2/24 <span class="param">interface</span>=ether1-isp1 <span class="cmd">comment</span>="Ke ISP 1"
+<span class="cmd">add</span> <span class="param">address</span>=10.10.10.2/24 <span class="param">interface</span>=ether2-isp2 <span class="cmd">comment</span>="Ke ISP 2"
+<span class="cmd">add</span> <span class="param">address</span>=192.168.88.1/24 <span class="param">interface</span>=ether3-lan <span class="cmd">comment</span>="Ke LAN"
+
+<span class="cmd">/ip firewall nat</span>
+<span class="cmd">add</span> <span class="param">chain</span>=srcnat <span class="param">out-interface</span>=ether1-isp1 <span class="param">action</span>=masquerade
+<span class="cmd">add</span> <span class="param">chain</span>=srcnat <span class="param">out-interface</span>=ether2-isp2 <span class="param">action</span>=masquerade</code></pre>
+
+            <h4>Langkah 2: Konfigurasi Route</h4>
+            <p>Kita buat 3 static route:</p>
+            <ol>
+                <li>Rute untuk mencapai target monitor (8.8.8.8) melalui ISP 1.</li>
+                <li>Rute utama (default) yang mengarah ke target monitor sebagai gateway virtual.</li>
+                <li>Rute backup (default) melalui ISP 2 dengan distance lebih tinggi.</li>
+            </ol>
+            <pre><code><span class="cmd">/ip route</span>
+<span class="cmd"># 1. Rute rekursif ke target monitor via ISP 1</span>
+<span class="cmd">add</span> <span class="param">dst-address</span>=8.8.8.8/32 <span class="param">gateway</span>=192.168.1.1 <span class="param">scope</span>=10
+
+<span class="cmd"># 2. Rute utama dengan gateway virtual & check-gateway</span>
+<span class="cmd">add</span> <span class="param">dst-address</span>=0.0.0.0/0 <span class="param">gateway</span>=8.8.8.8 <span class="param">check-gateway</span>=ping <span class="param">distance</span>=1
+
+<span class="cmd"># 3. Rute backup via ISP 2</span>
+<span class="cmd">add</span> <span class="param">dst-address</span>=0.0.0.0/0 <span class="param">gateway</span>=10.10.10.1 <span class="param">distance</span>=2</code></pre>
+
+            <h4>Langkah 3: Verifikasi</h4>
+            <p>Cek tabel routing. Seharusnya rute via ISP 1 (distance 1) yang aktif.</p>
+            <pre><code><span class="cmd">/ip route print</span>
+<span class="cmd">Flags: X - disabled, A - active, D - dynamic, C - connect, S - static, r - rip, b - bgp, o - ospf, m - mme, B - blackhole, U - unreachable, P - prohibit </span>
+ <span class="cmd">#   DST-ADDRESS        GATEWAY            DISTANCE</span>
+ <span class="cmd">0 A S  0.0.0.0/0          8.8.8.8            1</span>
+ <span class="cmd">1 A S  8.8.8.8/32         192.168.1.1        1</span>
+ <span class="cmd">2   S  0.0.0.0/0          10.10.10.1         2</span>
+...</code></pre>
+            <p>Lakukan traceroute dari client atau dari router. Harusnya melewati gateway ISP 1.</p>
+            <pre><code><span class="cmd">/tool traceroute 8.8.8.8</span></code></pre>
+            <p>Sekarang, simulasikan ISP 1 gagal dengan men-disable interface ether1-isp1. Dalam beberapa detik, rute utama akan menjadi <em>unreachable</em> dan rute backup (distance 2) akan aktif.</p>
+            
+            <h4>Langkah 4: Troubleshooting</h4>
+            <ul>
+                <li><strong>Failover tidak terjadi:</strong> Pastikan <code>check-gateway=ping</code> ada di rute utama. Cek juga apakah router bisa ping ke 8.8.8.8 melalui gateway ISP 1. Jika tidak, rute rekursif salah.</li>
+                <li><strong>Koneksi lambat setelah failover:</strong> Pastikan NAT untuk ISP 2 sudah dibuat.</li>
+            </ul>
+        </div>
+        
+        <!-- LAB 2: ECMP -->
+        <div class="card" style="border-left-color: var(--success);">
+            <h2>Lab 2: ECMP Load Balancing</h2>
+            <p><strong>Tujuan:</strong> Membagi beban trafik secara merata ke dua ISP dengan kecepatan identik menggunakan ECMP.</p>
+            
+            <div class="visual-box" style="background: #222;">
+                <svg width="90%" height="180" viewBox="0 0 400 180">
+                   <text x="200" y="15" text-anchor="middle" fill="#fff" font-size="12">Topologi Lab ECMP</text>
+                   <rect x="10" y="70" width="60" height="40" rx="5" fill="#3498db" /><text x="40" y="95" text-anchor="middle" fill="white" font-size="12">Router</text>
+                   <rect x="280" y="30" width="60" height="40" rx="5" fill="#27ae60" /><text x="310" y="55" text-anchor="middle" fill="white" font-size="12">ISP 1</text>
+                   <rect x="280" y="110" width="60" height="40" rx="5" fill="#27ae60" /><text x="310" y="135" text-anchor="middle" fill="white" font-size="12">ISP 2</text>
+                   <line x1="70" y1="90" x2="280" y2="50" stroke="#27ae60" stroke-width="3" />
+                   <line x1="70" y1="90" x2="280" y2="130" stroke="#27ae60" stroke-width="3" />
+                </svg>
+            </div>
+
+            <h4>Langkah 1: Konfigurasi Route</h4>
+            <p>Buat dua default route, satu ke setiap ISP, dan yang paling penting, <strong>pastikan distance-nya sama</strong> (default adalah 1).</p>
+            <pre><code><span class="cmd">/ip route</span>
+<span class="cmd">add</span> <span class="param">dst-address</span>=0.0.0.0/0 <span class="param">gateway</span>=192.168.1.1 <span class="param">distance</span>=1
+<span class="cmd">add</span> <span class="param">dst-address</span>=0.0.0.0/0 <span class="param">gateway</span>=10.10.10.1 <span class="param">distance</span>=1</code></pre>
+
+            <h4>Langkah 2: Verifikasi</h4>
+            <p>Cek tabel routing. Anda akan melihat dua gateway untuk tujuan 0.0.0.0/0.</p>
+            <pre><code><span class="cmd">/ip route print</span>
+<span class="cmd"> #      DST-ADDRESS        GATEWAY                 DISTANCE</span>
+ <span class="cmd">0 A S   0.0.0.0/0          192.168.1.1             1</span>
+ <span class="cmd">                             10.10.10.1</span>
+ ...</code></pre>
+             <p>Gunakan tool <code>traceroute</code> berulang kali ke tujuan yang berbeda. Anda akan melihat traceroute terkadang melewati ISP 1, dan terkadang melewati ISP 2.</p>
+
+            <h4>Langkah 3: Troubleshooting</h4>
+            <ul>
+                <li><strong>Hanya satu rute yang aktif:</strong> Pastikan nilai <code>distance</code> pada kedua rute benar-benar sama. Jika salah satu gateway tidak dapat dijangkau, ECMP tidak akan terbentuk.</li>
+                <li><strong>Load balance tidak seimbang:</strong> ECMP membagi beban per-koneksi, bukan per-paket. Jika Anda hanya melakukan satu download besar, trafiknya hanya akan lewat satu ISP. Keseimbangan akan terlihat jika ada banyak koneksi dari banyak client.</li>
+            </ul>
+        </div>
+
+        <!-- LAB 3: PCC -->
+        <div class="card" style="border-left-color: var(--success);">
+            <h2>Lab 3: PCC Load Balancing (Unequal)</h2>
+            <p><strong>Tujuan:</strong> Membagi beban trafik ke dua ISP dengan kecepatan berbeda (misal ISP 1: 10Mbps, ISP 2: 5Mbps, rasio 2:1).</p>
+            
+            <h4>Langkah 1: Tandai Koneksi (Mangle)</h4>
+            <p>Pertama, kita tandai semua koneksi yang masuk dari LAN agar kita bisa memprosesnya.</p>
+            <pre><code><span class="cmd">/ip firewall mangle</span>
+<span class="cmd"># Tandai koneksi yang datang dari LAN</span>
+<span class="cmd">add</span> <span class="param">chain</span>=prerouting <span class="param">in-interface</span>=ether3-lan <span class="param">action</span>=mark-connection <span class="param">new-connection-mark</span>=all_conn passthrough=yes</code></pre>
+            <p>Kedua, kita bagi koneksi-koneksi tersebut menjadi 3 grup. 2 grup akan kita lewatkan ke ISP 1, dan 1 grup ke ISP 2 (rasio 2:1).</p>
+            <pre><code><span class="cmd"># Grup 1 & 2 -> ISP 1</span>
+<span class="cmd">add</span> <span class="param">chain</span>=prerouting <span class="param">connection-mark</span>=all_conn <span class="param">in-interface</span>=ether3-lan <span class="param">per-connection-classifier</span>=both-addresses:3/0 <span class="param">action</span>=mark-routing <span class="param">new-routing-mark</span>=to_isp1 passthrough=no
+<span class="cmd">add</span> <span class="param">chain</span>=prerouting <span class="param">connection-mark</span>=all_conn <span class="param">in-interface</span>=ether3-lan <span class="param">per-connection-classifier</span>=both-addresses:3/1 <span class="param">action</span>=mark-routing <span class="param">new-routing-mark</span>=to_isp1 passthrough=no
+<span class="cmd"># Grup 3 -> ISP 2</span>
+<span class="cmd">add</span> <span class="param">chain</span>=prerouting <span class="param">connection-mark</span>=all_conn <span class="param">in-interface</span>=ether3-lan <span class="param">per-connection-classifier</span>=both-addresses:3/2 <span class="param">action</span>=mark-routing <span class="param">new-routing-mark</span>=to_isp2 passthrough=no</code></pre>
+            
+            <h4>Langkah 2: Buat Route Berdasarkan Tanda</h4>
+            <p>Sekarang buat default route yang hanya akan digunakan oleh paket dengan `routing-mark` yang sesuai.</p>
+            <pre><code><span class="cmd">/ip route</span>
+<span class="cmd">add</span> <span class="param">dst-address</span>=0.0.0.0/0 <span class="param">gateway</span>=192.168.1.1 <span class="param">routing-mark</span>=to_isp1
+<span class="cmd">add</span> <span class="param">dst-address</span>=0.0.0.0/0 <span class="param">gateway</span>=10.10.10.1 <span class="param">routing-mark</span>=to_isp2</code></pre>
+            
+            <h4>Langkah 3: Verifikasi & Troubleshooting</h4>
+            <p>Lihat statistik pada rule mangle. Harusnya jumlah paket/bytes pada rule `to_isp1` sekitar dua kali lipat dari `to_isp2`.</p>
+            <pre><code><span class="cmd">/ip firewall mangle print stats</span></code></pre>
+            <p><strong>Troubleshooting:</strong> PCC adalah konfigurasi yang rumit. Pastikan `passthrough` di-setting dengan benar. Rule pertama harus `yes` agar paket bisa diproses oleh rule berikutnya. Rule terakhir harus `no` agar tidak terjadi pemrosesan ganda.</p>
+        </div>
+
+    </div>
+
+    <!-- SECTION: KUIS -->
+    <div id="kuis" class="section-content">
+        <div class="card" style="border-left-color: var(--accent);">
+            <h2>Uji Pemahaman</h2>
+            <p>Jawablah pertanyaan berikut untuk menguji pemahaman Anda tentang Static Routing di MTCRE.</p>
+
+            <form id="quizForm">
+                <!-- Soal 1 -->
+                <div class="question-block">
+                    <h3>1. Router memiliki dua rute: `192.168.0.0/16` (distance 1) dan `192.168.88.0/24` (distance 5). Rute mana yang akan dipilih untuk mengirim paket ke IP `192.168.88.10`?</h3>
+                    <label class="quiz-option"><input type="radio" name="q1" value="a"> Rute via /16 karena distance lebih rendah</label>
+                    <label class="quiz-option"><input type="radio" name="q1" value="b"> Rute via /24 karena memiliki prefix terpanjang</label>
+                    <label class="quiz-option"><input type="radio" name="q1" value="c"> Keduanya akan dipakai untuk ECMP</label>
+                </div>
+
+                <!-- Soal 2 -->
+                <div class="question-block">
+                    <h3>2. Apa syarat utama agar ECMP (Equal Cost Multi-Path) dapat terjadi?</h3>
+                    <label class="quiz-option"><input type="radio" name="q2" value="a"> Harus ada lebih dari satu ISP</label>
+                    <label class="quiz-option"><input type="radio" name="q2" value="b"> Gateway harus berada di subnet yang sama</label>
+                    <label class="quiz-option"><input type="radio" name="q2" value="c"> Terdapat beberapa rute ke tujuan yang sama dengan `distance` yang identik</label>
+                </div>
+
+                <!-- Soal 3 -->
+                <div class="question-block">
+                    <h3>3. Dalam konfigurasi failover rekursif, mengapa kita menggunakan IP publik (seperti 8.8.8.8) sebagai gateway virtual, bukan IP gateway fisik ISP?</h3>
+                    <label class="quiz-option"><input type="radio" name="q3" value="a"> Agar lebih andal, karena ini menguji konektivitas end-to-end ke internet</label>
+                    <label class="quiz-option"><input type="radio" name="q3" value="b"> Karena IP gateway fisik ISP bisa berubah-ubah</label>
+                    <label class="quiz-option"><input type="radio" name="q3" value="c"> Agar traceroute terlihat lebih keren</label>
+                </div>
+
+                <!-- Soal 4 -->
+                <div class="question-block">
+                    <h3>4. Manakah metode Load Balancing yang paling cocok digunakan jika Anda memiliki dua ISP dengan kecepatan yang sangat berbeda (misal 100Mbps dan 10Mbps)?</h3>
+                    <label class="quiz-option"><input type="radio" name="q4" value="a"> ECMP, karena paling mudah dikonfigurasi</label>
+                    <label class="quiz-option"><input type="radio" name="q4" value="b"> NTH, karena membagi beban per paket</label>
+                    <label class="quiz-option"><input type="radio" name="q4" value="c"> PCC, karena dapat membagi beban koneksi secara tidak seimbang (unequal)</label>
+                </div>
+
+                <!-- Soal 5 -->
+                <div class="question-block">
+                    <h3>5. Untuk membuat failover sederhana, Anda memiliki rute utama dengan `distance=1` dan rute backup dengan `distance=10`. Kapan rute backup akan menjadi aktif?</h3>
+                    <label class="quiz-option"><input type="radio" name="q5" value="a"> Ketika rute utama menjadi `inactive` (misal karena gateway mati)</label>
+                    <label class="quiz-option"><input type="radio" name="q5" value="b"> Ketika trafik sedang padat</label>
+                    <label class="quiz-option"><input type="radio" name="q5" value="c"> Tidak akan pernah, distance 10 terlalu tinggi</label>
+                </div>
+
+                <button type="button" class="btn-submit" onclick="checkQuiz()">Cek Jawaban</button>
+            </form>
+
+            <div id="quizResult" class="result-box"></div>
+        </div>
+    </div>
+    <div class="page-nav">
+        <a href="index.html" class="nav-btn prev-btn">🏠 Kembali ke Home</a>
+        <a href="modul_2_point_to_point.html" class="nav-btn next-btn">Lanjut ke Modul 2 ➡️</a>
+    </div>
+</main>
+
+<script>
+    // Tab Switching Logic
+    function openTab(tabName) {
+        // Hide all contents
+        const contents = document.querySelectorAll('.section-content');
+        contents.forEach(content => content.classList.remove('active'));
+
+        // Remove active class from buttons
+        const buttons = document.querySelectorAll('.tab-btn');
+        buttons.forEach(btn => btn.classList.remove('active'));
+
+        // Show specific content
+        document.getElementById(tabName).classList.add('active');
+        
+        // Add active class to clicked button
+        // Find the button that calls this function (simple approach)
+        event.currentTarget.classList.add('active');
+    }
+
+    // Quiz Logic
+    function checkQuiz() {
+        const answers = {
+            q1: 'b',
+            q2: 'c',
+            q3: 'a',
+            q4: 'c',
+            q5: 'a'
+        };
+        
+        let score = 0;
+        const total = Object.keys(answers).length;
+        const form = document.getElementById('quizForm');
+        const formData = new FormData(form);
+        
+        for (const [question, correctAnswer] of Object.entries(answers)) {
+            if (formData.get(question) === correctAnswer) {
+                score++;
+            }
+        }
+
+        const resultBox = document.getElementById('quizResult');
+        resultBox.style.display = 'block';
+        
+        if(score === total) {
+            resultBox.className = 'result-box correct';
+            resultBox.innerHTML = `Luar biasa! Skor Anda ${score}/${total}. Pemahaman Anda sangat baik.`;
+        } else {
+            resultBox.className = 'result-box wrong';
+            resultBox.innerHTML = `Skor Anda ${score}/${total}. Silakan pelajari kembali materi dan lab untuk meningkatkan pemahaman.`;
+        }
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Modul 3: Struktur Subnet</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet" />
+    <style>
+      body {
+        background-color: #0f172a;
+        color: #e2e8f0;
+        font-family: "Inter", sans-serif;
+      }
+      .glass-panel {
+        background: rgba(30, 41, 59, 0.7);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      }
+      .nav-link:hover {
+        color: #38bdf8;
+        text-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+      }
+      input[type="range"] {
+        -webkit-appearance: none;
+        background: transparent;
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        height: 20px;
+        width: 20px;
+        border-radius: 50%;
+        background: #38bdf8;
+        cursor: pointer;
+        margin-top: -8px;
+        box-shadow: 0 0 10px rgba(56, 189, 248, 0.8);
+      }
+      input[type="range"]::-webkit-slider-runnable-track {
+        width: 100%;
+        height: 4px;
+        cursor: pointer;
+        background: #334155;
+        border-radius: 2px;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex flex-col">
+    <nav class="bg-slate-900 border-b border-slate-700 p-4 sticky top-0 z-50">
+      <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+        <div class="font-bold text-sky-400 text-xl"><i class="fas fa-network-wired mr-2"></i>IPv4 Mastering <span class="text-slate-500 text-sm font-normal">| Modul 3</span></div>
+        <div class="flex gap-4 text-sm font-mono overflow-x-auto w-full md:w-auto pb-2 md:pb-0">
+          <a href="modul1.html" class="text-slate-400 nav-link">1. Intro</a>
+          <a href="modul2.html" class="text-slate-400 nav-link">2. Kelas</a>
+          <a href="modul3.html" class="text-sky-400 font-bold border-b-2 border-sky-400">3. Struktur</a>
+          <a href="modul4.html" class="text-slate-400 nav-link">4. Hitung</a>
+          <a href="modul5.html" class="text-slate-400 nav-link">5. Koneksi</a>
+        </div>
+      </div>
+    </nav>
+
+    <main class="flex-1 p-4 md:p-8 max-w-4xl mx-auto w-full">
+      <div class="text-center mb-8">
+        <h1 class="text-3xl md:text-4xl font-bold mb-2">Network ID vs Host ID</h1>
+        <p class="text-slate-400">Visualisasi pembagian porsi subnet (CIDR)</p>
+      </div>
+
+      <div class="glass-panel p-6 rounded-xl">
+        <div class="flex justify-between items-center mb-6">
+          <h2 class="text-xl font-bold text-white">Geser Slider CIDR</h2>
+          <span class="bg-slate-800 border border-slate-600 px-3 py-1 rounded text-sm text-sky-400 font-mono">Total Bit: 32</span>
+        </div>
+
+        <!-- Visualizer Control -->
+        <div class="mb-8 bg-slate-800 p-4 rounded-xl border border-slate-700">
+          <div class="flex justify-between items-end mb-2">
+            <label class="block text-sm font-bold text-slate-300">CIDR Prefix</label>
+            <span class="text-3xl font-mono text-white font-bold">/<span id="cidrDisplay">24</span></span>
+          </div>
+          <input type="range" id="cidrSlider" min="8" max="30" value="24" class="w-full" oninput="updateStructureViz()" />
+          <div class="flex justify-between text-xs text-slate-500 mt-2 font-mono">
+            <span>/8 (Class A)</span>
+            <span>/16 (Class B)</span>
+            <span>/24 (Class C)</span>
+            <span>/30 (P2P)</span>
+          </div>
+        </div>
+
+        <!-- The Visual Bar -->
+        <p class="text-sm text-center text-slate-400 mb-2">Representasi 32 Bit</p>
+        <div class="relative h-20 w-full bg-slate-900 rounded-lg overflow-hidden flex border border-slate-600 mb-6 shadow-lg shadow-black/50">
+          <div id="netBar" class="h-full bg-sky-600 flex flex-col items-center justify-center transition-all duration-300 ease-out border-r border-white/20" style="width: 75%">
+            <span class="text-white font-bold drop-shadow-md whitespace-nowrap overflow-hidden px-2 text-sm md:text-base">NETWORK BIT</span>
+            <span id="netBitsCount" class="text-xs text-sky-200 font-mono">24 bits</span>
+          </div>
+          <div id="hostBar" class="h-full bg-purple-600 flex flex-col items-center justify-center transition-all duration-300 ease-out" style="width: 25%">
+            <span class="text-white font-bold drop-shadow-md whitespace-nowrap overflow-hidden px-2 text-sm md:text-base">HOST BIT</span>
+            <span id="hostBitsCount" class="text-xs text-purple-200 font-mono">8 bits</span>
+          </div>
+        </div>
+
+        <!-- Binary Subnet Display (NEW) -->
+        <div class="mb-8">
+          <p class="text-xs text-center text-slate-400 mb-2 font-bold uppercase tracking-wider">Subnet Mask (Format Biner)</p>
+          <div id="binaryMaskDisplay" class="font-mono text-center text-sm md:text-lg break-all bg-black/40 p-4 rounded border border-slate-700 text-emerald-400 tracking-widest shadow-inner">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Details Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-center">
+          <div class="bg-slate-900/50 p-4 rounded border border-sky-600/30">
+            <div class="text-sky-400 text-xs uppercase tracking-wider font-bold mb-1">Subnet Mask</div>
+            <div id="maskDisplay" class="text-xl md:text-2xl font-mono text-white">255.255.255.0</div>
+            <p class="text-xs text-slate-500 mt-1">Topeng jaringan (Desimal)</p>
+          </div>
+          <div class="bg-slate-900/50 p-4 rounded border border-purple-600/30">
+            <div class="text-purple-400 text-xs uppercase tracking-wider font-bold mb-1">Total Usable Hosts</div>
+            <div id="hostsDisplay" class="text-xl md:text-2xl font-mono text-white">254</div>
+            <p class="text-xs text-slate-500 mt-1">Jumlah komputer maksimal</p>
+          </div>
+        </div>
+
+        <div class="mt-6 p-4 bg-amber-900/20 border-l-4 border-amber-500 rounded text-sm text-slate-300">
+          <strong class="text-amber-400">Logika:</strong> Semakin besar CIDR (geser kanan) -> Network makin spesifik -> Sisa tempat untuk Host makin sedikit. Angka '1' di biner mewakili Network, angka '0' mewakili Host.
+        </div>
+
+        <div class="mt-8 flex justify-between">
+          <a href="modul2.html" class="text-slate-400 hover:text-white px-4 py-2"><i class="fas fa-arrow-left mr-2"></i> Kembali</a>
+          <a href="modul4.html" class="bg-sky-600 hover:bg-sky-500 text-white px-6 py-2 rounded-lg font-bold transition">Lanjut ke Modul 4 <i class="fas fa-arrow-right ml-2"></i></a>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      function updateStructureViz() {
+        const cidr = parseInt(document.getElementById("cidrSlider").value);
+        document.getElementById("cidrDisplay").innerText = cidr;
+
+        // Update Bar Widths
+        const netPercent = (cidr / 32) * 100;
+        const hostPercent = 100 - netPercent;
+
+        document.getElementById("netBar").style.width = netPercent + "%";
+        document.getElementById("hostBar").style.width = hostPercent + "%";
+
+        document.getElementById("netBitsCount").innerText = cidr + " bits";
+        document.getElementById("hostBitsCount").innerText = 32 - cidr + " bits";
+
+        // Hide text if too small
+        document.querySelector("#netBar span").style.display = netPercent < 15 ? "none" : "block";
+        document.querySelector("#hostBar span").style.display = hostPercent < 15 ? "none" : "block";
+        document.querySelector("#netBitsCount").style.display = netPercent < 15 ? "none" : "block";
+        document.querySelector("#hostBitsCount").style.display = hostPercent < 15 ? "none" : "block";
+
+        // Calculate Mask Binary
+        let maskBin = "";
+        for (let i = 0; i < 32; i++) {
+          maskBin += i < cidr ? "1" : "0";
+        }
+
+        // Update Binary Display with Dots (NEW)
+        const binaryWithDots = maskBin.match(/.{1,8}/g).join(".");
+        // Colorize: Network bits (1) green, Host bits (0) gray?
+        // For now, let's keep it simple mono color as requested.
+        document.getElementById("binaryMaskDisplay").innerText = binaryWithDots;
+
+        // Calculate Mask Decimal
+        const maskArr = [];
+        for (let i = 0; i < 32; i += 8) {
+          maskArr.push(parseInt(maskBin.substr(i, 8), 2));
+        }
+        document.getElementById("maskDisplay").innerText = maskArr.join(".");
+
+        // Calculate Total Hosts
+        const hostBits = 32 - cidr;
+        const totalHosts = Math.pow(2, hostBits) - 2;
+        let displayHosts = totalHosts > 0 ? totalHosts.toLocaleString() : "0";
+        if (cidr === 31) displayHosts = "2 (P2P)";
+        if (cidr === 32) displayHosts = "1 (Host Route)";
+
+        document.getElementById("hostsDisplay").innerText = displayHosts;
+      }
+      updateStructureViz();
+    </script>
+  </body>
+</html>

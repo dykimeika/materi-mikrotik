@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>1. Intro | MikroTik Master</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
+    <script>
+      function toggleAnswer(id) {
+        var x = document.getElementById(id);
+        if (!x) return;
+        // try to find the button that controls this answer
+        var btn = document.querySelector("[onclick*=\"toggleAnswer('" + id + "')\"]") || document.activeElement;
+        var isHidden = x.classList.contains("hidden");
+        if (isHidden) {
+          x.classList.remove("hidden");
+          x.setAttribute("aria-hidden", "false");
+          x.setAttribute("tabindex", "-1");
+          if (btn && btn.tagName)
+            try {
+              btn.setAttribute("aria-expanded", "true");
+            } catch (e) {}
+          try {
+            x.focus();
+          } catch (e) {}
+        } else {
+          x.classList.add("hidden");
+          x.setAttribute("aria-hidden", "true");
+          if (btn && btn.tagName)
+            try {
+              btn.setAttribute("aria-expanded", "false");
+            } catch (e) {}
+        }
+      }
+      document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll(".answer-box").forEach(function (el) {
+          if (el.classList.contains("hidden")) el.setAttribute("aria-hidden", "true");
+        });
+      });
+      function toggleSidebar() {
+        const sidebar = document.getElementById("sidebar");
+        sidebar.classList.toggle("-translate-x-full");
+      }
+    </script>
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: #f8fafc;
+        color: #334155;
+      }
+      .nav-link:hover {
+        background-color: #1e293b;
+        color: white;
+      }
+      .code-box {
+        background: #1e293b;
+        color: #34d399;
+        padding: 1.5rem;
+        border-radius: 0.5rem;
+        font-family: monospace;
+        overflow-x: auto;
+        margin-bottom: 1.5rem;
+        border-left: 4px solid #10b981;
+        font-size: 0.85rem;
+      }
+      .section-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin: 3rem 0 1.5rem;
+        border-bottom: 2px solid #e2e8f0;
+        padding-bottom: 0.5rem;
+      }
+      .section-icon {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        background: #e0e7ff;
+        color: #4338ca;
+        font-size: 1.2rem;
+      }
+      h2 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin: 0;
+      }
+      h3 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #334155;
+        margin-top: 1.5rem;
+        margin-bottom: 0.75rem;
+      }
+      ul,
+      ol {
+        margin-bottom: 1rem;
+        padding-left: 1.5rem;
+      }
+      ul {
+        list-style-type: disc;
+      }
+      ol {
+        list-style-type: decimal;
+      }
+      p {
+        margin-bottom: 1rem;
+        line-height: 1.7;
+      }
+
+      /* Visual Diagrams */
+      .diagram-container {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 0.75rem;
+        padding: 2rem;
+        margin: 2rem 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 2rem;
+      }
+      .device-node {
+        background: #f1f5f9;
+        border: 2px solid #cbd5e1;
+        padding: 1rem;
+        border-radius: 8px;
+        text-align: center;
+        min-width: 100px;
+        font-weight: bold;
+        font-size: 0.8rem;
+      }
+
+      /* Cable visuals */
+      .cable {
+        width: 160px;
+        height: 6px;
+        background: linear-gradient(90deg, #cbd5e1 0%, #60a5fa 50%, #10b981 100%);
+        border-radius: 8px;
+        position: relative;
+        margin: 0 1rem;
+        box-shadow: 0 2px 6px rgba(2, 6, 23, 0.06);
+      }
+      .cable::after {
+        content: attr(data-label);
+        position: absolute;
+        top: -1.6rem;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 0.7rem;
+        color: #475569;
+        background: rgba(255, 255, 255, 0.95);
+        padding: 0.15rem 0.5rem;
+        border-radius: 4px;
+        border: 1px solid #e2e8f0;
+        white-space: nowrap;
+      }
+      .cable.pulse {
+        animation: cablePulse 1.8s ease-in-out infinite;
+      }
+      @keyframes cablePulse {
+        0% {
+          box-shadow: 0 0 0 0 rgba(96, 165, 250, 0.15);
+          transform: translateY(0);
+        }
+        50% {
+          box-shadow: 0 0 8px 4px rgba(16, 185, 129, 0.08);
+          transform: translateY(-2px);
+        }
+        100% {
+          box-shadow: 0 0 0 0 rgba(96, 165, 250, 0);
+          transform: translateY(0);
+        }
+      }
+
+      /* Quiz */
+      .quiz-card {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 0.5rem;
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+        transition: all 0.2s;
+      }
+      .quiz-card:hover {
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        border-color: #cbd5e1;
+      }
+      .quiz-btn {
+        background-color: #4f46e5;
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 0.375rem;
+        font-size: 0.875rem;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+      .quiz-btn:hover {
+        background-color: #4338ca;
+      }
+      .answer-box {
+        margin-top: 1rem;
+        padding: 1rem;
+        background-color: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        border-radius: 0.375rem;
+        color: #166534;
+      }
+
+      /* Tip Box */
+      .tip-box {
+        background-color: #fffbeb;
+        border-left: 4px solid #f59e0b;
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+        border-radius: 0.25rem;
+        color: #92400e;
+      }
+
+      /* OSI Layer Specifics */
+      .layer-box {
+        transition: transform 0.2s;
+        cursor: default;
+      }
+      .layer-box:hover {
+        transform: scale(1.02);
+        z-index: 10;
+      }
+      .flow-arrow {
+        width: 2px;
+        height: 100%;
+        background: #cbd5e1;
+        position: absolute;
+        left: -20px;
+        top: 0;
+      }
+      .flow-arrow::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: -4px;
+        width: 10px;
+        height: 10px;
+        background: #cbd5e1;
+        border-radius: 50%;
+      }
+      .flow-arrow::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -4px;
+        width: 10px;
+        height: 10px;
+        background: #cbd5e1;
+        border-radius: 50%;
+      }
+    </style>
+  </head>
+  <body class="flex h-screen overflow-hidden">
+    <aside id="sidebar" class="bg-gray-900 w-64 flex-shrink-0 fixed inset-y-0 left-0 transform -translate-x-full md:relative md:translate-x-0 transition-transform duration-200 z-50 flex flex-col h-full border-r border-gray-800">
+      <div class="h-16 flex items-center px-6 bg-gray-950 border-b border-gray-800">
+        <i class="fas fa-network-wired text-red-500 text-xl mr-3"></i>
+        <span class="text-white font-bold text-lg">MikroTik<span class="text-red-500">Master</span></span>
+      </div>
+      <div class="flex-1 overflow-y-auto py-4 space-y-1 custom-scrollbar">
+        <div class="px-6 mb-2 text-xs font-bold text-gray-500 uppercase tracking-wider mt-4">Main Menu</div>
+
+        <a href="index.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-th-large text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          Dashboard
+        </a>
+
+        <div class="px-6 mt-6 mb-2 text-xs font-bold text-gray-500 uppercase tracking-wider">Modul 0: Pre-request</div>
+
+        <a href="fundamental.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-cube text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          Fundamental Net
+        </a>
+
+        <a href="osi_module.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-layer-group text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          OSI Layer Model
+        </a>
+
+        <a href="ip_module.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-globe text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          IP & Subnetting
+        </a>
+
+        <a href="mac_module.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-fingerprint text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          MAC Address
+        </a>
+
+        <div class="px-6 mt-6 mb-2 text-xs font-bold text-gray-500 uppercase tracking-wider">Modul MTCNA</div>
+
+        <a href="mtcna_module.html" class="block px-6 py-3 text-sm font-medium bg-gray-800 text-white border-r-4 border-red-500 transition-all group">
+          <i class="fas fa-power-off text-red-500 w-6 text-center mr-2"></i>
+          1. Intro & Mgmt
+        </a>
+
+        <a href="mtcna_dhcp.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-server text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          2. DHCP & ARP
+        </a>
+
+        <a href="mtcna_bridge.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-random text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          3. Bridging
+        </a>
+
+        <a href="mtcna_routing.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-route text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          4. Routing
+        </a>
+
+        <a href="mtcna_wireless.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-wifi text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          5. Wireless
+        </a>
+
+        <a href="mtcna_firewall.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-shield-alt text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          6. Firewall
+        </a>
+
+        <a href="mtcna_qos.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-tachometer-alt text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          7. QoS
+        </a>
+
+        <a href="mtcna_tunnel.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-archway text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          8. Tunnels
+        </a>
+      </div>
+      <div class="p-4 bg-gray-950 border-t border-gray-800 text-xs text-gray-500 text-center">&copy; 2026 Edisi Lengkap V3</div>
+    </aside>
+
+    <div class="flex-1 flex flex-col h-full overflow-hidden relative">
+      <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6 md:px-8 z-40 shadow-sm">
+        <button onclick="toggleSidebar()" class="md:hidden text-gray-600"><i class="fas fa-bars text-xl"></i></button>
+        <div class="text-sm font-medium text-gray-500 hidden md:block"><i class="fas fa-graduation-cap mr-2"></i> Learning Path: MTCNA Certification</div>
+        <a href="index.html" class="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-200"><i class="fas fa-th-large mr-2"></i> Dashboard</a>
+      </header>
+      <main class="flex-1 overflow-y-auto p-6 md:p-10 bg-gray-50">
+        <div class="max-w-5xl mx-auto">
+          <div class="border-b pb-6 mb-8">
+            <span class="bg-blue-100 text-blue-800 text-xs font-bold px-3 py-1 rounded-full uppercase mb-2 inline-block">Modul 1</span>
+            <h1 class="text-4xl font-bold text-gray-900">Introduction to RouterOS</h1>
+            <p class="text-lg text-gray-600 mt-2">Dasar pengoperasian, manajemen user, lisensi, dan pemeliharaan sistem.</p>
+          </div>
+
+          <!-- MATERI -->
+          <span class="section-badge badge-theory">Bagian 1: Materi Penjelasan</span>
+          <div class="section-header">
+            <div class="section-icon bg-blue-100 text-blue-600"><i class="fas fa-book-open"></i></div>
+            <h2 class="text-2xl font-bold">Konsep Dasar</h2>
+          </div>
+
+          <h3 class="text-xl font-bold text-gray-800 mb-4">1. Akses Pertama (First Time Access)</h3>
+          <div class="flex flex-col md:flex-row gap-6 mb-6">
+            <div class="flex-1 bg-white border rounded-xl p-6 shadow-sm">
+              <div class="flex items-center gap-3 mb-4">
+                <span class="w-8 h-8 rounded-full bg-gray-200 text-gray-600 flex items-center justify-center font-bold">L2</span>
+                <h4 class="font-bold text-lg text-gray-800">MAC Address</h4>
+              </div>
+              <p class="text-sm text-gray-600 mb-2">Digunakan saat router <strong>belum memiliki IP</strong> (0.0.0.0) atau satu segmen layer 2.</p>
+              <ul class="text-xs text-gray-500 list-disc pl-4">
+                <li>Menggunakan protokol MNDP/CDP.</li>
+                <li>Tidak butuh gateway.</li>
+                <li>Kurang stabil untuk transfer file besar.</li>
+              </ul>
+            </div>
+            <div class="flex-1 bg-white border rounded-xl p-6 shadow-sm">
+              <div class="flex items-center gap-3 mb-4">
+                <span class="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold">L3</span>
+                <h4 class="font-bold text-lg text-gray-800">IP Address</h4>
+              </div>
+              <p class="text-sm text-gray-600 mb-2">Metode akses standar. Default IP Mikrotik: <strong>192.168.88.1</strong>.</p>
+              <ul class="text-xs text-gray-500 list-disc pl-4">
+                <li>Stabil & Cepat.</li>
+                <li>Bisa diakses dari jaringan berbeda (Routing).</li>
+                <li>Menggunakan TCP Port 8291 (Winbox).</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="diagram-container">
+            <div class="device-node bg-white border-2 border-gray-300"><i class="fas fa-laptop text-gray-600 mb-1"></i> Laptop</div>
+            <div class="cable pulse" data-label="Kabel LAN (Port 2-5)"></div>
+            <div class="device-node bg-blue-50 border-2 border-blue-500"><i class="fas fa-server text-blue-600 mb-1"></i> MikroTik</div>
+          </div>
+
+          <h3 class="text-xl font-bold text-gray-800 mb-4 mt-8">Tools & Cara Mengakses MikroTik</h3>
+          <div class="bg-white border rounded-lg p-6 mb-6">
+            <p class="text-sm text-gray-700 mb-3">Berbagai tools dapat digunakan untuk mengakses MikroTik. Di bawah ini ringkasan tool/service yang umum dipakai, port/protokol terkait, serta keuntungan & kekurangannya.</p>
+            <div class="overflow-x-auto mb-4">
+              <table class="w-full text-sm text-left border">
+                <thead class="bg-gray-100 font-bold text-gray-700">
+                  <tr>
+                    <th class="p-3 border">Tool / Cara</th>
+                    <th class="p-3 border">Service / Port</th>
+                    <th class="p-3 border">Keterangan</th>
+                    <th class="p-3 border">Kelebihan</th>
+                    <th class="p-3 border">Kekurangan</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="p-2 border font-bold">Winbox (GUI)</td>
+                    <td class="p-2 border">TCP 8291 (discovery: MNDP UDP 5678)</td>
+                    <td class="p-2 border">Aplikasi GUI Windows (juga tersedia versi macOS/Linux menggunakan wine). Discover via MAC saat belum ada IP.</td>
+                    <td class="p-2 border">Cepat, lengkap fitur, discovery MAC memudahkan akses awal.</td>
+                    <td class="p-2 border">Unencrypted (versi lama). Perlu batasi akses; gunakan Winbox kontemporer/Winbox v3 dengan enkripsi bila tersedia.</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2 border font-bold">WebFig (Web GUI)</td>
+                    <td class="p-2 border">HTTP 80 / HTTPS 443</td>
+                    <td class="p-2 border">GUI berbasis web, mirip Winbox namun diakses melalui browser.</td>
+                    <td class="p-2 border">Mudah diakses tanpa aplikasi tambahan; HTTPS dapat diamankan.</td>
+                    <td class="p-2 border">Jika hanya HTTP, tidak aman; pastikan HTTPS aktif dan sertifikat valid.</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2 border font-bold">SSH (Terminal)</td>
+                    <td class="p-2 border">TCP 22</td>
+                    <td class="p-2 border">Akses CLI aman via shell. Direkomendasikan untuk automasi dan scripting.</td>
+                    <td class="p-2 border">Enkripsi, cocok untuk scripting/automation (SCP/SFTP juga lewat SSH).</td>
+                    <td class="p-2 border">Perlu manajemen kunci & user; jika password lemah mudah diserang.</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2 border font-bold">Telnet (Terminal)</td>
+                    <td class="p-2 border">TCP 23</td>
+                    <td class="p-2 border">Terminal tanpa enkripsi. Sekarang jarang direkomendasikan.</td>
+                    <td class="p-2 border">Sederhana, cepat untuk troubleshooting lokal.</td>
+                    <td class="p-2 border">Tidak terenkripsi — jangan diaktifkan pada interface publik.</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2 border font-bold">API / API-SSL</td>
+                    <td class="p-2 border">TCP 8728 (API), 8729 (API-SSL)</td>
+                    <td class="p-2 border">Programmatic access untuk aplikasi & integrasi (CRUD via protokol MikroTik API).</td>
+                    <td class="p-2 border">Bagus untuk automasi, integrasi dengan monitoring dan provisioning.</td>
+                    <td class="p-2 border">Perlu otentikasi aman; API biasa tidak terenkripsi (gunakan 8729 untuk SSL).</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2 border font-bold">FTP / SFTP</td>
+                    <td class="p-2 border">FTP 21 / SFTP via SSH 22</td>
+                    <td class="p-2 border">Transfer file (.npk, .backup, .rsc) ke/dari router.</td>
+                    <td class="p-2 border">Mudah transfer file; SFTP aman via SSH.</td>
+                    <td class="p-2 border">FTP tidak terenkripsi; batasi atau gunakan SFTP.</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2 border font-bold">SNMP</td>
+                    <td class="p-2 border">UDP 161 (query), 162 (trap)</td>
+                    <td class="p-2 border">Monitoring (CPU, interface, traffic) untuk NMS seperti Zabbix/TheDude.</td>
+                    <td class="p-2 border">Ringan, banyak tools monitoring mendukungnya.</td>
+                    <td class="p-2 border">Versi lama SNMP v1/2 tidak aman; gunakan SNMPv3 jika perlu keamanan.</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2 border font-bold">Netinstall / PXE</td>
+                    <td class="p-2 border">BOOTP / UDP (Netinstall khusus)</td>
+                    <td class="p-2 border">Rescue tool untuk recovery, reinstall RouterOS jika device tidak boot.</td>
+                    <td class="p-2 border">Menyelamatkan router yang corrupt atau lupa password.</td>
+                    <td class="p-2 border">Perlu koneksi fisik & persiapan; bukan untuk manajemen sehari-hari.</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2 border font-bold">Serial / Console (Local)</td>
+                    <td class="p-2 border">Serial / USB Console</td>
+                    <td class="p-2 border">Akses low-level saat network down; biasanya via USB-Serial adaptor.</td>
+                    <td class="p-2 border">Dependable untuk recovery; tidak membutuhkan IP.</td>
+                    <td class="p-2 border">Perlu akses fisik; speed terbatas; user-friendly terbatas.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="text-sm text-gray-700">
+              <strong>Rekomendasi Keamanan:</strong>
+              <ul class="list-disc pl-6 mt-2">
+                <li>Gunakan SSH/HTTPS/API-SSL (8729) untuk akses jarak jauh — <em>disable</em> Telnet/FTP jika tidak perlu.</li>
+                <li>Batasi akses management ke IP tertentu (firewall / address-list) dan gunakan VPN untuk manajemen jarak jauh.</li>
+                <li>Aktifkan otentikasi kuat (password kuat dan SSH key), perbarui RouterOS secara berkala, serta nonaktifkan layanan yang tidak dipakai.</li>
+              </ul>
+            </div>
+          </div>
+
+          <h3 class="text-xl font-bold text-gray-800 mb-4 mt-8">2. RouterOS License Levels</h3>
+          <div class="overflow-x-auto mb-6">
+            <table class="w-full text-sm text-left border">
+              <thead class="bg-gray-100 font-bold text-gray-700">
+                <tr>
+                  <th class="p-3 border">Level</th>
+                  <th class="p-3 border">Tipe</th>
+                  <th class="p-3 border">Fitur Utama</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="p-3 border text-center font-bold">0</td>
+                  <td class="p-3 border">Demo</td>
+                  <td class="p-3 border">Trial 24 Jam. Fitur lengkap.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 border text-center font-bold">1</td>
+                  <td class="p-3 border">Free</td>
+                  <td class="p-3 border">Fitur sangat terbatas (1 rule, dll).</td>
+                </tr>
+                <tr class="bg-yellow-50">
+                  <td class="p-3 border text-center font-bold">3</td>
+                  <td class="p-3 border">WISP CPE</td>
+                  <td class="p-3 border">Hanya untuk <strong>Station (Client)</strong> atau PTP Bridge. Tidak bisa AP Multi-client.</td>
+                </tr>
+                <tr class="bg-green-50">
+                  <td class="p-3 border text-center font-bold">4</td>
+                  <td class="p-3 border">WISP</td>
+                  <td class="p-3 border">Standar Router Wireless. Bisa jadi <strong>Access Point (AP)</strong>.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 border text-center font-bold">5-6</td>
+                  <td class="p-3 border">ISP</td>
+                  <td class="p-3 border">Unlimited User Hotspot & Tunnel.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="bg-indigo-50 border-l-4 border-indigo-500 p-4 mt-6">
+            <h4 class="font-bold text-indigo-800 mb-2">☁️ Cloud Hosted Router (CHR) License</h4>
+            <p class="text-sm text-gray-700">Lisensi khusus untuk Virtual Machine (VMware, VirtualBox, VPS). Tidak dibatasi fitur, tapi dibatasi <strong>Speed (Upload)</strong> per interface.</p>
+            <ul class="list-disc pl-5 text-sm text-indigo-900 mt-2">
+              <li><strong>Free:</strong> 1 Mbit (Selamanya, buat belajar).</li>
+              <li><strong>P1 (Perpetual-1):</strong> 1 Gbit.</li>
+              <li><strong>P10:</strong> 10 Gbit.</li>
+              <li><strong>P-Unlimited:</strong> Tanpa batas speed.</li>
+            </ul>
+          </div>
+
+          <h3 class="text-xl font-bold text-gray-800 mb-4 mt-8">3. Arsitektur Hardware</h3>
+          <p>Saat download paket update (.npk) di <em>mikrotik.com</em>, Anda wajib tahu jenis prosesor router Anda. Salah file = Gagal Update.</p>
+          <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-6 text-sm">
+            <div class="bg-gray-100 p-3 rounded border"><strong>mipsbe</strong><br /><span class="text-xs text-gray-500">Seri Lama (RB750, RB951, OmniTik)</span></div>
+            <div class="bg-gray-100 p-3 rounded border"><strong>smips</strong><br /><span class="text-xs text-gray-500">Low End (hAP mini, hAP lite)</span></div>
+            <div class="bg-gray-100 p-3 rounded border"><strong>arm / arm64</strong><br /><span class="text-xs text-gray-500">Modern (RB3011, RB4011, hAP ac^2, CCR2xxx)</span></div>
+            <div class="bg-gray-100 p-3 rounded border"><strong>tile</strong><br /><span class="text-xs text-gray-500">High End Lama (CCR1009, CCR1016, CCR1036)</span></div>
+            <div class="bg-gray-100 p-3 rounded border"><strong>ppc</strong><br /><span class="text-xs text-gray-500">PowerPC (RB1100AHx2, RB800)</span></div>
+            <div class="bg-gray-100 p-3 rounded border"><strong>x86_64</strong><br /><span class="text-xs text-gray-500">PC / Laptop / CHR</span></div>
+          </div>
+
+          <h3 class="text-xl font-bold text-gray-800 mb-4">4. Penamaan Produk (Naming Convention)</h3>
+          <p>Cara membaca kode produk MikroTik, contoh: <strong>RB951Ui-2HnD</strong></p>
+          <div class="overflow-x-auto bg-white border rounded-lg p-4 mb-6">
+            <div class="flex items-center gap-2 font-mono text-lg font-bold text-center mb-4">
+              <span class="text-gray-500">RB</span>
+              <span class="text-blue-600">9</span>
+              <span class="text-green-600">5</span>
+              <span class="text-purple-600">1</span>
+              <span class="text-orange-600">Ui</span>
+              <span class="text-gray-400">-</span>
+              <span class="text-red-600">2HnD</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+              <ul class="space-y-1">
+                <li><strong class="text-gray-500">RB:</strong> RouterBoard.</li>
+                <li><strong class="text-blue-600">9:</strong> Seri 900 (Generasi/Kategori).</li>
+                <li><strong class="text-green-600">5:</strong> Jumlah Port Ethernet (5 Port).</li>
+                <li><strong class="text-purple-600">1:</strong> Jumlah Interface Wireless (1 Card).</li>
+              </ul>
+              <ul class="space-y-1">
+                <li><strong class="text-orange-600">U:</strong> Ada port USB.</li>
+                <li><strong class="text-orange-600">i:</strong> Ada PoE Out (biasanya di port terakhir).</li>
+                <li><strong class="text-red-600">2HnD:</strong> Wireless 2.4GHz, High Power, protocol 802.11n, Dual Chain (MIMO).</li>
+              </ul>
+            </div>
+          </div>
+          <div class="tip-box">
+            <strong>CCR Naming:</strong> CCR1009-7G-1C-1S+ <br />
+            Cloud Core Router, Seri 1000, 9 Core CPU. <br />
+            7G (Gigabit), 1C (Combo Port), 1S+ (SFP+ 10G).
+          </div>
+
+          <h3 class="text-xl font-bold text-gray-800 mb-4">5. Netinstall (Rescue Tool)</h3>
+          <p>Alat pamungkas untuk memperbaiki router yang <em>bootloop</em>, lupa password, atau gagal upgrade.</p>
+          <div class="diagram-container">
+            <div class="device-node bg-gray-50 border-gray-300">Laptop Admin <br /><span class="text-[10px]">IP Static: 192.168.88.2</span></div>
+            <div class="cable pulse" data-label="Etherboot (UDP 67, 5000)"></div>
+            <div class="device-node bg-red-50 border-red-300">Router (Reset) <br /><span class="text-[10px]">Menunggu PXE Boot</span></div>
+          </div>
+          <div class="tip-box mt-4"><strong>Syarat Netinstall:</strong> Matikan Firewall Laptop, Matikan Wifi Laptop, Set IP Static satu segmen, Gunakan kabel LAN di Ether1 (atau port boot).</div>
+
+          <!-- LAB -->
+          <span class="section-badge badge-lab mt-8">Bagian 2: Lab & Konfigurasi</span>
+          <div class="section-header">
+            <div class="section-icon bg-green-100 text-green-600"><i class="fas fa-terminal"></i></div>
+            <h2 class="text-2xl font-bold">Lab: Basic Setup</h2>
+          </div>
+
+          <h3>Lab 1: Securing Router</h3>
+          <p>Langkah wajib saat pertama kali setting router.</p>
+          <div class="code-box">
+            <span class="text-gray-400"># 1. Beri Nama (Identity) agar tidak tertukar</span><br />
+            /system identity set name="R1-Gateway"<br />
+            <span class="text-gray-400"># 2. Buat User Admin Baru</span><br />
+            /user add name=teknisi group=full password=rahasia123<br />
+            <span class="text-gray-400"># 3. Disable User Default (Mencegah Brute Force)</span><br />
+            /user disable admin<br />
+            <span class="text-gray-400"># 4. (Opsional) Ganti Port Service</span><br />
+            /ip service set ssh port=2200<br />
+            <span class="text-gray-400"># 5. Cek Arsitektur & Resource</span><br />
+            /system resource print
+          </div>
+
+          <h3>Lab 2: Backup & Restore</h3>
+          <p>Memahami perbedaan dua jenis backup di Mikrotik.</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+            <div class="code-box mb-0">
+              <span class="text-gray-400"># 1. Binary Backup (.backup)</span><br />
+              <span class="text-gray-400"># Encrypted, Include User/Pass</span><br />
+              /system backup save name=full-backup password=123
+            </div>
+            <div class="code-box mb-0">
+              <span class="text-gray-400"># 2. Script Export (.rsc)</span><br />
+              <span class="text-gray-400"># Text readable, Editable</span><br />
+              /export file=config-script
+            </div>
+          </div>
+
+          <!-- KUIS -->
+          <span class="section-badge badge-quiz mt-8">Bagian 3: Kuis</span>
+          <div class="section-header">
+            <div class="section-icon bg-purple-100 text-purple-600"><i class="fas fa-question-circle"></i></div>
+            <h2 class="text-2xl font-bold">Uji Pemahaman</h2>
+          </div>
+
+          <div class="quiz-card">
+            <p class="font-bold mb-2">1. Jika Anda ingin membuat Access Point untuk 20 client di kantor, Lisensi level berapa yang minimal dibutuhkan?</p>
+            <button type="button" onclick="toggleAnswer('q1')" aria-controls="q1" aria-expanded="false" class="quiz-btn">Lihat Jawaban</button>
+            <div id="q1" class="answer-box hidden"><strong>Level 4.</strong> Karena Level 3 hanya mengizinkan 1 client (PTP) untuk mode Bridge.</div>
+          </div>
+
+          <div class="quiz-card">
+            <p class="font-bold mb-2">2. Apa perbedaan utama antara .backup dan .rsc (export)?</p>
+            <button type="button" onclick="toggleAnswer('q2')" aria-controls="q2" aria-expanded="false" class="quiz-btn">Lihat Jawaban</button>
+            <div id="q2" class="answer-box hidden">
+              <strong>.backup</strong> adalah biner terenkripsi (termasuk user password) dan hanya bisa direstore ke router yang sama/sejenis.<br />
+              <strong>.rsc</strong> adalah script teks biasa yang bisa diedit dan digunakan di router berbeda tipe.
+            </div>
+          </div>
+
+          <div class="quiz-card">
+            <p class="font-bold mb-2">3. Protokol apa yang digunakan saat proses Netinstall (booting via network)?</p>
+            <button type="button" onclick="toggleAnswer('q3')" aria-controls="q3" aria-expanded="false" class="quiz-btn">Lihat Jawaban</button>
+            <div id="q3" class="answer-box hidden"><strong>BOOTP / Etherboot.</strong> Router bertindak sebagai client yang meminta file boot image dari server Netinstall.</div>
+          </div>
+
+          <div class="quiz-card">
+            <p class="font-bold mb-2">4. Apa arti kode "5" pada RB750?</p>
+            <button type="button" onclick="toggleAnswer('q4')" aria-controls="q4" aria-expanded="false" class="quiz-btn">Lihat Jawaban</button>
+            <div id="q4" class="answer-box hidden">Memiliki <strong>5 Port Ethernet</strong>.</div>
+          </div>
+
+          <div class="quiz-card">
+            <p class="font-bold mb-2">5. Lisensi CHR level "Free" dibatasi speed berapa?</p>
+            <button type="button" onclick="toggleAnswer('q5')" aria-controls="q5" aria-expanded="false" class="quiz-btn">Lihat Jawaban</button>
+            <div id="q5" class="answer-box hidden"><strong>1 Mbit</strong> per interface (Upload limit).</div>
+          </div>
+
+          <div class="quiz-card">
+            <p class="font-bold mb-2">6. Port default untuk Winbox adalah …</p>
+            <button type="button" onclick="toggleAnswer('modq1')" aria-controls="modq1" aria-expanded="false" class="quiz-btn">Lihat Jawaban</button>
+            <div id="modq1" class="answer-box hidden">8291</div>
+          </div>
+          <div class="quiz-card">
+            <p class="font-bold mb-2">7. Apa perbedaan utama antara .backup dan .rsc?</p>
+            <button type="button" onclick="toggleAnswer('modq2')" aria-controls="modq2" aria-expanded="false" class="quiz-btn">Lihat Jawaban</button>
+            <div id="modq2" class="answer-box hidden">.backup adalah file biner (termasuk password), .rsc adalah script teks yang dapat diedit dan digunakan di router lain.</div>
+          </div>
+          <div class="quiz-card">
+            <p class="font-bold mb-2">8. Protokol apa yang dipakai pada proses Netinstall (boot via network)?</p>
+            <button type="button" onclick="toggleAnswer('modq3')" aria-controls="modq3" aria-expanded="false" class="quiz-btn">Lihat Jawaban</button>
+            <div id="modq3" class="answer-box hidden">BOOTP/Etherboot</div>
+          </div>
+        </div>
+        <footer class="mt-12 text-center text-gray-400 text-sm pb-8"><p>&copy; 2026 MikroTik Master. Materi Pendidikan Jaringan Komputer.</p></footer>
+      </main>
+    </div>
+  </body>
+</html>

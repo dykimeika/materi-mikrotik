@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Modul 4: VPLS Teori - MTCINE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+      }
+      .nav-item {
+        transition: all 0.2s;
+      }
+      .nav-item:hover {
+        transform: translateX(4px);
+      }
+    </style>
+  </head>
+  <body class="bg-gray-50 text-gray-800 h-screen flex overflow-hidden">
+    <!-- Sidebar Copy (Sama persis dengan Index) -->
+    <aside class="w-64 bg-white border-r border-gray-200 hidden md:flex flex-col z-10">
+      <div class="h-16 flex items-center px-6 border-b border-gray-100">
+        <i class="fas fa-network-wired text-red-600 text-2xl mr-3"></i>
+        <div>
+          <h1 class="font-bold text-lg tracking-tight">MTCINE Portal</h1>
+          <p class="text-[10px] text-gray-400 font-semibold tracking-wider uppercase">Expert Level v7</p>
+        </div>
+      </div>
+      <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+        <a href="index.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+          <i class="fas fa-home w-6 text-gray-400 group-hover:text-gray-500"></i> Dashboard
+        </a>
+
+        <!-- Modul 1-3 Links (Condensed for brevity but keeping structure) -->
+        <div class="pt-5 pb-2 px-3 text-xs font-bold text-gray-400 uppercase tracking-wider">Modul 1: BGP</div>
+        <a href="modul1_teori.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+          <i class="fas fa-book w-6 text-gray-400 group-hover:text-gray-500"></i> Teori Dasar
+        </a>
+        <a href="modul1_advanced.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+          <i class="fas fa-graduation-cap w-6 text-gray-400 group-hover:text-gray-500"></i> Teori Lanjutan
+        </a>
+        <a href="modul1_lab.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+          <i class="fas fa-flask w-6 text-gray-400 group-hover:text-gray-500"></i> Lab
+        </a>
+        <a href="modul1_kuis.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+          <i class="fas fa-question-circle w-6 text-gray-400 group-hover:text-gray-500"></i> Kuis
+        </a>
+
+        <div class="pt-5 pb-2 px-3 text-xs font-bold text-gray-400 uppercase tracking-wider">Modul 2: MPLS</div>
+        <a href="modul2_teori.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+          <i class="fas fa-tags w-6 text-gray-400 group-hover:text-gray-500"></i> Teori Dasar
+        </a>
+        <a href="modul2_teori_lanjutan.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+          <i class="fas fa-graduation-cap w-6 text-gray-400 group-hover:text-gray-500"></i> Teori Lanjutan
+        </a>
+        <a href="modul2_lab.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+          <i class="fas fa-project-diagram w-6 text-gray-400 group-hover:text-gray-500"></i> Lab Dasar
+        </a>
+        <a href="modul2_lab_lanjutan.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+          <i class="fas fa-flask w-6 text-gray-400 group-hover:text-gray-500"></i> Lab Lanjutan
+        </a>
+        <a href="modul2_kuis.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+          <i class="fas fa-question-circle w-6 text-gray-400 group-hover:text-gray-500"></i> Kuis
+        </a>
+
+        <div class="pt-5 pb-2 px-3 text-xs font-bold text-gray-400 uppercase tracking-wider">Modul 3: Traffic Eng</div>
+        <a href="modul3_teori.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+          <i class="fas fa-traffic-light w-6 text-gray-400 group-hover:text-gray-500"></i> Teori
+        </a>
+        <a href="modul3_lab.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+          <i class="fas fa-tools w-6 text-gray-400 group-hover:text-gray-500"></i> Lab
+        </a>
+        <a href="modul3_kuis.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+          <i class="fas fa-question-circle w-6 text-gray-400 group-hover:text-gray-500"></i> Kuis
+        </a>
+
+        <!-- Active Module -->
+        <div class="pt-5 pb-2 px-3 text-xs font-bold text-gray-400 uppercase tracking-wider">Modul 4: VPLS</div>
+        <a href="modul4_teori.html" class="flex items-center px-3 py-2 text-sm font-medium text-red-700 bg-red-50 rounded-lg group"> <i class="fas fa-network-wired w-6 text-red-500"></i> Teori </a>
+        <a href="modul4_lab.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+          <i class="fas fa-laptop-code w-6 text-gray-400 group-hover:text-gray-500"></i> Lab
+        </a>
+        <a href="modul4_kuis.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+          <i class="fas fa-question-circle w-6 text-gray-400 group-hover:text-gray-500"></i> Kuis
+        </a>
+      </nav>
+      <!-- Footer -->
+      <div class="p-4 border-t border-gray-200">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center text-red-600">
+            <i class="fas fa-user-shield text-xs"></i>
+          </div>
+          <div>
+            <p class="text-xs font-medium text-gray-700">ISO 27001 Ready</p>
+            <p class="text-[10px] text-gray-500">Ver: RouterOS v7</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="flex-1 overflow-y-auto p-8 md:p-12">
+      <div class="max-w-4xl mx-auto">
+        <div class="mb-8 border-b border-gray-200 pb-4">
+          <h2 class="text-3xl font-bold text-gray-900">VPLS: Virtual Private LAN Service</h2>
+          <p class="text-gray-500 mt-2">Menghubungkan site terpisah seolah-olah dalam satu switch Layer 2.</p>
+        </div>
+
+        <div class="bg-white shadow-sm rounded-xl p-8 mb-6 border border-gray-100">
+          <div class="flex items-start gap-4">
+            <div class="p-3 bg-blue-50 rounded-lg text-blue-600">
+              <i class="fas fa-layer-group text-2xl"></i>
+            </div>
+            <div>
+              <h3 class="text-xl font-bold text-gray-900 mb-2">Konsep Dasar</h3>
+              <p class="text-gray-600 leading-relaxed">
+                VPLS memungkinkan penerusan frame Ethernet (Layer 2) melalui jaringan backbone MPLS (Layer 3). Router di sisi pelanggan (CE) tidak menyadari adanya backbone MPLS; mereka hanya melihat koneksi Ethernet langsung.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white shadow-sm rounded-xl p-8 mb-6 border border-gray-100">
+          <div class="flex items-start gap-4">
+            <div class="p-3 bg-red-50 rounded-lg text-red-600">
+              <i class="fas fa-shield-alt text-2xl"></i>
+            </div>
+            <div>
+              <h3 class="text-xl font-bold text-gray-900 mb-2">Security & ISO 27001 Compliance</h3>
+              <p class="text-gray-600 mb-4">Memperluas Broadcast Domain berisiko. Berikut mitigasinya:</p>
+              <ul class="space-y-2">
+                <li class="flex items-center text-sm text-gray-700">
+                  <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                  <strong>Split Horizon:</strong> Mencegah L2 looping dalam bridge.
+                </li>
+                <li class="flex items-center text-sm text-gray-700">
+                  <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                  <strong>MAC Filtering:</strong> Gunakan bridge filter untuk membatasi akses MAC address.
+                </li>
+                <li class="flex items-center text-sm text-gray-700">
+                  <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                  <strong>Isolation:</strong> Pisahkan VPLS ID antar pelanggan secara ketat.
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

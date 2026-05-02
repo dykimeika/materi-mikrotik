@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bab 3: Ethernet (IEEE 802.3) - Pak Supono</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .fade-in { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Sidebar Active State */
+        .nav-link.active { background-color: #eff6ff; color: #1d4ed8; border-right: 4px solid #2563eb; }
+
+        /* Tech Visuals */
+        .signal-wave { stroke-dasharray: 1000; stroke-dashoffset: 1000; animation: dash 3s linear infinite; }
+        @keyframes dash { to { stroke-dashoffset: 0; } }
+        .blinking { animation: blink 1s infinite; }
+        @keyframes blink { 50% { opacity: 0.4; } }
+
+        /* Tooltip */
+        .frame-part:hover .frame-tooltip { display: block; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 flex h-screen overflow-hidden">
+
+    <!-- Sidebar -->
+    <aside class="w-64 bg-white border-r border-slate-200 flex-shrink-0 hidden md:flex flex-col z-20">
+        <div class="p-6 border-b border-slate-100 bg-slate-800 text-white">
+            <a href="index.html" class="flex items-center gap-2 hover:text-blue-300 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                <span class="font-bold">Kembali ke Home</span>
+            </a>
+            <p class="text-xs text-slate-400 mt-2">Modul Jaringan</p>
+        </div>
+        <nav class="flex-1 overflow-y-auto p-4 space-y-1">
+            <a href="bab1_osi.html" class="block px-4 py-3 rounded text-sm font-medium text-slate-600 hover:bg-slate-50">1. OSI & TCP/IP</a>
+            <a href="bab2_ieee.html" class="block px-4 py-3 rounded text-sm font-medium text-slate-600 hover:bg-slate-50">2. Pengenalan IEEE</a>
+            <a href="bab3_ethernet.html" class="block px-4 py-3 rounded text-sm font-medium nav-link active">3. Ethernet (Kabel)</a>
+            <a href="bab4_wifi.html" class="block px-4 py-3 rounded text-sm font-medium text-slate-600 hover:bg-slate-50">4. Wi-Fi (Wireless)</a>
+            <a href="bab5_kuis.html" class="block px-4 py-3 rounded text-sm font-medium text-slate-600 hover:bg-slate-50">5. Kuis</a>
+            <a href="bab6_deepdive.html" class="block px-4 py-3 rounded text-sm font-medium text-slate-600 hover:bg-slate-50">6. Deep Dive Visual</a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-y-auto p-6 md:p-10 relative">
+        <!-- Mobile Header -->
+        <div class="md:hidden mb-6 flex justify-between items-center">
+            <a href="index.html" class="text-blue-600 font-bold flex items-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                Home
+            </a>
+            <h1 class="text-lg font-bold">Bab 3: Ethernet</h1>
+        </div>
+
+        <div class="fade-in max-w-4xl mx-auto space-y-12">
+            
+            <!-- SECTION 3.0: Intro -->
+            <div>
+                <div class="flex items-center gap-4 mb-6">
+                    <div class="bg-blue-100 p-3 rounded-full text-3xl">🔌</div>
+                    <div>
+                        <h1 class="text-3xl font-bold text-slate-800">IEEE 802.3 (Ethernet)</h1>
+                        <p class="text-slate-500">Standar jaringan kabel yang paling dominan di dunia.</p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-lg shadow border border-gray-200">
+                     <h3 class="font-bold text-lg text-slate-700 mb-2">Struktur Frame Ethernet</h3>
+                     <p class="text-sm text-gray-600 mb-4">Setiap data yang dikirim melalui kabel dibungkus dalam format ini:</p>
+                     
+                     <!-- Visualisasi Frame -->
+                     <div class="flex w-full overflow-x-auto border mt-2 text-xs text-center font-mono select-none mb-6">
+                         <div class="bg-gray-300 p-3 w-16 group relative cursor-help hover:bg-gray-400 transition">
+                            PRE
+                            <div class="frame-tooltip hidden absolute bottom-full left-0 bg-slate-800 text-white p-2 rounded w-40 text-xs z-10 mb-2 shadow-xl">
+                                <strong>Preamble (7 Bytes):</strong> Pola bit 101010 untuk sinkronisasi clock penerima.
+                            </div>
+                         </div>
+                         <div class="bg-gray-400 p-3 w-12 group relative cursor-help hover:bg-gray-500 hover:text-white transition">
+                            SFD
+                            <div class="frame-tooltip hidden absolute bottom-full left-0 bg-slate-800 text-white p-2 rounded w-40 text-xs z-10 mb-2 shadow-xl">
+                                <strong>Start Frame Delimiter (1 Byte):</strong> Penanda akhir preamble dan awal frame (10101011).
+                            </div>
+                         </div>
+                         <div class="bg-blue-200 p-3 w-24 group relative cursor-help hover:bg-blue-300 transition">
+                            Dest MAC
+                            <div class="frame-tooltip hidden absolute bottom-full left-0 bg-slate-800 text-white p-2 rounded w-40 text-xs z-10 mb-2 shadow-xl">
+                                <strong>Destination Address (6 Bytes):</strong> Alamat fisik tujuan paket.
+                            </div>
+                         </div>
+                         <div class="bg-green-200 p-3 w-24 group relative cursor-help hover:bg-green-300 transition">
+                            Src MAC
+                            <div class="frame-tooltip hidden absolute bottom-full left-0 bg-slate-800 text-white p-2 rounded w-40 text-xs z-10 mb-2 shadow-xl">
+                                <strong>Source Address (6 Bytes):</strong> Alamat fisik pengirim.
+                            </div>
+                         </div>
+                         <div class="bg-yellow-100 p-3 flex-grow group relative cursor-help hover:bg-yellow-200 transition">
+                            DATA (Payload)
+                            <div class="frame-tooltip hidden absolute bottom-full right-0 bg-slate-800 text-white p-2 rounded w-48 text-xs z-10 mb-2 shadow-xl">
+                                <strong>Data (46 - 1500 Bytes):</strong> Paket IP dari layer Network. Jika < 46 byte, ditambahkan padding.
+                            </div>
+                         </div>
+                         <div class="bg-red-200 p-3 w-16 group relative cursor-help hover:bg-red-300 transition">
+                            FCS
+                            <div class="frame-tooltip hidden absolute bottom-full right-0 bg-slate-800 text-white p-2 rounded w-40 text-xs z-10 mb-2 shadow-xl">
+                                <strong>Frame Check Sequence (4 Bytes):</strong> Kode CRC untuk mendeteksi data yang rusak (corrupt).
+                            </div>
+                         </div>
+                     </div>
+
+                     <!-- Contoh Isi Data (Hex Dump) -->
+                     <div class="bg-slate-50 border border-slate-200 rounded-lg p-4">
+                        <h4 class="font-bold text-slate-700 mb-3 text-sm flex items-center gap-2">
+                            <span>📝</span> Contoh Data Nyata (Hex Dump)
+                        </h4>
+                        <div class="font-mono text-[10px] md:text-xs overflow-x-auto bg-slate-900 text-green-400 p-4 rounded shadow-inner">
+                            <!-- Header Row -->
+                            <div class="flex border-b border-slate-700 pb-2 mb-2 text-slate-500 uppercase tracking-widest">
+                                <span class="w-16">Offset</span>
+                                <span class="flex-1">Hexadecimal Data</span>
+                                <span class="w-24 hidden md:block text-right">ASCII</span>
+                            </div>
+                            
+                            <!-- Row 1 -->
+                            <div class="flex hover:bg-slate-800 transition p-0.5 rounded cursor-default group">
+                                <span class="w-16 text-slate-500">0000</span>
+                                <span class="flex-1">
+                                    <span class="text-blue-400 font-bold group-hover:underline decoration-blue-400 underline-offset-2" title="Destination MAC">00 1A 2B 3C 4D 5E</span> 
+                                    <span class="text-green-400 font-bold group-hover:underline decoration-green-400 underline-offset-2" title="Source MAC">A1 B2 C3 D4 E5 F6</span> 
+                                    <span class="text-yellow-400 font-bold group-hover:underline decoration-yellow-400 underline-offset-2" title="EtherType (IPv4)">08 00</span>
+                                </span>
+                                <span class="w-24 text-slate-600 hidden md:block text-right">..+&lt;M^..</span>
+                            </div>
+                            
+                            <!-- Row 2 -->
+                            <div class="flex hover:bg-slate-800 transition p-0.5 rounded cursor-default group">
+                                <span class="w-16 text-slate-500">0010</span>
+                                <span class="flex-1 text-slate-300 group-hover:text-white" title="IP Packet Data">
+                                    45 00 00 3C 1C 46 40 00 40 06 B1 E6 C0 A8 00 68
+                                </span>
+                                <span class="w-24 text-slate-600 hidden md:block text-right">E..&lt;.F@.@....h</span>
+                            </div>
+
+                            <!-- Row 3 -->
+                            <div class="flex hover:bg-slate-800 transition p-0.5 rounded cursor-default group">
+                                <span class="w-16 text-slate-500">...</span>
+                                <span class="flex-1 text-slate-500 italic">
+                                    ... (Isi Paket Data: Email / Web / Game) ...
+                                </span>
+                            </div>
+
+                            <!-- Row 4 -->
+                             <div class="flex hover:bg-slate-800 transition p-0.5 rounded cursor-default group">
+                                <span class="w-16 text-slate-500">End</span>
+                                <span class="flex-1">
+                                    <span class="text-red-400 font-bold group-hover:underline decoration-red-400 underline-offset-2" title="Frame Check Sequence">1A 2B 3C 4D</span>
+                                </span>
+                                <span class="w-24 text-slate-600 hidden md:block text-right">.+&lt;M</span>
+                            </div>
+                        </div>
+                        <div class="mt-3 flex flex-wrap gap-4 text-[10px] md:text-xs">
+                            <span class="flex items-center gap-1.5 bg-white px-2 py-1 rounded border border-slate-200"><span class="w-2 h-2 bg-blue-400 rounded-full"></span> Destination MAC</span>
+                            <span class="flex items-center gap-1.5 bg-white px-2 py-1 rounded border border-slate-200"><span class="w-2 h-2 bg-green-400 rounded-full"></span> Source MAC</span>
+                            <span class="flex items-center gap-1.5 bg-white px-2 py-1 rounded border border-slate-200"><span class="w-2 h-2 bg-yellow-400 rounded-full"></span> EtherType (0800=IPv4)</span>
+                            <span class="flex items-center gap-1.5 bg-white px-2 py-1 rounded border border-slate-200"><span class="w-2 h-2 bg-red-400 rounded-full"></span> FCS (CRC)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 3.1: Legacy & Cables -->
+            <div id="legacy" class="pt-8 border-t border-slate-200">
+                <h2 class="text-2xl font-bold text-slate-800 mb-6">3.1 Legacy Ethernet & Pengkabelan</h2>
+                
+                <!-- DIAGRAM KABEL STRAIGHT VS CROSS -->
+                <div class="bg-slate-800 p-6 rounded-xl shadow-lg border border-slate-700 text-white mb-8">
+                    <h3 class="font-bold text-xl mb-2 text-center text-blue-200">Visualisasi Jalur Kabel & Sinyal</h3>
+                    <p class="text-center text-xs text-gray-400 mb-6 font-mono">Perhatikan jalur TX (Kirim) dan RX (Terima)</p>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                        <!-- 1. STRAIGHT CABLE (T568B to T568B) -->
+                        <div class="bg-slate-900 p-4 rounded-lg border border-slate-600">
+                            <div class="flex justify-between items-center mb-4">
+                                <h4 class="font-bold text-green-400">1. Straight-Through</h4>
+                                <span class="text-xs bg-green-900 text-green-200 px-2 py-1 rounded">PC ➔ Switch</span>
+                            </div>
+                            
+                            <svg viewBox="0 0 350 220" class="w-full h-auto bg-slate-800 rounded border border-slate-700">
+                                <defs>
+                                    <!-- Wire Gradients -->
+                                    <linearGradient id="w_orange_w" x1="0" x2="0" y1="0" y2="1" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#fdba74"/><stop offset="50%" stop-color="white"/><stop offset="100%" stop-color="#fdba74"/></linearGradient>
+                                    <linearGradient id="w_green_w" x1="0" x2="0" y1="0" y2="1" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#86efac"/><stop offset="50%" stop-color="white"/><stop offset="100%" stop-color="#86efac"/></linearGradient>
+                                    <linearGradient id="w_blue_w" x1="0" x2="0" y1="0" y2="1" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#93c5fd"/><stop offset="50%" stop-color="white"/><stop offset="100%" stop-color="#93c5fd"/></linearGradient>
+                                    <linearGradient id="w_brown_w" x1="0" x2="0" y1="0" y2="1" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#d6d3d1"/><stop offset="50%" stop-color="white"/><stop offset="100%" stop-color="#d6d3d1"/></linearGradient>
+                                    
+                                    <!-- Markers -->
+                                    <marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#94a3b8" /></marker>
+                                </defs>
+
+                                <!-- Header Labels -->
+                                <text x="40" y="20" font-size="10" fill="#94a3b8" text-anchor="middle">UJUNG A (T568B)</text>
+                                <text x="310" y="20" font-size="10" fill="#94a3b8" text-anchor="middle">UJUNG B (T568B)</text>
+
+                                <!-- Pins Left -->
+                                <g transform="translate(30, 30)">
+                                    <!-- 1. TX+ (White/Orange) -->
+                                    <text x="-25" y="12" font-size="9" fill="#f97316" font-weight="bold">TX+</text>
+                                    <rect y="5" width="20" height="10" fill="white" stroke="#666"/>
+                                    <path d="M 20 10 L 280 10" stroke="url(#w_orange_w)" stroke-width="3" />
+                                    
+                                    <!-- 2. TX- (Orange) -->
+                                    <text x="-25" y="32" font-size="9" fill="#f97316" font-weight="bold">TX-</text>
+                                    <rect y="25" width="20" height="10" fill="white" stroke="#666"/>
+                                    <path d="M 20 30 L 280 30" stroke="#f97316" stroke-width="3" />
+
+                                    <!-- 3. RX+ (White/Green) -->
+                                    <text x="-25" y="52" font-size="9" fill="#22c55e" font-weight="bold">RX+</text>
+                                    <rect y="45" width="20" height="10" fill="white" stroke="#666"/>
+                                    <path d="M 20 50 L 280 50" stroke="url(#w_green_w)" stroke-width="3" />
+
+                                    <!-- 4. Blue -->
+                                    <rect y="65" width="20" height="10" fill="white" stroke="#666"/>
+                                    <path d="M 20 70 L 280 70" stroke="#3b82f6" stroke-width="3" />
+
+                                    <!-- 5. White/Blue -->
+                                    <rect y="85" width="20" height="10" fill="white" stroke="#666"/>
+                                    <path d="M 20 90 L 280 90" stroke="url(#w_blue_w)" stroke-width="3" />
+
+                                    <!-- 6. RX- (Green) -->
+                                    <text x="-25" y="112" font-size="9" fill="#22c55e" font-weight="bold">RX-</text>
+                                    <rect y="105" width="20" height="10" fill="white" stroke="#666"/>
+                                    <path d="M 20 110 L 280 110" stroke="#22c55e" stroke-width="3" />
+
+                                    <!-- 7. White/Brown -->
+                                    <rect y="125" width="20" height="10" fill="white" stroke="#666"/>
+                                    <path d="M 20 130 L 280 130" stroke="url(#w_brown_w)" stroke-width="3" />
+
+                                    <!-- 8. Brown -->
+                                    <rect y="145" width="20" height="10" fill="white" stroke="#666"/>
+                                    <path d="M 20 150 L 280 150" stroke="#78350f" stroke-width="3" />
+                                </g>
+
+                                <!-- Pins Right -->
+                                <g transform="translate(300, 30)">
+                                    <rect y="5" width="20" height="10" fill="white" stroke="#666"/> <text x="25" y="12" font-size="9" fill="#94a3b8">1</text>
+                                    <rect y="25" width="20" height="10" fill="white" stroke="#666"/> <text x="25" y="32" font-size="9" fill="#94a3b8">2</text>
+                                    <rect y="45" width="20" height="10" fill="white" stroke="#666"/> <text x="25" y="52" font-size="9" fill="#94a3b8">3</text>
+                                    <rect y="65" width="20" height="10" fill="white" stroke="#666"/> <text x="25" y="72" font-size="9" fill="#94a3b8">4</text>
+                                    <rect y="85" width="20" height="10" fill="white" stroke="#666"/> <text x="25" y="92" font-size="9" fill="#94a3b8">5</text>
+                                    <rect y="105" width="20" height="10" fill="white" stroke="#666"/> <text x="25" y="112" font-size="9" fill="#94a3b8">6</text>
+                                    <rect y="125" width="20" height="10" fill="white" stroke="#666"/> <text x="25" y="132" font-size="9" fill="#94a3b8">7</text>
+                                    <rect y="145" width="20" height="10" fill="white" stroke="#666"/> <text x="25" y="152" font-size="9" fill="#94a3b8">8</text>
+                                </g>
+                                <text x="175" y="200" font-size="10" fill="#94a3b8" text-anchor="middle">Jalur lurus: Pin 1 ke 1, 2 ke 2, dst.</text>
+                            </svg>
+                        </div>
+
+                        <!-- 2. CROSSOVER CABLE (T568B to T568A) -->
+                        <div class="bg-slate-900 p-4 rounded-lg border border-slate-600">
+                             <div class="flex justify-between items-center mb-4">
+                                <h4 class="text-center font-bold text-orange-400">2. Crossover (Silang)</h4>
+                                <span class="text-xs bg-orange-900 text-orange-200 px-2 py-1 rounded">PC ➔ PC</span>
+                            </div>
+                            
+                            <svg viewBox="0 0 350 220" class="w-full h-auto bg-slate-800 rounded border border-slate-700">
+                                <!-- Header Labels -->
+                                <text x="40" y="20" font-size="10" fill="#f97316" text-anchor="middle">UJUNG A (T568B)</text>
+                                <text x="310" y="20" font-size="10" fill="#22c55e" text-anchor="middle">UJUNG B (T568A)</text>
+
+                                <!-- Pins Left -->
+                                <g transform="translate(30, 30)">
+                                    <!-- 1. TX+ (White/Orange) -->
+                                    <text x="-25" y="12" font-size="9" fill="#f97316" font-weight="bold">TX+</text>
+                                    <rect y="5" width="20" height="10" fill="white" stroke="#666"/>
+                                    <!-- 2. TX- (Orange) -->
+                                    <text x="-25" y="32" font-size="9" fill="#f97316" font-weight="bold">TX-</text>
+                                    <rect y="25" width="20" height="10" fill="white" stroke="#666"/>
+                                    <!-- 3. RX+ (White/Green) -->
+                                    <text x="-25" y="52" font-size="9" fill="#22c55e" font-weight="bold">RX+</text>
+                                    <rect y="45" width="20" height="10" fill="white" stroke="#666"/>
+                                    <!-- 6. RX- (Green) -->
+                                    <text x="-25" y="112" font-size="9" fill="#22c55e" font-weight="bold">RX-</text>
+                                    <rect y="105" width="20" height="10" fill="white" stroke="#666"/>
+                                    
+                                    <!-- Static Pins -->
+                                    <rect y="65" width="20" height="10" fill="white" stroke="#666" opacity="0.3"/>
+                                    <rect y="85" width="20" height="10" fill="white" stroke="#666" opacity="0.3"/>
+                                    <rect y="125" width="20" height="10" fill="white" stroke="#666" opacity="0.3"/>
+                                    <rect y="145" width="20" height="10" fill="white" stroke="#666" opacity="0.3"/>
+                                </g>
+
+                                <!-- Crossing Wires -->
+                                <g transform="translate(30, 30)" fill="none" stroke-width="3">
+                                    <!-- Pin 1 (WO) -> Pin 3 -->
+                                    <path d="M 20 10 C 150 10, 150 50, 280 50" stroke="url(#w_orange_w)" />
+                                    <!-- Pin 2 (O) -> Pin 6 -->
+                                    <path d="M 20 30 C 120 30, 120 110, 280 110" stroke="#f97316" />
+                                    <!-- Pin 3 (WG) -> Pin 1 -->
+                                    <path d="M 20 50 C 150 50, 150 10, 280 10" stroke="url(#w_green_w)" />
+                                    <!-- Pin 6 (G) -> Pin 2 -->
+                                    <path d="M 20 110 C 120 110, 120 30, 280 30" stroke="#22c55e" />
+                                    
+                                    <!-- Static straight lines (ghosted) -->
+                                    <path d="M 20 70 L 280 70" stroke="#3b82f6" opacity="0.1"/>
+                                    <path d="M 20 90 L 280 90" stroke="lightblue" opacity="0.1"/>
+                                    <path d="M 20 130 L 280 130" stroke="brown" opacity="0.1"/>
+                                    <path d="M 20 150 L 280 150" stroke="#78350f" opacity="0.1"/>
+                                </g>
+
+                                <!-- Pins Right -->
+                                <g transform="translate(300, 30)">
+                                    <rect y="5" width="20" height="10" fill="white" stroke="#666"/> <text x="25" y="12" font-size="9" fill="#22c55e" font-weight="bold">RX+</text>
+                                    <rect y="25" width="20" height="10" fill="white" stroke="#666"/> <text x="25" y="32" font-size="9" fill="#22c55e" font-weight="bold">RX-</text>
+                                    <rect y="45" width="20" height="10" fill="white" stroke="#666"/> <text x="25" y="52" font-size="9" fill="#f97316" font-weight="bold">TX+</text>
+                                    <rect y="105" width="20" height="10" fill="white" stroke="#666"/> <text x="25" y="112" font-size="9" fill="#f97316" font-weight="bold">TX-</text>
+                                    
+                                    <rect y="65" width="20" height="10" fill="white" stroke="#666" opacity="0.3"/>
+                                    <rect y="85" width="20" height="10" fill="white" stroke="#666" opacity="0.3"/>
+                                    <rect y="125" width="20" height="10" fill="white" stroke="#666" opacity="0.3"/>
+                                    <rect y="145" width="20" height="10" fill="white" stroke="#666" opacity="0.3"/>
+                                </g>
+                                <text x="175" y="200" font-size="10" fill="#94a3b8" text-anchor="middle">Jalur silang: TX (Kirim) ketemu RX (Terima).</text>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Info Dasar -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                     <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-200">
+                        <h3 class="font-bold text-lg text-blue-700 mb-2">IEEE 802.3i (10Base-T)</h3>
+                        <ul class="text-sm space-y-2 text-gray-700">
+                            <li><strong>Kecepatan:</strong> 10 Mbps</li>
+                            <li><strong>Media:</strong> Kabel UTP Cat3 (Minimal)</li>
+                            <li><strong>Teknis:</strong> 2 pasang kabel aktif (Pin 1,2,3,6).</li>
+                        </ul>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-200">
+                        <h3 class="font-bold text-lg text-green-700 mb-2">IEEE 802.3u (Fast Ethernet)</h3>
+                        <ul class="text-sm space-y-2 text-gray-700">
+                            <li><strong>Kecepatan:</strong> 100 Mbps</li>
+                            <li><strong>Media:</strong> Kabel UTP Cat5</li>
+                            <li><strong>Teknis:</strong> Sinyal 125 MHz.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Half Duplex Info -->
+                <div class="bg-orange-50 p-5 rounded-lg border border-orange-200">
+                    <h3 class="font-bold text-orange-900 mb-2">Mode Half-Duplex</h3>
+                    <p class="text-sm text-gray-700 mb-3">Zaman Hub (Legacy), komunikasi seperti <strong>Walkie-Talkie</strong>. Hanya satu pihak yang bisa bicara (kirim data) dalam satu waktu.</p>
+                    <div class="flex justify-center text-2xl border bg-white rounded p-2">🗣️ ↔️ 👂</div>
+                </div>
+            </div>
+
+            <!-- SECTION 3.2: Gigabit -->
+            <div id="gigabit" class="pt-8 border-t border-slate-200">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="bg-yellow-100 p-2 rounded text-2xl">🚀</div>
+                    <h2 class="text-2xl font-bold text-slate-800">3.2 Gigabit Ethernet (1000Base-T)</h2>
+                </div>
+
+                <div class="bg-slate-800 text-white p-8 rounded-xl shadow-xl mb-8 relative overflow-hidden">
+                    <div class="absolute -right-10 -bottom-10 text-9xl opacity-5 font-bold">1Gbps</div>
+                    <h3 class="text-xl font-bold mb-6 text-center text-blue-300">Rumus Matematika Gigabit</h3>
+                    
+                    <div class="flex flex-wrap justify-center items-center gap-2 md:gap-6 text-lg font-mono bg-slate-900/50 p-6 rounded-xl border border-slate-600 backdrop-blur-sm">
+                        <div class="text-center group cursor-help relative">
+                            <div class="text-[10px] text-gray-400 mb-1 uppercase tracking-wider">Clock</div>
+                            <span class="text-green-400 font-bold border-b border-dashed border-green-400/30">125 MHz</span>
+                        </div>
+                        <span class="text-gray-500">×</span>
+                        <div class="text-center group cursor-help relative">
+                            <div class="text-[10px] text-gray-400 mb-1 uppercase tracking-wider">PAM-5</div>
+                            <span class="text-yellow-400 font-bold border-b border-dashed border-yellow-400/30">2 bit</span>
+                        </div>
+                        <span class="text-gray-500">×</span>
+                        <div class="text-center group cursor-help relative">
+                            <div class="text-[10px] text-gray-400 mb-1 uppercase tracking-wider">Pairs</div>
+                            <span class="text-blue-400 font-bold border-b border-dashed border-blue-400/30">4 pair</span>
+                        </div>
+                        <span class="text-gray-500">=</span>
+                        <div class="text-center">
+                            <span class="font-bold text-white bg-blue-600 px-4 py-2 rounded-lg shadow-lg glow">1000 Mbps</span>
+                        </div>
+                    </div>
+
+                    <!-- NEW: ANALOGI & PENJELASAN DETAIL -->
+                    <div class="mt-8 bg-slate-700/50 p-4 rounded-lg border border-slate-600">
+                        <h4 class="font-bold text-yellow-400 mb-3 text-center">Bedah Rumus Rahasia 🧐</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-slate-300">
+                            <div>
+                                <strong class="text-green-400 block mb-1">1. Clock (Denyut)</strong>
+                                <p>Seperti irama jantung atau ketukan drum. Kabel ini "berdenyut" <strong>125 juta kali</strong> per detik untuk mengirim sinyal.</p>
+                            </div>
+                            <div>
+                                <strong class="text-yellow-400 block mb-1">2. PAM-5 (Kapasitas)</strong>
+                                <p>Dulu 1 denyut cuma bawa 1 bit (0/1). Dengan PAM-5 (5 level tegangan), 1 denyut bisa bawa <strong>2 bit</strong> data sekaligus. Lebih padat!</p>
+                            </div>
+                            <div>
+                                <strong class="text-blue-400 block mb-1">3. 4 Pairs (Jalur)</strong>
+                                <p>Fast Ethernet cuma pakai 2 jalur (seperti jalan 2 lajur). Gigabit pakai <strong>4 jalur</strong> sekaligus secara paralel (seperti jalan tol 4 lajur).</p>
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-4 border-t border-slate-600 text-center text-xs font-mono text-slate-400">
+                            Total: 125 Juta (Denyut) × 2 (Bit) × 4 (Jalur) = 1.000 Juta Bit/Detik = 1 Gbps
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow border border-gray-200">
+                    <h4 class="font-bold text-slate-800 mb-3 text-lg">Teknologi Kunci: PAM-5 Encoding</h4>
+                    <p class="text-sm text-gray-600 mb-6 leading-relaxed">
+                        Berbeda dengan Ethernet lama yang hanya menggunakan 2 level tegangan (0 dan 1 / Biner), Gigabit menggunakan <strong>5 level tegangan</strong> (-2, -1, 0, +1, +2) dalam satu denyut sinyal. Ini memungkinkan pengiriman data 2x lebih padat.
+                    </p>
+                    <div class="h-32 bg-gray-50 rounded border border-gray-200 flex items-center justify-center relative overflow-hidden">
+                        <div class="absolute top-2 left-2 text-[10px] text-gray-400">Visualisasi Sinyal PAM-5</div>
+                        <svg class="w-full h-full" preserveAspectRatio="none">
+                            <defs>
+                                <linearGradient id="grad" x1="0" y1="0" x2="1" y2="0">
+                                    <stop offset="0%" stop-color="blue" stop-opacity="0" />
+                                    <stop offset="50%" stop-color="blue" stop-opacity="1" />
+                                    <stop offset="100%" stop-color="blue" stop-opacity="0" />
+                                </linearGradient>
+                            </defs>
+                            <path d="M0,64 L50,32 L100,96 L150,48 L200,80 L250,16 L300,64 L350,112 L400,64" 
+                                  fill="none" stroke="url(#grad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"
+                                  class="signal-wave" />
+                        </svg>
+                        <!-- Levels -->
+                        <div class="absolute left-0 w-full h-px bg-gray-300 top-[12.5%]"></div>
+                        <div class="absolute left-0 w-full h-px bg-gray-300 top-[31.25%]"></div>
+                        <div class="absolute left-0 w-full h-0.5 bg-red-300 top-[50%]"></div>
+                        <div class="absolute left-0 w-full h-px bg-gray-300 top-[68.75%]"></div>
+                        <div class="absolute left-0 w-full h-px bg-gray-300 top-[87.5%]"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 3.3: PoE -->
+            <div id="poe" class="pt-8 border-t border-slate-200">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="bg-red-100 p-2 rounded text-2xl">⚡</div>
+                    <h2 class="text-2xl font-bold text-slate-800">3.3 Power over Ethernet (PoE)</h2>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow border border-gray-200 mb-8 overflow-hidden">
+                    <h3 class="font-bold text-slate-700 mb-4">Evolusi Standar Daya</h3>
+                    <table class="w-full text-sm text-left text-gray-600">
+                        <thead class="text-xs text-white uppercase bg-slate-800">
+                            <tr>
+                                <th class="px-4 py-3">Standar</th>
+                                <th class="px-4 py-3">Nama</th>
+                                <th class="px-4 py-3">Tahun</th>
+                                <th class="px-4 py-3">Daya (PSE)</th>
+                                <th class="px-4 py-3 bg-slate-700 text-yellow-400">Daya (PD)</th>
+                                <th class="px-4 py-3">Kabel</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100">
+                            <tr class="hover:bg-gray-50">
+                                <td class="px-4 py-3 font-bold">802.3af</td>
+                                <td class="px-4 py-3">PoE</td>
+                                <td class="px-4 py-3">2003</td>
+                                <td class="px-4 py-3 text-blue-600 font-bold">15.4 W</td>
+                                <td class="px-4 py-3 font-bold">12.95 W</td>
+                                <td class="px-4 py-3">2 Pair</td>
+                            </tr>
+                            <tr class="hover:bg-gray-50">
+                                <td class="px-4 py-3 font-bold">802.3at</td>
+                                <td class="px-4 py-3">PoE+</td>
+                                <td class="px-4 py-3">2009</td>
+                                <td class="px-4 py-3 text-blue-600 font-bold">30 W</td>
+                                <td class="px-4 py-3 font-bold">25.5 W</td>
+                                <td class="px-4 py-3">2 Pair</td>
+                            </tr>
+                            <tr class="bg-red-50 hover:bg-red-100 transition">
+                                <td class="px-4 py-3 font-bold">802.3bt</td>
+                                <td class="px-4 py-3">PoE++</td>
+                                <td class="px-4 py-3">2018</td>
+                                <td class="px-4 py-3 text-red-600 font-bold">100 W</td>
+                                <td class="px-4 py-3 font-bold">71.3 W</td>
+                                <td class="px-4 py-3 font-bold">4 Pair</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="bg-slate-800 text-white p-6 rounded-xl shadow-lg border border-slate-700">
+                    <h3 class="font-bold text-yellow-400 mb-3 text-lg">Teknologi: Phantom Power</h3>
+                    <p class="text-sm text-gray-300 mb-6 leading-relaxed max-w-3xl">
+                        Bagaimana listrik bisa lewat kabel data tanpa merusak data? 
+                        Tekniknya disebut <strong>Center Tap</strong>. Listrik DC disuntikkan ke titik tengah transformator. Karena tegangan DC di kedua kabel pasangan sama besarnya, bagi sinyal data (AC Differential) tegangan ini dianggap nol (tidak terlihat).
+                    </p>
+                    
+                    <!-- SVG Schematic -->
+                    <div class="bg-white rounded p-4 w-full max-w-2xl mx-auto">
+                        <svg viewBox="0 0 400 120" class="w-full h-auto">
+                            <!-- Trafo L -->
+                            <path d="M50,40 Q60,40 60,60 Q60,80 50,80" fill="none" stroke="#333" stroke-width="2"/>
+                            <!-- Trafo R -->
+                            <path d="M350,40 Q340,40 340,60 Q340,80 350,80" fill="none" stroke="#333" stroke-width="2"/>
+                            
+                            <!-- Wires -->
+                            <line x1="40" y1="40" x2="360" y2="40" stroke="blue" stroke-width="2" />
+                            <text x="200" y="35" font-size="10" fill="blue" text-anchor="middle">Data (AC)</text>
+                            
+                            <line x1="40" y1="80" x2="360" y2="80" stroke="blue" stroke-width="2" />
+                            
+                            <!-- DC Injection -->
+                            <line x1="60" y1="60" x2="100" y2="60" stroke="red" stroke-width="2" />
+                            <text x="80" y="55" font-size="10" fill="red" font-weight="bold">+V</text>
+                            
+                            <line x1="340" y1="60" x2="300" y2="60" stroke="red" stroke-width="2" />
+                            
+                            <!-- Current Path -->
+                            <path d="M100,60 L300,60" stroke="red" stroke-width="2" stroke-dasharray="4" opacity="0.5"/>
+                            <text x="200" y="75" font-size="10" fill="red" text-anchor="middle" font-weight="bold">Listrik DC (Invisible)</text>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 3.4: CSMA/CD -->
+            <div id="csmacd" class="pt-8 border-t border-slate-200 pb-20">
+                <div class="bg-blue-50 border-l-4 border-blue-600 p-6 mb-8 rounded-r-lg shadow-sm">
+                    <h2 class="text-2xl font-bold text-blue-900 mb-2">3.4 CSMA/CD</h2>
+                    <p class="text-blue-700 text-lg font-mono italic mb-4">Carrier Sense Multiple Access with Collision Detection</p>
+                    <p class="text-gray-700 text-sm">Metode akses pada jaringan Ethernet Half-Duplex untuk mencegah tabrakan data.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Analogi -->
+                    <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200">
+                        <h3 class="font-bold text-lg mb-4 flex items-center gap-2">
+                            <span>🗣️</span> Analogi: Ruang Rapat
+                        </h3>
+                        <ul class="space-y-4 text-sm text-gray-600">
+                            <li class="bg-gray-50 p-3 rounded border">
+                                <strong class="text-blue-600 block mb-1">Carrier Sense (Dengar)</strong>
+                                Sebelum bicara, pastikan ruangan sepi. Jangan memotong pembicaraan orang.
+                            </li>
+                            <li class="bg-gray-50 p-3 rounded border">
+                                <strong class="text-green-600 block mb-1">Multiple Access (Bebas)</strong>
+                                Siapa saja boleh bicara kapan saja asalkan sepi.
+                            </li>
+                            <li class="bg-gray-50 p-3 rounded border">
+                                <strong class="text-red-600 block mb-1">Collision Detection (Tabrakan)</strong>
+                                Jika dua orang bicara bareng, keduanya harus berhenti, diam sebentar (waktu acak), lalu coba lagi.
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Simulasi -->
+                    <div class="bg-slate-800 p-6 rounded-xl border border-slate-700 text-white flex flex-col justify-center">
+                        <h4 class="font-bold text-center mb-6 text-yellow-400">Simulasi Tabrakan Kabel</h4>
+                        <div class="relative w-full h-32 bg-slate-900 rounded-lg border border-slate-600 overflow-hidden flex items-center justify-center mb-6">
+                            <!-- Cable -->
+                            <div class="absolute w-full h-1 bg-slate-500 top-1/2 -translate-y-1/2"></div>
+                            <!-- Computers -->
+                            <div class="absolute left-4 top-1/2 -translate-y-1/2 text-2xl">🖥️</div>
+                            <div class="absolute right-4 top-1/2 -translate-y-1/2 text-2xl">🖥️</div>
+                            
+                            <!-- Packets -->
+                            <div id="pkt-a" class="absolute left-12 w-4 h-4 bg-blue-500 rounded-full top-1/2 -translate-y-1/2 hidden shadow-[0_0_10px_blue]"></div>
+                            <div id="pkt-b" class="absolute right-12 w-4 h-4 bg-green-500 rounded-full top-1/2 -translate-y-1/2 hidden shadow-[0_0_10px_green]"></div>
+                            <div id="bang" class="absolute text-5xl hidden top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">💥</div>
+                        </div>
+                        
+                        <div class="flex justify-center gap-3">
+                            <button onclick="simCsma('A')" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded text-sm font-bold transition">Kirim A</button>
+                            <button onclick="simCsma('Crash')" class="px-4 py-2 bg-red-600 hover:bg-red-700 rounded text-sm font-bold transition animate-pulse">Tabrakan!</button>
+                            <button onclick="simCsma('B')" class="px-4 py-2 bg-green-600 hover:bg-green-700 rounded text-sm font-bold transition">Kirim B</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        // --- Logic: CSMA Sim ---
+        function simCsma(type) {
+            const a = document.getElementById('pkt-a');
+            const b = document.getElementById('pkt-b');
+            const bang = document.getElementById('bang');
+            
+            // Reset
+            if(!a) return;
+            a.style.display = 'none'; b.style.display = 'none'; bang.style.display = 'none';
+            
+            // Kill existing intervals if any (simple approach)
+            let id = window.setInterval(function() {}, 0);
+            while (id--) { window.clearInterval(id); }
+
+            if(type === 'A') {
+                a.style.display = 'block'; a.style.left = '12px';
+                let pos = 5; 
+                const anim = setInterval(() => { 
+                    pos += 1; a.style.left = pos + '%'; 
+                    if(pos >= 90) clearInterval(anim); 
+                }, 10);
+            } else if(type === 'B') {
+                b.style.display = 'block'; b.style.right = '12px';
+                let pos = 5; 
+                const anim = setInterval(() => { 
+                    pos += 1; b.style.right = pos + '%'; 
+                    if(pos >= 90) clearInterval(anim); 
+                }, 10);
+            } else {
+                a.style.display = 'block'; a.style.left = '12px';
+                b.style.display = 'block'; b.style.right = '12px';
+                let pos = 5; 
+                const anim = setInterval(() => { 
+                    pos += 1; a.style.left = pos + '%'; b.style.right = pos + '%'; 
+                    if(pos >= 46) { 
+                        clearInterval(anim); 
+                        bang.style.display = 'block'; 
+                        a.style.display = 'none'; b.style.display = 'none';
+                    }
+                }, 10);
+            }
+        }
+    </script>
+</body>
+</html>

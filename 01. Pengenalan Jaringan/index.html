@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modul Jaringan Pak Supono - Home</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .hover-card { transition: all 0.3s ease; }
+        .hover-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <nav class="bg-slate-900 text-white p-4 shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="bg-blue-600 p-2 rounded-lg">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+                </div>
+                <h1 class="text-xl font-bold tracking-tight">Jaringan Komputer <span class="font-light text-slate-400">| Pak Supono</span></h1>
+            </div>
+            <div class="text-sm text-slate-400">Modul Pembelajaran Interaktif</div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="bg-gradient-to-r from-slate-800 to-slate-900 text-white py-16 px-4 text-center">
+        <h2 class="text-4xl md:text-5xl font-bold mb-4">Selamat Datang di Kelas Jaringan</h2>
+        <p class="text-lg text-slate-300 max-w-2xl mx-auto">Pelajari fondasi komunikasi data, mulai dari teori OSI Layer hingga simulasi fisika Wi-Fi modern.</p>
+    </header>
+
+    <!-- Menu Grid -->
+    <main class="container mx-auto p-6 -mt-10">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            
+            <!-- Bab 1 -->
+            <a href="bab1_osi.html" class="bg-white p-6 rounded-xl shadow-md hover-card border border-slate-200 block group">
+                <div class="flex items-center justify-between mb-4">
+                    <span class="bg-blue-100 text-blue-700 text-xs font-bold px-2 py-1 rounded">BAB 1</span>
+                    <span class="text-2xl group-hover:scale-110 transition">🏗️</span>
+                </div>
+                <h3 class="text-xl font-bold text-slate-800 mb-2 group-hover:text-blue-600 transition">Model OSI & TCP/IP</h3>
+                <p class="text-sm text-gray-600">Pahami 7 lapisan komunikasi data dan perbandingannya dengan model TCP/IP.</p>
+            </a>
+
+            <!-- Bab 2 -->
+            <a href="bab2_ieee.html" class="bg-white p-6 rounded-xl shadow-md hover-card border border-slate-200 block group">
+                <div class="flex items-center justify-between mb-4">
+                    <span class="bg-indigo-100 text-indigo-700 text-xs font-bold px-2 py-1 rounded">BAB 2</span>
+                    <span class="text-2xl group-hover:scale-110 transition">📘</span>
+                </div>
+                <h3 class="text-xl font-bold text-slate-800 mb-2 group-hover:text-indigo-600 transition">Pengenalan IEEE 802</h3>
+                <p class="text-sm text-gray-600">Struktur keluarga standar IEEE, mulai dari 802.1 hingga 802.15.</p>
+            </a>
+
+            <!-- Bab 3 -->
+            <a href="bab3_ethernet.html" class="bg-white p-6 rounded-xl shadow-md hover-card border border-slate-200 block group">
+                <div class="flex items-center justify-between mb-4">
+                    <span class="bg-green-100 text-green-700 text-xs font-bold px-2 py-1 rounded">BAB 3</span>
+                    <span class="text-2xl group-hover:scale-110 transition">🔌</span>
+                </div>
+                <h3 class="text-xl font-bold text-slate-800 mb-2 group-hover:text-green-600 transition">Ethernet (Kabel)</h3>
+                <p class="text-sm text-gray-600">Teknik crimping kabel, PoE, Gigabit, dan metode akses CSMA/CD.</p>
+            </a>
+
+            <!-- Bab 4 -->
+            <a href="bab4_wifi.html" class="bg-white p-6 rounded-xl shadow-md hover-card border border-slate-200 block group">
+                <div class="flex items-center justify-between mb-4">
+                    <span class="bg-orange-100 text-orange-700 text-xs font-bold px-2 py-1 rounded">BAB 4</span>
+                    <span class="text-2xl group-hover:scale-110 transition">📡</span>
+                </div>
+                <h3 class="text-xl font-bold text-slate-800 mb-2 group-hover:text-orange-600 transition">Wi-Fi (Wireless)</h3>
+                <p class="text-sm text-gray-600">Standar 802.11n/ac/ax, metode CSMA/CA, dan kalkulator jangkauan sinyal.</p>
+            </a>
+
+            <!-- Bab 5 -->
+            <a href="bab5_kuis.html" class="bg-white p-6 rounded-xl shadow-md hover-card border border-slate-200 block group">
+                <div class="flex items-center justify-between mb-4">
+                    <span class="bg-pink-100 text-pink-700 text-xs font-bold px-2 py-1 rounded">BAB 5</span>
+                    <span class="text-2xl group-hover:scale-110 transition">📝</span>
+                </div>
+                <h3 class="text-xl font-bold text-slate-800 mb-2 group-hover:text-pink-600 transition">Kuis Evaluasi</h3>
+                <p class="text-sm text-gray-600">Uji pemahaman Anda tentang materi jaringan yang telah dipelajari.</p>
+            </a>
+
+            <!-- Bab 6 -->
+            <a href="bab6_deepdive.html" class="bg-slate-800 p-6 rounded-xl shadow-md hover-card border border-slate-700 block group relative overflow-hidden">
+                <div class="absolute top-0 right-0 bg-blue-600 text-white text-[10px] px-2 py-1 rounded-bl">ADVANCED</div>
+                <div class="flex items-center justify-between mb-4">
+                    <span class="bg-slate-700 text-slate-300 text-xs font-bold px-2 py-1 rounded">BAB 6</span>
+                    <span class="text-2xl group-hover:scale-110 transition">🚀</span>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-2 group-hover:text-blue-400 transition">Deep Dive Visual</h3>
+                <p class="text-sm text-slate-400">Simulasi fisika tingkat lanjut: MIMO, QAM Constellation, dan OFDMA.</p>
+            </a>
+
+        </div>
+    </main>
+
+    <footer class="mt-auto bg-white border-t border-slate-200 py-6 text-center text-sm text-slate-500">
+        <p>&copy; 2025 Modul Pembelajaran Pak Supono. All rights reserved.</p>
+    </footer>
+
+</body>
+</html>

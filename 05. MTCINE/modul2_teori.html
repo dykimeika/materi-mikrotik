@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Modul 2: Teori Dasar MPLS - MTCINE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+      }
+      .nav-item {
+        transition: all 0.2s;
+      }
+      .nav-item:hover {
+        transform: translateX(4px);
+      }
+    </style>
+  </head>
+  <body class="bg-gray-50 text-gray-800 h-screen flex overflow-hidden">
+    <aside class="w-64 bg-white border-r border-gray-200 hidden md:flex flex-col z-10">
+      <div class="h-16 flex items-center px-6 border-b border-gray-100">
+        <i class="fas fa-network-wired text-red-600 text-2xl mr-3"></i>
+        <div>
+          <h1 class="font-bold text-lg tracking-tight">MTCINE Portal</h1>
+          <p class="text-[10px] text-gray-400 font-semibold tracking-wider uppercase">Expert Level v7</p>
+        </div>
+      </div>
+      <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+        <a href="index.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+          <i class="fas fa-home w-6 text-gray-400 group-hover:text-gray-500"></i> Dashboard
+        </a>
+
+        <div class="pt-5 pb-2 px-3 text-xs font-bold text-gray-400 uppercase tracking-wider">Modul 1: BGP</div>
+        <a href="modul1_teori.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+          <i class="fas fa-book w-6 text-gray-400 group-hover:text-gray-500"></i> Teori Dasar
+        </a>
+        <a href="modul1_advanced.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+          <i class="fas fa-graduation-cap w-6 text-gray-400 group-hover:text-gray-500"></i> Teori Lanjutan
+        </a>
+        <a href="modul1_lab.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+          <i class="fas fa-flask w-6 text-gray-400 group-hover:text-gray-500"></i> Lab
+        </a>
+        <a href="modul1_kuis.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+          <i class="fas fa-question-circle w-6 text-gray-400 group-hover:text-gray-500"></i> Kuis
+        </a>
+
+        <div class="pt-5 pb-2 px-3 text-xs font-bold text-gray-400 uppercase tracking-wider">Modul 2: MPLS</div>
+        <a href="modul2_teori.html" class="flex items-center px-3 py-2 text-sm font-medium text-red-700 bg-red-50 rounded-lg group">
+          <i class="fas fa-tags w-6 text-red-500"></i> Teori Dasar
+        </a>
+        <a href="modul2_teori_lanjutan.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+          <i class="fas fa-graduation-cap w-6 text-gray-400 group-hover:text-gray-500"></i> Teori Lanjutan
+        </a>
+        <a href="modul2_lab.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+          <i class="fas fa-project-diagram w-6 text-gray-400 group-hover:text-gray-500"></i> Lab Dasar
+        </a>
+        <a href="modul2_lab_lanjutan.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+          <i class="fas fa-flask w-6 text-gray-400 group-hover:text-gray-500"></i> Lab Lanjutan
+        </a>
+        <a href="modul2_kuis.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+          <i class="fas fa-question-circle w-6 text-gray-400 group-hover:text-gray-500"></i> Kuis
+        </a>
+
+        <div class="pt-5 pb-2 px-3 text-xs font-bold text-gray-400 uppercase tracking-wider">Modul 3: Traffic Eng</div>
+        <a href="modul3_teori.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+          <i class="fas fa-traffic-light w-6 text-gray-400 group-hover:text-gray-500"></i> Teori
+        </a>
+        <a href="modul3_lab.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+          <i class="fas fa-tools w-6 text-gray-400 group-hover:text-gray-500"></i> Lab
+        </a>
+        <a href="modul3_kuis.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+          <i class="fas fa-question-circle w-6 text-gray-400 group-hover:text-gray-500"></i> Kuis
+        </a>
+
+        <div class="pt-5 pb-2 px-3 text-xs font-bold text-gray-400 uppercase tracking-wider">Modul 4: VPLS</div>
+        <a href="modul4_teori.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+          <i class="fas fa-network-wired w-6 text-gray-400 group-hover:text-gray-500"></i> Teori
+        </a>
+        <a href="modul4_lab.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+          <i class="fas fa-laptop-code w-6 text-gray-400 group-hover:text-gray-500"></i> Lab
+        </a>
+        <a href="modul4_kuis.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+          <i class="fas fa-question-circle w-6 text-gray-400 group-hover:text-gray-500"></i> Kuis
+        </a>
+      </nav>
+      <div class="p-4 border-t border-gray-200">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center text-red-600">
+            <i class="fas fa-user-shield text-xs"></i>
+          </div>
+          <div>
+            <p class="text-xs font-medium text-gray-700">ISO 27001 Ready</p>
+            <p class="text-[10px] text-gray-500">Ver: RouterOS v7</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="flex-1 overflow-y-auto p-6 md:p-12">
+      <div class="max-w-4xl mx-auto">
+        <h2 class="text-2xl font-bold text-gray-800 mb-6 border-b border-gray-200 pb-4">Modul 2: Teori Dasar MPLS</h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+          <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
+            <h3 class="font-bold text-lg mb-2">Mengapa MPLS?</h3>
+            <p class="text-gray-600 text-sm">Router tradisional melakukan IP lookup yang berat (CPU intensive). MPLS menggantinya dengan <strong>Label Switching</strong> (header 32-bit) yang sangat cepat.</p>
+          </div>
+          <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
+            <h3 class="font-bold text-lg mb-2">LDP (Label Distribution Protocol)</h3>
+            <p class="text-gray-600 text-sm">Protokol otomatis antar router untuk bertukar label. "Untuk IP 1.1.1.1, tolong gunakan Label 20".</p>
+          </div>
+        </div>
+
+        <div class="bg-white shadow-sm rounded-lg p-6 mb-6">
+          <h3 class="text-xl font-semibold text-gray-800 mb-3">Terminologi Inti & Cara Kerja MPLS</h3>
+          <p class="text-gray-700 mb-4">Untuk memahami MPLS, kita perlu mengenal beberapa istilah kunci:</p>
+          <ul class="list-disc pl-5 space-y-4 text-sm text-gray-700">
+            <li>
+              <strong>LSR (Label Switch Router):</strong> Router yang mampu memahami dan meneruskan paket berdasarkan label MPLS. Ada tiga jenis LSR:
+              <ul class="list-circle pl-5 mt-2">
+                <li><strong>Ingress LSR:</strong> Router di tepi jaringan MPLS yang menerima paket IP biasa, menentukan kelasnya (FEC), lalu menyisipkan label (operasi PUSH).</li>
+                <li><strong>Transit LSR:</strong> Router di tengah jaringan MPLS yang hanya menukar label (operasi SWAP) berdasarkan tabel forwarding-nya. Ini adalah operasi yang sangat cepat.</li>
+                <li><strong>Egress LSR:</strong> Router di ujung jaringan MPLS yang melepas label (operasi POP) dan meneruskan paket IP biasa ke tujuan akhir.</li>
+              </ul>
+            </li>
+            <li><strong>FEC (Forwarding Equivalence Class):</strong> Sekelompok paket yang diperlakukan sama oleh jaringan MPLS. Biasanya, semua paket yang menuju prefix IP yang sama dianggap satu FEC.</li>
+            <li><strong>LDP (Label Distribution Protocol):</strong> Protokol yang digunakan oleh LSR untuk saling menginformasikan hubungan antara FEC (prefix IP) dan label yang mereka gunakan.</li>
+            <li>
+              <strong>LIB & LFIB:</strong>
+              <ul class="list-circle pl-5 mt-2">
+                <li><strong>LIB (Label Information Base):</strong> Tabel yang berisi semua label yang dipelajari dari LDP neighbor.</li>
+                <li><strong>LFIB (Label Forwarding Information Base):</strong> Tabel "contekan" yang digunakan untuk forwarding. Berisi label terbaik untuk setiap FEC dari LIB. Ini adalah tabel yang sebenarnya digunakan untuk menukar label.</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+
+            <div class="bg-white shadow-sm rounded-lg p-6 mb-6">
+                <h3 class="text-xl font-semibold text-gray-800 mb-3">Apa itu MPLS Label?</h3>
+                <p class="text-gray-700 mb-4">
+                    Label adalah sebuah header <strong>4-byte (32-bit)</strong> yang disisipkan antara header Layer 2 dan Layer 3. Header ini menjadi dasar pengambilan keputusan forwarding yang cepat, menggantikan IP lookup yang lambat. Setiap label hanya memiliki makna lokal antara dua router yang bertetangga (LSR).
+                </p>
+                <div class="bg-gray-100 p-4 rounded-lg border">
+                    <h4 class="font-semibold text-gray-700 mb-2">Struktur 32-bit MPLS Label:</h4>
+                    <ul class="list-disc pl-5 space-y-1 text-sm text-gray-600">
+                        <li><strong>Label Value (20 bits):</strong> Nilai identifikasi utama dari label.</li>
+                        <li><strong>Traffic Class / EXP (3 bits):</strong> Digunakan untuk Quality of Service (QoS), memungkinkan paket prioritas.</li>
+                        <li><strong>Bottom of Stack (S) (1 bit):</strong> Menandakan apakah ini label terakhir dalam tumpukan (stack). Bernilai 1 jika ini adalah label terakhir.</li>
+                        <li><strong>Time to Live (TTL) (8 bits):</strong> Berfungsi sama seperti TTL pada header IP untuk mencegah looping.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="bg-white shadow-sm rounded-lg p-6 mb-6">
+                <h3 class="text-xl font-semibold text-gray-800 mb-3">Reserved Labels (0-15)</h3>
+                <p class="text-gray-700 mb-4">
+                    Dalam MPLS, label dengan nilai 0 hingga 15 dicadangkan untuk fungsi-fungsi khusus dan tidak digunakan untuk forwarding paket biasa. Beberapa yang paling penting adalah:
+                </p>
+                <ul class="list-disc pl-5 space-y-2 text-sm text-gray-700">
+                    <li><strong>Label 0 (IPv4 Explicit Null):</strong> Memberi tahu router untuk melepas label ini (pop) dan melakukan lookup IP. Berbeda dengan PHP, label ini dikirim secara eksplisit. Ini berguna jika informasi QoS (EXP bits) pada header MPLS perlu dipertahankan hingga hop terakhir.</li>
+                    <li><strong>Label 1 (Router Alert Label):</strong> Memberi tahu router untuk memeriksa paket di control plane, bukan hanya meneruskannya. Ini digunakan oleh tool seperti <code>ping mpls</code>.</li>
+                    <li><strong>Label 3 (Implicit Null):</strong> Label ini tidak pernah benar-benar muncul di kabel. Ini adalah sinyal yang dikirim oleh router egress ke router sebelumnya (penultimate) untuk memberitahukan agar melakukan <strong>PHP (Penultimate Hop Popping)</strong>. Ini adalah perilaku default.</li>
+                </ul>
+                <div class="mt-4 bg-yellow-50 p-4 rounded-lg border border-yellow-200 text-sm">
+                    <p class="font-semibold text-yellow-900">Explicit Null vs. Implicit Null</p>
+                    <p class="text-yellow-800 mt-1">Gunakan <strong>Explicit Null</strong> jika Anda perlu membawa informasi QoS sampai ke router terakhir. Gunakan <strong>Implicit Null (default)</strong> untuk efisiensi, karena mengurangi beban kerja router egress.</p>
+                </div>
+            </div>
+
+        <div class="bg-blue-50 border border-blue-200 text-blue-900 p-6 rounded-lg mb-6">
+          <h3 class="font-bold text-lg mb-4">Deep Dive: PHP (Penultimate Hop Popping)</h3>
+          <p class="mb-4">Fitur optimasi di mana router sebelum terakhir (Penultimate) melepas label. Ini agar router terakhir (Egress PE) tidak perlu kerja dua kali (Label lookup + IP lookup).</p>
+          <div class="p-3 bg-blue-100 rounded text-center font-mono text-sm">Ingress (Push) &rarr; Transit (Swap) &rarr; Penultimate (Pop) &rarr; Egress (IP Lookup)</div>
+        </div>
+
+        <div class="bg-white shadow-sm rounded-lg p-6">
+          <h3 class="text-xl font-semibold text-gray-800 mb-3">Isu MTU pada MPLS</h3>
+          <p class="text-gray-700 mb-2">MPLS menambahkan header 4-byte. Jika menggunakan VPLS/VPN, bisa bertambah 8-byte atau lebih.</p>
+          <div class="bg-red-50 border-l-4 border-red-500 p-3">
+            <p class="text-red-700 font-bold text-sm">Wajib: Naikkan L2MTU fisik & MPLS-MTU (misal: 1520) agar paket tidak didrop/difragmentasi.</p>
+          </div>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MTCRE Modul 5: OSPF Advanced</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #e74c3c;
+            --secondary: #3498db;
+            --success: #27ae60;
+            --bg: #f4f7f6;
+            --card-bg: #ffffff;
+            --text: #333;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+        header {
+            background: linear-gradient(135deg, var(--primary), #34495e);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        header h1 { margin: 0; font-size: 2.5rem; }
+        main {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 0 20px;
+        }
+        .card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border-left: 5px solid var(--secondary);
+        }
+        h2 { color: var(--primary); border-bottom: 2px solid #eee; padding-bottom: 10px; }
+
+        /* Navigation Tabs */
+        .nav-container {
+            display: flex;
+            justify-content: center;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .tab-btn {
+            padding: 15px 30px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--primary);
+            transition: all 0.3s ease;
+            border-bottom: 4px solid transparent;
+        }
+
+        .tab-btn:hover { background-color: #f0f0f0; }
+        .tab-btn.active { border-bottom-color: var(--accent); color: var(--accent); }
+
+        /* Main Content */
+        main {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 0 20px;
+        }
+
+        .section-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .section-content.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border-left: 5px solid var(--secondary);
+        }
+
+        h2 { color: var(--primary); border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        h3 { color: var(--secondary); margin-top: 1.5rem; }
+
+        /* Code Blocks */
+        pre {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 15px;
+            border-radius: 6px;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Monaco', monospace;
+        }
+        .cmd { color: #ce9178; } /* Command color */
+        .param { color: #9cdcfe; } /* Parameter color */
+
+        /* Quiz Styles */
+        .quiz-option {
+            display: block;
+            padding: 10px;
+            margin: 10px 0;
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .quiz-option:hover { background: #e9ecef; }
+        .quiz-option input { margin-right: 10px; }
+        
+        .btn-submit {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-top: 10px;
+        }
+        .btn-submit:hover { background: #c0392b; }
+
+        .result-box {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            display: none;
+            font-weight: bold;
+        }
+        .correct { background: #d4edda; color: #155724; }
+        .wrong { background: #f8d7da; color: #721c24; }
+
+        /* Sidebar Styles */
+        .sidebar {
+            height: 100%;
+            width: 250px;
+            position: fixed;
+            z-index: 200;
+            top: 0;
+            left: 0;
+            background-color: var(--primary);
+            overflow-x: hidden;
+            padding-top: 20px;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+            transform: translateX(0);
+            transition: transform 0.3s ease;
+        }
+        .sidebar a {
+            padding: 10px 15px;
+            text-decoration: none;
+            font-size: 1.1rem;
+            color: #bdc3c7;
+            display: block;
+            transition: 0.2s;
+        }
+        .sidebar a:hover, .sidebar a.active-link {
+            color: white;
+            background-color: var(--accent);
+        }
+        .sidebar .sidebar-title {
+            color: white;
+            font-size: 1.3rem;
+            padding: 0 15px 10px 15px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #4a627a;
+        }
+        /* Adjust main content for sidebar */
+        main, header {
+            margin-left: 250px;
+            transition: margin-left 0.3s ease;
+        }
+        
+        /* Prev/Next Navigation */
+        .page-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2rem;
+            padding: 1rem;
+            background: var(--card-bg);
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        .nav-btn {
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            color: white;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+        .prev-btn {
+            background-color: var(--secondary);
+        }
+        .prev-btn:hover {
+            background-color: #2980b9;
+        }
+        .next-btn {
+            background-color: var(--success);
+        }
+        .next-btn:hover {
+            background-color: #2ecc71;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2 class="sidebar-title">Daftar Modul</h2>
+        <a href="index.html">🏠 Home</a>
+        <a href="modul_1_static_routing.html">Modul 1: Static Routing</a>
+        <a href="modul_2_point_to_point.html">Modul 2: Point-to-Point</a>
+        <a href="modul_3_vpn_tunneling.html">Modul 3: VPN Tunneling</a>
+        <a href="modul_4_ospf_basic.html">Modul 4: OSPF Basic</a>
+        <a href="modul_5_ospf_advanced.html" class="active-link">Modul 5: OSPF Advanced</a>
+    </div>
+
+    <header>
+        <h1>MTCRE Learning Hub</h1>
+        <p>Modul 5: OSPF Advanced</p>
+    </header>
+
+    <div class="nav-container">
+        <button class="tab-btn active" onclick="openTab('materi')">📚 Materi</button>
+        <button class="tab-btn" onclick="openTab('lab')">💻 Lab Praktik</button>
+        <button class="tab-btn" onclick="openTab('kuis')">📝 Kuis</button>
+    </div>
+
+    <main>
+        <div id="materi" class="section-content active">
+            <div class="card">
+                <h2>1. OSPF Areas & LSA Types</h2>
+                <p>Di OSPF, <strong>Area</strong> adalah mekanisme fundamental untuk menciptakan desain jaringan yang hierarkis dan scalable. Area membatasi penyebaran Link-State Advertisement (LSA) yang mendetail, sehingga mengurangi beban CPU dan memori pada router.</p>
+
+                <h3>Tipe-Tipe Area OSPF</h3>
+                <ul>
+                    <li><strong>Backbone Area (Area 0):</strong> Jantung dari jaringan OSPF. Semua area lain harus terhubung ke area backbone ini (langsung atau via Virtual Link). Area 0 bertugas membawa informasi routing antar-area.</li>
+                    <li><strong>Standard Area:</strong> Area biasa yang menerima semua jenis LSA: link-state internal (LSA Tipe 1, 2), ringkasan antar-area (LSA Tipe 3), dan rute eksternal dari ASBR (LSA Tipe 4, 5).</li>
+                    <li><strong>Stub Area:</strong> Area yang disederhanakan. Stub area <strong>tidak menerima</strong> LSA Tipe 5 (rute eksternal). Sebagai gantinya, ABR (Area Border Router) akan menyuntikkan satu default route (0.0.0.0/0) agar router di dalam stub area bisa mencapai jaringan eksternal. Tujuannya adalah mengecilkan tabel routing.</li>
+                    <li><strong>Totally Stubby Area (Cisco proprietary):</strong> Varian dari stub area yang lebih ekstrem. Area ini <strong>tidak menerima</strong> LSA Tipe 3, 4, dan 5. ABR hanya menyuntikkan satu default route. Tabel routing menjadi sangat kecil. MikroTik tidak memiliki tipe ini secara spesifik, tapi fungsionalitasnya bisa dicapai.</li>
+                    <li><strong>Not-So-Stubby Area (NSSA):</strong> Area hybrid. NSSA pada dasarnya adalah stub area (memblok LSA Tipe 5 dari luar), tetapi di dalamnya <strong>diperbolehkan</strong> ada ASBR (Autonomous System Boundary Router). Rute eksternal yang di-redistribute oleh ASBR di dalam NSSA akan disebarkan menggunakan <strong>LSA Tipe 7</strong>. Ketika LSA Tipe 7 mencapai ABR, ABR akan menerjemahkannya menjadi LSA Tipe 5 untuk disebarkan ke area lain.</li>
+                </ul>
+
+                <h3>Link-State Advertisement (LSA) Types</h3>
+                <p>LSA adalah "potongan informasi" atau "puzzle" yang digunakan OSPF untuk membangun peta jaringan. Setiap tipe LSA membawa informasi yang berbeda.</p>
+                <table style="width:100%; border-collapse: collapse; margin-top: 1rem;">
+                    <thead>
+                        <tr style="background: var(--primary); color: white;">
+                            <th style="padding: 12px; border: 1px solid #ddd;">Tipe LSA</th>
+                            <th style="padding: 12px; border: 1px solid #ddd;">Nama</th>
+                            <th style="padding: 12px; border: 1px solid #ddd;">Fungsi & Cakupan</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td style="padding: 8px; border: 1px solid #ddd;"><strong>Tipe 1</strong></td><td style="padding: 8px; border: 1px solid #ddd;">Router LSA</td><td style="padding: 8px; border: 1px solid #ddd;">Dihasilkan oleh setiap router. Mendeskripsikan link-link yang dimilikinya dan cost-nya. <strong>Hanya tersebar di dalam satu area.</strong></td></tr>
+                        <tr><td style="padding: 8px; border: 1px solid #ddd;"><strong>Tipe 2</strong></td><td style="padding: 8px; border: 1px solid #ddd;">Network LSA</td><td style="padding: 8px; border: 1px solid #ddd;">Dihasilkan oleh Designated Router (DR) di jaringan multi-access (Ethernet). Mendeskripsikan semua router yang terhubung di segmen tersebut. <strong>Hanya tersebar di dalam satu area.</strong></td></tr>
+                        <tr><td style="padding: 8px; border: 1px solid #ddd;"><strong>Tipe 3</strong></td><td style="padding: 8px; border: 1px solid #ddd;">Summary LSA</td><td style="padding: 8px; border: 1px solid #ddd;">Dihasilkan oleh ABR. Membawa informasi ringkasan rute dari satu area ke area lain. Inilah cara router di Area 1 belajar tentang network di Area 2.</td></tr>
+                        <tr><td style="padding: 8px; border: 1px solid #ddd;"><strong>Tipe 4</strong></td><td style="padding: 8px; border: 1px solid #ddd;">ASBR Summary LSA</td><td style="padding: 8px; border: 1px solid #ddd;">Dihasilkan oleh ABR. Tujuannya sederhana: memberitahu router di area lain, "Bagaimana cara mencapai ASBR?". LSA ini hanya berisi informasi tentang alamat ASBR.</td></tr>
+                        <tr><td style="padding: 8px; border: 1px solid #ddd;"><strong>Tipe 5</strong></td><td style="padding: 8px; border: 1px solid #ddd;">External LSA</td><td style="padding: 8px; border: 1px solid #ddd;">Dihasilkan oleh ASBR. Membawa informasi rute dari protokol lain (misal: static, BGP) yang di-redistribute ke dalam OSPF. Tersebar ke semua area (kecuali stub/NSSA).</td></tr>
+                        <tr><td style="padding: 8px; border: 1px solid #ddd;"><strong>Tipe 7</strong></td><td style="padding: 8px; border: 1px solid #ddd;">NSSA External LSA</td><td style="padding: 8px; border: 1px solid #ddd;">Versi khusus dari LSA Tipe 5 yang hanya ada di dalam NSSA. Diterjemahkan menjadi Tipe 5 oleh ABR.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <h2>2. Virtual Links</h2>
+                <p>Aturan dasar OSPF mengharuskan semua area terhubung langsung ke Area 0 (backbone). Namun, dalam beberapa skenario (misalnya karena akuisisi perusahaan atau desain yang kurang ideal), sebuah area mungkin terisolasi dari backbone. <strong>Virtual Link</strong> adalah sebuah "terowongan" OSPF yang dibuat melalui sebuah transit area untuk menyambungkan area yang terisolasi tersebut ke backbone.</p>
+                
+                <div class="visual-box" style="background: #222; height: auto; padding: 1rem; text-align: center;">
+                     <svg width="90%" viewBox="0 0 400 150">
+                        <text x="200" y="15" text-anchor="middle" fill="#fff" font-size="10">OSPF Virtual Link</text>
+                        <!-- Area 2 -->
+                        <rect x="10" y="40" width="80" height="70" rx="5" fill="rgba(44,62,80,0.5)" stroke="#e67e22" /><text x="50" y="75" fill="white">Area 2</text>
+                        <rect x="30" y="50" width="40" height="20" rx="2" fill="#e67e22" /><text x="50" y="63" fill="white" font-size="10">R3</text>
+                        
+                        <!-- Area 1 (Transit) -->
+                        <rect x="110" y="40" width="180" height="70" rx="5" fill="rgba(44,62,80,0.5)" stroke="#3498db" /><text x="200" y="75" fill="white">Area 1 (Transit)</text>
+                        <rect x="130" y="50" width="40" height="20" rx="2" fill="#3498db" /><text x="150" y="63" fill="white" font-size="10">R2</text>
+                        <rect x="230" y="50" width="40" height="20" rx="2" fill="#3498db" /><text x="250" y="63" fill="white" font-size="10">R1</text>
+                        
+                        <!-- Area 0 -->
+                        <rect x="310" y="40" width="80" height="70" rx="5" fill="rgba(44,62,80,0.5)" stroke="#27ae60" /><text x="350" y="75" fill="white">Area 0</text>
+                        <rect x="330" y="50" width="40" height="20" rx="2" fill="#27ae60" /><text x="350" y="63" fill="white" font-size="10">R0</text>
+
+                        <!-- Connections -->
+                        <line x1="70" y1="60" x2="130" y2="60" stroke="white" />
+                        <line x1="170" y1="60" x2="230" y2="60" stroke="white" />
+                        <line x1="270" y1="60" x2="330" y2="60" stroke="white" />
+                        
+                        <!-- Virtual Link -->
+                        <path d="M 150 50 Q 200 20, 250 50" stroke="#f1c40f" stroke-width="2" fill="none" stroke-dasharray="3"/>
+                        <text x="200" y="35" text-anchor="middle" fill="#f1c40f" font-size="9">Virtual Link</text>
+                        <text x="200" y="130" text-anchor="middle" fill="white" font-size="9">Area 2 'menumpang' lewat Area 1 untuk mencapai Area 0.</text>
+                    </svg>
+                </div>
+                
+                <p>Konfigurasi Virtual Link dilakukan pada ABR di kedua ujung transit area. Anda perlu mendefinisikan transit area dan Router ID dari ABR di seberang.</p>
+                <pre><code><span class="cmd"># Dilakukan di R1 dan R2</span>
+<span class="cmd">/routing ospf virtual-link</span>
+<span class="cmd">add</span> <span class="param">transit-area</span>=area1 <span class="param">neighbor-id</span>=[Router-ID-lawan]</code></pre>
+            </div>
+
+            <div class="card">
+                <h2>4. OSPF Network Types</h2>
+                <p>OSPF dapat berperilaku berbeda tergantung pada jenis media atau topologi jaringan tempat ia berjalan. Mengatur tipe network yang benar sangat penting untuk operasi OSPF yang efisien dan benar.</p>
+                <p>Di MikroTik, ini bisa diatur di <code>/routing ospf interface-template</code> atau <code>/routing ospf interface</code>.</p>
+                <ul>
+                    <li><strong>Broadcast:</strong> Tipe default untuk interface Ethernet. OSPF berasumsi bahwa interface terhubung ke jaringan multi-access yang mendukung broadcast (seperti switch). Router akan secara dinamis menemukan tetangganya menggunakan multicast (224.0.0.5). Untuk mengurangi jumlah adjacency, akan ada proses pemilihan <strong>Designated Router (DR)</strong> dan <strong>Backup Designated Router (BDR)</strong>. Semua router lain hanya akan membentuk adjacency penuh dengan DR dan BDR.</li>
+                    <li><strong>NBMA (Non-Broadcast Multi-Access):</strong> Digunakan untuk jaringan multi-access yang tidak mendukung broadcast, seperti Frame Relay atau VPN Hub-and-Spoke. Di tipe ini, neighbor tidak ditemukan secara otomatis. Anda harus <strong>mengkonfigurasi neighbor secara manual</strong>. Pemilihan DR/BDR juga terjadi di sini.</li>
+                    <li><strong>Point-to-Point:</strong> Digunakan pada link yang hanya menghubungkan dua router, seperti link serial, tunnel IPIP/GRE, atau koneksi wireless PtP. Di tipe ini, router tidak membuang waktu untuk pemilihan DR/BDR karena sudah pasti hanya ada satu tetangga. Neighbor ditemukan secara otomatis menggunakan multicast.</li>
+                    <li><strong>Point-to-Multipoint:</strong> Tipe hybrid yang berguna dalam topologi Hub-and-Spoke di mana broadcast tidak praktis. Tidak ada pemilihan DR/BDR. Semua router akan membentuk adjacency dengan semua router lain. Berguna jika beberapa link point-to-point berada dalam subnet yang sama.</li>
+                </ul>
+                <table style="width:100%; border-collapse: collapse; margin-top: 1rem;">
+                    <thead>
+                        <tr style="background: var(--primary); color: white;">
+                            <th style="padding: 12px; border: 1px solid #ddd;">Tipe Network</th>
+                            <th style="padding: 12px; border: 1px solid #ddd;">Penemuan Neighbor</th>
+                            <th style="padding: 12px; border: 1px solid #ddd;">Pemilihan DR/BDR</th>
+                            <th style="padding: 12px; border: 1px solid #ddd;">Contoh Penggunaan</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td style="padding: 8px; border: 1px solid #ddd;">Broadcast</td><td style="padding: 8px; border: 1px solid #ddd;">Otomatis (Multicast)</td><td style="padding: 8px; border: 1px solid #ddd;">Ya</td><td style="padding: 8px; border: 1px solid #ddd;">Ethernet LAN</td></tr>
+                        <tr><td style="padding: 8px; border: 1px solid #ddd;">NBMA</td><td style="padding: 8px; border: 1px solid #ddd;">Manual (Unicast)</td><td style="padding: 8px; border: 1px solid #ddd;">Ya</td><td style="padding: 8px; border: 1px solid #ddd;">Frame Relay, VPN Hub-Spoke</td></tr>
+                        <tr><td style="padding: 8px; border: 1px solid #ddd;">Point-to-Point</td><td style="padding: 8px; border: 1px solid #ddd;">Otomatis (Multicast)</td><td style="padding: 8px; border: 1px solid #ddd;">Tidak</td><td style="padding: 8px; border: 1px solid #ddd;">Tunnel (IPIP, GRE), link serial</td></tr>
+                        <tr><td style="padding: 8px; border: 1px solid #ddd;">Point-to-Multipoint</td><td style="padding: 8px; border: 1px solid #ddd;">Otomatis (Multicast)</td><td style="padding: 8px; border: 1px solid #ddd;">Tidak</td><td style="padding: 8px; border: 1px solid #ddd;">Jaringan wireless parsial-mesh</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="card">
+                <h2>3. Route Summarization & Redistribution</h2>
+                <h3>Route Summarization (Ringkasan Rute)</h3>
+                <p>Tujuannya adalah untuk mengurangi jumlah LSA yang disebar antar-area, sehingga mengecilkan tabel routing dan meningkatkan stabilitas. Jika Area 1 memiliki network 10.1.1.0/24, 10.1.2.0/24, ..., 10.1.15.0/24, ABR bisa mengumumkannya ke Area 0 sebagai satu rute ringkas: <strong>10.1.0.0/20</strong>.</p>
+                <ul>
+                    <li><strong>Inter-Area Summarization:</strong> Dilakukan di ABR untuk meringkas rute dari satu area ke area lain. Dikonfigurasi di `/routing ospf area range`.</li>
+                    <li><strong>External Summarization:</strong> Dilakukan di ASBR untuk meringkas rute eksternal yang di-redistribute.</li>
+                </ul>
+
+                <h3>Route Redistribution (Distribusi Rute)</h3>
+                <p>Ini adalah proses "mengajarkan" rute dari satu protokol routing ke protokol routing lain, atau dari rute statik ke OSPF. Router yang melakukan ini disebut <strong>ASBR</strong>.</p>
+                <pre><code><span class="cmd"># Mengubah default route (static) menjadi rute OSPF</span>
+<span class="cmd">/routing ospf instance</span>
+<span class="cmd">set</span> [ <span class="param">find default=yes</span> ] <span class="param">redistribute</span>=as-type-1
+<span class="cmd"># redistribute-default=always-as-type-1 (MikroTik v7)</span></code></pre>
+                
+                <h4>Tipe Rute Eksternal: Type-1 vs Type-2</h4>
+                <p>Saat me-redistribute rute ke OSPF, kita bisa memilih bagaimana cost-nya akan dihitung:</p>
+                <ul>
+                    <li><strong>Type-2 (default):</strong> Cost rute eksternal dianggap tetap di seluruh domain OSPF. Router hanya akan memperhitungkan cost dari ASBR ke tujuan. Cost internal untuk mencapai ASBR diabaikan saat membandingkan dua rute Tipe-2. Ini disebut "hot-potato routing".</li>
+                    <li><strong>Type-1:</strong> Cost rute eksternal adalah akumulasi dari cost original + cost internal untuk mencapai ASBR. Ini memberikan perhitungan cost yang lebih akurat.</li>
+                </ul>
+            </div>
+        </div>
+        <div id="lab" class="section-content">
+            <div class="card" style="border-left-color: var(--success);">
+                <h2>Lab: Multi-Area OSPF, Stub Area, dan Redistribution</h2>
+                <p><strong>Tujuan:</strong> Mengkonfigurasi jaringan OSPF multi-area yang mencakup backbone, area standar, dan stub area. Lab ini juga akan mendemonstrasikan redistribusi rute statis ke dalam OSPF.</p>
+                
+                <div class="visual-box" style="background: #222; height: auto; padding: 1rem; text-align: center;">
+                    <p style="color:white; font-size: 12px;">Topologi Lab OSPF Multi-Area</p>
+                    <svg width="95%" viewBox="0 0 500 220">
+                        <!-- Area 1 -->
+                        <rect x="10" y="40" width="160" height="100" rx="5" fill="rgba(52, 152, 219, 0.2)" stroke="#3498db" />
+                        <text x="90" y="35" text-anchor="middle" fill="white">Area 1</text>
+                        <rect x="30" y="70" width="40" height="40" rx="5" fill="#3498db" /><text x="50" y="92" fill="white">R1</text>
+                        <text x="50" y="65" fill="#bdc3c7" font-size="9">RID: 1.1.1.1</text>
+                        <rect x="110" y="70" width="40" height="40" rx="5" fill="#3498db" /><text x="130" y="92" fill="white">R2</text>
+                        <text x="130" y="65" fill="#bdc3c7" font-size="9">RID: 2.2.2.2</text>
+                        <line x1="70" y1="90" x2="110" y2="90" stroke="white" />
+                        <text x="90" y="85" fill="white" font-size="8">10.1.2.0/24</text>
+
+                        <!-- Area 0 -->
+                        <rect x="180" y="10" width="140" height="200" rx="5" fill="rgba(46, 204, 113, 0.2)" stroke="#2ecc71" />
+                        <text x="250" y="210" text-anchor="middle" fill="white">Area 0 (Backbone)</text>
+                        <rect x="230" y="70" width="40" height="40" rx="5" fill="#2ecc71" /><text x="250" y="92" fill="white">R3</text>
+                        <text x="250" y="65" fill="#bdc3c7" font-size="9">RID: 3.3.3.3</text>
+                        <line x1="150" y1="90" x2="230" y2="90" stroke="white" />
+                        <text x="190" y="85" fill="white" font-size="8">10.2.3.0/24</text>
+                        
+                        <!-- Area 2 (Stub) -->
+                        <rect x="330" y="40" width="160" height="100" rx="5" fill="rgba(230, 126, 34, 0.2)" stroke="#e67e22" />
+                        <text x="410" y="35" text-anchor="middle" fill="white">Area 2 (Stub)</text>
+                        <rect x="350" y="70" width="40" height="40" rx="5" fill="#e67e22" /><text x="370" y="92" fill="white">R4</text>
+                        <text x="370" y="65" fill="#bdc3c7" font-size="9">RID: 4.4.4.4</text>
+                        <line x1="270" y1="90" x2="350" y2="90" stroke="white" />
+                        <text x="310" y="85" fill="white" font-size="8">10.3.4.0/24</text>
+
+                        <!-- ASBR -->
+                        <rect x="230" y="150" width="40" height="40" rx="5" fill="#c0392b" /><text x="250" y="172" fill="white">R5</text>
+                        <text x="250" y="145" fill="#bdc3c7" font-size="9">RID: 5.5.5.5</text>
+                        <line x1="130" y1="110" x2="230" y2="170" stroke="white" />
+                        <text x="180" y="145" fill="white" font-size="8">10.2.5.0/24</text>
+                        <path d="M 270 170 h 20" stroke="white" /><text x="295" y="172" fill="white" font-size="9">to Static 8.8.8.0/24</text>
+                    </svg>
+                </div>
+                <p><strong>Router Roles:</strong>
+                R1: Internal Router (Area 1), R2: ABR (Area 1, Area 0), R3: ABR (Area 0, Area 2), R4: Internal Router (Area 2, Stub), R5: ASBR (Area 0)</p>
+
+                <h4>Langkah 1: Konfigurasi Dasar & Router ID</h4>
+                <p>Di setiap router, set identity dan router-id.</p>
+                <pre><code><span class="cmd"># Contoh di R1 (lakukan hal serupa di R2, R3, R4, R5)</span>
+/system identity set name=R1
+/routing ospf instance set [find] router-id=1.1.1.1</code></pre>
+
+                <h4>Langkah 2: Konfigurasi Area</h4>
+                <p>Definisikan area di router yang membutuhkannya (ABR).</p>
+                <pre><code><span class="cmd"># Di R2</span>
+/routing ospf area add name=area1 area-id=0.0.0.1
+<span class="cmd"># Di R3</span>
+/routing ospf area add name=area1 area-id=0.0.0.1
+/routing ospf area add name=area2 area-id=0.0.0.2 type=stub
+<span class="cmd"># Di R4</span>
+/routing ospf area add name=area2 area-id=0.0.0.2 type=stub</code></pre>
+                <p>Penting: Tipe `stub` harus dikonfigurasi di semua router dalam area tersebut.</p>
+
+                <h4>Langkah 3: Konfigurasi IP Address & OSPF Network</h4>
+                <p>Tambahkan IP address sesuai topologi dan umumkan network ke OSPF.</p>
+                <pre><code><span class="cmd"># --- Di R1 ---</span>
+/ip address add address=10.1.2.1/24 interface=ether1
+/routing ospf network add network=10.1.2.0/24 area=area1
+
+<span class="cmd"># --- Di R2 (ABR) ---</span>
+/ip address add address=10.1.2.2/24 interface=ether1
+/ip address add address=10.2.3.2/24 interface=ether2
+/ip address add address=10.2.5.2/24 interface=ether3
+/routing ospf network
+add network=10.1.2.0/24 area=area1
+add network=10.2.3.0/24 area=backbone
+add network=10.2.5.0/24 area=backbone
+
+<span class="cmd"># --- Di R3 (ABR) ---</span>
+/ip address add address=10.2.3.3/24 interface=ether1
+/ip address add address=10.3.4.3/24 interface=ether2
+/routing ospf network
+add network=10.2.3.0/24 area=backbone
+add network=10.3.4.0/24 area=area2
+
+<span class="cmd"># --- Di R4 ---</span>
+/ip address add address=10.3.4.4/24 interface=ether1
+/routing ospf network add network=10.3.4.0/24 area=area2
+
+<span class="cmd"># --- Di R5 (ASBR) ---</span>
+/ip address add address=10.2.5.5/24 interface=ether1
+/ip route add dst-address=8.8.8.0/24 gateway=1.2.3.4 <span class="cmd_comment"># Asumsi static route ke internet</span>
+/routing ospf network add network=10.2.5.0/24 area=backbone
+<span class="cmd"># Redistribute static route</span>
+/routing ospf instance set [find] redistribute=static as-type-1</code></pre>
+
+                <h4>Langkah 4: Verifikasi</h4>
+                <ol>
+                    <li><strong>Cek Neighbor:</strong> Di setiap router, jalankan `/routing ospf neighbor print`. Pastikan semua neighbor dalam state `Full`.</li>
+                    <li><strong>Cek Tabel Routing di R1:</strong>
+                        <pre><code>/ip route print where ospf</code></pre>
+                        Anda akan melihat rute OSPF (Intra-Area) ke R2, dan rute OSPF (Inter-Area) ke network di Area 0 dan Area 2, serta rute OSPF (External Type 1) ke `8.8.8.0/24`.
+                    </li>
+                    <li><strong>Cek Tabel Routing di R4 (Stub Area):</strong>
+                         <pre><code>/ip route print where ospf</code></pre>
+                        Anda akan melihat rute OSPF (Intra-Area) ke R3, rute OSPF (Inter-Area) ke network di Area 0 dan Area 1. Perhatikan bahwa rute ke `8.8.8.0/24` <strong>tidak ada</strong>. Sebagai gantinya, ada default route (0.0.0.0/0) yang disuntikkan oleh ABR (R3). Ini membuktikan `stub` area bekerja.
+                    </li>
+                    <li><strong>Cek LSA Database:</strong>
+                         <pre><code>/routing ospf lsa print</code></pre>
+                        Di R1, Anda akan melihat LSA Tipe 1, 2, 3, 4, dan 5. Di R4 (Stub Area), Anda hanya akan melihat LSA Tipe 1, 2, dan 3. LSA Tipe 5 (External) diblokir.
+                    </li>
+                </ol>
+            </div>
+        </div>
+        <div id="kuis" class="section-content">
+            <div class="card" style="border-left-color: var(--accent);">
+                <h2>Uji Pemahaman</h2>
+                <p>Jawablah pertanyaan berikut untuk menguji pemahaman Anda tentang OSPF Lanjutan.</p>
+
+                <form id="quizForm">
+                    <!-- Soal 1 -->
+                    <div class="question-block">
+                        <h3>1. Area OSPF manakah yang memblokir LSA Tipe 5 tetapi mengizinkan adanya ASBR di dalamnya dengan menggunakan LSA Tipe 7?</h3>
+                        <label class="quiz-option"><input type="radio" name="q1" value="a"> Stub Area</label>
+                        <label class="quiz-option"><input type="radio" name="q1" value="b"> Totally Stubby Area</label>
+                        <label class="quiz-option"><input type="radio" name="q1" value="c"> Not-So-Stubby Area (NSSA)</label>
+                    </div>
+
+                    <!-- Soal 2 -->
+                    <div class="question-block">
+                        <h3>2. LSA tipe berapakah yang digunakan oleh ABR untuk mengiklankan rute dari satu area ke area lain?</h3>
+                        <label class="quiz-option"><input type="radio" name="q2" value="a"> Tipe 1 (Router LSA)</label>
+                        <label class="quiz-option"><input type="radio" name="q2" value="b"> Tipe 3 (Summary LSA)</label>
+                        <label class="quiz-option"><input type="radio" name="q2" value="c"> Tipe 5 (External LSA)</label>
+                    </div>
+
+                    <!-- Soal 3 -->
+                    <div class="question-block">
+                        <h3>3. Apa fungsi utama dari Virtual Link dalam OSPF?</h3>
+                        <label class="quiz-option"><input type="radio" name="q3" value="a"> Menghubungkan dua ASBR secara langsung.</label>
+                        <label class="quiz-option"><input type="radio" name="q3" value="b"> Memberikan koneksi cadangan jika link utama putus.</label>
+                        <label class="quiz-option"><input type="radio" name="q3" value="c"> Menghubungkan sebuah area ke backbone (Area 0) melalui sebuah transit area.</label>
+                    </div>
+                    
+                    <!-- Soal 4 -->
+                    <div class="question-block">
+                        <h3>4. Seorang engineer melakukan redistribusi rute statik ke OSPF. Rute tersebut muncul di router lain sebagai "O E2". Apa arti dari "E2"?</h3>
+                        <label class="quiz-option"><input type="radio" name="q4" value="a"> Rute eksternal Tipe-2, di mana cost-nya tetap (tidak diakumulasi dengan cost internal).</label>
+                        <label class="quiz-option"><input type="radio" name="q4" value="b"> Rute eksternal Tipe-1, di mana cost-nya diakumulasi.</label>
+                        <label class="quiz-option"><input type="radio" name="q4" value="c"> Rute tersebut memiliki dua gateway (ECMP).</label>
+                    </div>
+
+                    <!-- Soal 5 -->
+                    <div class="question-block">
+                        <h3>5. Router manakah yang bertanggung jawab menerjemahkan LSA Tipe 7 menjadi LSA Tipe 5?</h3>
+                        <label class="quiz-option"><input type="radio" name="q5" value="a"> Internal Router di NSSA.</label>
+                        <label class="quiz-option"><input type="radio" name="q5" value="b"> ABR dari NSSA.</label>
+                        <label class="quiz-option"><input type="radio" name="q5" value="c"> ASBR di dalam NSSA.</label>
+                    </div>
+
+                    <!-- Soal 6 -->
+                    <div class="question-block">
+                        <h3>6. Apa yang akan terjadi pada tabel routing sebuah router di dalam Stub Area?</h3>
+                        <label class="quiz-option"><input type="radio" name="q6" value="a"> Akan berisi semua rute eksternal (LSA Tipe 5).</label>
+                        <label class="quiz-option"><input type="radio" name="q6" value="b"> Tabel routingnya akan kosong.</label>
+                        <label class="quiz-option"><input type="radio" name="q6" value="c"> Rute eksternal akan digantikan oleh satu default route dari ABR.</label>
+                    </div>
+                    
+                    <!-- Soal 7 -->
+                    <div class="question-block">
+                        <h3>7. LSA Tipe 4 (ASBR Summary LSA) dibuat oleh...</h3>
+                        <label class="quiz-option"><input type="radio" name="q7" value="a"> ASBR itu sendiri.</label>
+                        <label class="quiz-option"><input type="radio" name="q7" value="b"> ABR untuk menginformasikan cara mencapai sebuah ASBR.</label>
+                        <label class="quiz-option"><input type="radio" name="q7" value="c"> Setiap router di dalam backbone area.</label>
+                    </div>
+
+                    <button type="button" class="btn-submit" onclick="checkQuiz()">Cek Jawaban</button>
+                </form>
+
+                <div id="quizResult" class="result-box"></div>
+            </div>
+        </div>
+
+        <div class="page-nav">
+            <a href="modul_4_ospf_basic.html" class="nav-btn prev-btn">⬅️ Kembali ke Modul 4</a>
+            <a href="index.html" class="nav-btn next-btn">Selesai! Kembali ke Home 🏠</a>
+        </div>
+    </main>
+
+<script>
+    function openTab(tabName) {
+        const contents = document.querySelectorAll('.section-content');
+        contents.forEach(content => content.classList.remove('active'));
+        const buttons = document.querySelectorAll('.tab-btn');
+        buttons.forEach(btn => btn.classList.remove('active'));
+        document.getElementById(tabName).classList.add('active');
+        event.currentTarget.classList.add('active');
+    }
+
+    // Quiz Logic
+    function checkQuiz() {
+        const answers = {
+            q1: 'c',
+            q2: 'b',
+            q3: 'c',
+            q4: 'a',
+            q5: 'b',
+            q6: 'c',
+            q7: 'b'
+        };
+        
+        let score = 0;
+        const total = Object.keys(answers).length;
+        const form = document.getElementById('quizForm');
+        const formData = new FormData(form);
+        
+        for (const [question, correctAnswer] of Object.entries(answers)) {
+            const userAnswer = formData.get(question);
+            const questionBlock = form.querySelector(`input[name="${question}"]`).closest('.question-block');
+            // reset style
+            questionBlock.style.border = 'none';
+
+            if (userAnswer === correctAnswer) {
+                score++;
+            } else {
+                questionBlock.style.border = '2px solid var(--accent)';
+            }
+        }
+
+        const resultBox = document.getElementById('quizResult');
+        resultBox.style.display = 'block';
+        
+        if(score === total) {
+            resultBox.className = 'result-box correct';
+            resultBox.innerHTML = `Luar biasa! Skor Anda ${score}/${total}. Pemahaman Anda sangat baik.`;
+        } else {
+            resultBox.className = 'result-box wrong';
+            resultBox.innerHTML = `Skor Anda ${score}/${total}. Perhatikan kembali pertanyaan yang ditandai merah dan pelajari materinya.`;
+        }
+    }
+</script>
+
+</body>
+</html>

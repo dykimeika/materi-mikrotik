@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DHCP & ARP | MikroTik Master</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        function toggleAnswer(id) {
+            var x = document.getElementById(id);
+            if (!x) return;
+            var btn = document.querySelector('[onclick*="toggleAnswer(\'' + id + '\')"]') || document.activeElement;
+            var isHidden = x.classList.contains('hidden');
+            if (isHidden) {
+                x.classList.remove('hidden');
+                x.setAttribute('aria-hidden','false');
+                x.setAttribute('tabindex','-1');
+                if (btn && btn.tagName) try { btn.setAttribute('aria-expanded','true'); } catch(e){}
+                try { x.focus(); } catch(e){}
+            } else {
+                x.classList.add('hidden');
+                x.setAttribute('aria-hidden','true');
+                if (btn && btn.tagName) try { btn.setAttribute('aria-expanded','false'); } catch(e){}
+            }
+        }
+        document.addEventListener('DOMContentLoaded', function(){
+            document.querySelectorAll('.answer-box').forEach(function(el){ if (el.classList.contains('hidden')) el.setAttribute('aria-hidden','true'); });
+        });
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('-translate-x-full');
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #334155; }
+        .nav-link:hover { background-color: #1e293b; color: white; }
+        .code-box { background: #1e293b; color: #34d399; padding: 1.5rem; border-radius: 0.5rem; font-family: monospace; overflow-x: auto; margin-bottom: 1.5rem; border-left: 4px solid #10b981; font-size: 0.85rem; }
+        .section-header { display: flex; align-items: center; gap: 1rem; margin: 3rem 0 1.5rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem; }
+        .section-icon { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: #e0e7ff; color: #4338ca; font-size: 1.2rem; }
+        h2 { font-size: 1.5rem; font-weight: 700; color: #1e293b; margin: 0; }
+        h3 { font-size: 1.25rem; font-weight: 600; color: #334155; margin-top: 1.5rem; margin-bottom: 0.75rem; }
+        ul, ol { margin-bottom: 1rem; padding-left: 1.5rem; }
+        p { margin-bottom: 1rem; line-height: 1.7; }
+        .diagram-container { background: white; border: 1px solid #e2e8f0; border-radius: 0.75rem; padding: 2rem; margin: 2rem 0; display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 2rem; }
+        .device-node { background: #f1f5f9; border: 2px solid #cbd5e1; padding: 1rem; border-radius: 8px; text-align: center; min-width: 100px; font-weight: bold; font-size: 0.8rem; }
+        .quiz-card { background: white; border: 1px solid #e5e7eb; border-radius: 0.5rem; padding: 1.5rem; margin-bottom: 1rem; transition: all 0.2s; }
+        .quiz-card:hover { box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); border-color: #cbd5e1; }
+        .quiz-btn { background-color: #4f46e5; color: white; padding: 0.5rem 1rem; border-radius: 0.375rem; font-size: 0.875rem; cursor: pointer; transition: background 0.2s; }
+        .quiz-btn:hover { background-color: #4338ca; }
+        .answer-box { margin-top: 1rem; padding: 1rem; background-color: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 0.375rem; color: #166534; }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden">
+    <aside id="sidebar" class="bg-gray-900 w-64 flex-shrink-0 fixed inset-y-0 left-0 transform -translate-x-full md:relative md:translate-x-0 transition-transform duration-200 z-50 flex flex-col h-full border-r border-gray-800">
+        <div class="h-16 flex items-center px-6 bg-gray-950 border-b border-gray-800">
+            <i class="fas fa-network-wired text-red-500 text-xl mr-3"></i>
+            <span class="text-white font-bold text-lg">MikroTik<span class="text-red-500">Master</span></span>
+        </div>
+        <div class="flex-1 overflow-y-auto py-4 space-y-1 custom-scrollbar">
+            <div class="px-6 mb-2 text-xs font-bold text-gray-500 uppercase tracking-wider mt-4">Main Menu</div>
+            <a href="index.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+                <i class="fas fa-th-large text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+                Dashboard
+            </a>
+            <div class="px-6 mt-6 mb-2 text-xs font-bold text-gray-500 uppercase tracking-wider">Modul 0: Pre-request</div>
+            <a href="fundamental.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+                <i class="fas fa-cube text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+                Fundamental Net
+            </a>
+            <a href="osi_module.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+                <i class="fas fa-layer-group text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+                OSI Layer Model
+            </a>
+            <a href="ip_module.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+                <i class="fas fa-globe text-gray-500 w-6 text-center mr-2"></i>
+                IP & Subnetting
+            </a>
+            <a href="mac_module.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+                <i class="fas fa-fingerprint text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+                MAC Address
+            </a>
+            <div class="px-6 mt-6 mb-2 text-xs font-bold text-gray-500 uppercase tracking-wider">Modul MTCNA</div>
+            <a href="mtcna_module.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+                <i class="fas fa-power-off text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+                1. Intro & Mgmt
+            </a>
+            <a href="mtcna_dhcp.html" class="block px-6 py-3 text-sm font-medium bg-gray-800 text-white border-r-4 border-red-500 transition-all group">
+                <i class="fas fa-server text-red-500 w-6 text-center mr-2"></i>
+                2. DHCP & ARP
+            </a>
+            <a href="mtcna_bridge.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+                <i class="fas fa-random text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+                3. Bridging
+            </a>
+            <a href="mtcna_routing.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+                <i class="fas fa-route text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+                4. Routing
+            </a>
+            <a href="mtcna_wireless.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+                <i class="fas fa-wifi text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+                5. Wireless
+            </a>
+            <a href="mtcna_firewall.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+                <i class="fas fa-shield-alt text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+                6. Firewall
+            </a>
+            <a href="mtcna_qos.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+                <i class="fas fa-tachometer-alt text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+                7. QoS
+            </a>
+            <a href="mtcna_tunnel.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+                <i class="fas fa-archway text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+                8. Tunnels
+            </a>
+        </div>
+        <div class="p-4 bg-gray-950 border-t border-gray-800 text-xs text-gray-500 text-center">&copy; 2026 Edisi Lengkap V3</div>
+    </aside>
+
+    <div class="flex-1 flex flex-col h-full overflow-hidden relative">
+        <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6 md:px-8 z-40 shadow-sm">
+            <button onclick="toggleSidebar()" class="md:hidden text-gray-600"><i class="fas fa-bars text-xl"></i></button>
+            <div class="text-sm font-medium text-gray-500 hidden md:block"><i class="fas fa-graduation-cap mr-2"></i> Learning Path: MTCNA Certification</div>
+            <a href="index.html" class="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-200"><i class="fas fa-th-large mr-2"></i> Dashboard</a>
+        </header>
+        <main class="flex-1 overflow-y-auto p-6 md:p-10 bg-gray-50">
+            <div class="max-w-5xl mx-auto">
+                <div class="border-b pb-6 mb-8"><span class="bg-gray-200 text-gray-800 text-xs font-bold px-3 py-1 rounded-full uppercase mb-2 inline-block">Modul MTCNA</span><h1 class="text-4xl font-bold text-gray-900">DHCP & ARP</h1></div>
+
+                <div class="section-header"><div class="section-icon"><i class="fas fa-network-wired"></i></div><h2 class="text-2xl font-bold">Ringkasan Materi</h2></div>
+
+                <div class="card bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden mb-6 p-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-2">1. Visualisasi ARP Request</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="p-4 border rounded-lg bg-gray-50">
+                            <div class="text-blue-500 text-3xl mb-2"><i class="fas fa-broadcast-tower"></i></div>
+                            <strong class="block text-gray-800">Step 1: Request (Broadcast)</strong>
+                            <p class="text-xs mt-2 text-gray-600">"Siapa pemilik IP 192.168.1.20? Kirim MAC-mu!" (Target FF:FF:FF:FF:FF:FF)</p>
+                        </div>
+                        <div class="p-4 border rounded-lg bg-gray-50">
+                            <div class="text-green-500 text-3xl mb-2"><i class="fas fa-reply"></i></div>
+                            <strong class="block text-gray-800">Step 2: Reply (Unicast)</strong>
+                            <p class="text-xs mt-2 text-gray-600">"Itu Saya! MAC saya AA:BB:CC:11:22:33" (Target: MAC Penanya)</p>
+                        </div>
+                    </div>
+
+                    <!-- ARP Animation Card -->
+                    <div class="mt-6 border-t pt-6">
+                        <div class="text-lg font-bold mb-2">Animasi ARP: Request → Reply</div>
+
+                        <div class="relative bg-gray-50 rounded-lg p-4">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="text-center">
+                                    <div class="text-sm font-bold">Requester</div>
+                                    <div class="text-xs text-gray-500">Host (Client)</div>
+                                    <div class="mt-2 text-blue-500 text-2xl"><i class="fas fa-laptop"></i></div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-sm font-bold">Target</div>
+                                    <div class="text-xs text-gray-500">Responder</div>
+                                    <div class="mt-2 text-green-500 text-2xl"><i class="fas fa-desktop"></i></div>
+                                </div>
+                            </div>
+
+                            <div class="relative h-24 bg-white rounded border p-4 overflow-hidden">
+                                <div class="arp-msg msg-req"><i class="fas fa-bullhorn"></i><span class="ml-2 font-semibold">ARP Request</span><span class="ml-3 text-xs msg-time">0 ms</span></div>
+                                <div class="arp-msg msg-rep"><i class="fas fa-reply"></i><span class="ml-2 font-semibold">ARP Reply</span><span class="ml-3 text-xs msg-time">0 ms</span></div>
+
+                                <svg class="absolute inset-0 w-full h-full" aria-hidden="true">
+                                    <defs>
+                                        <marker id="arrow-arp" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                                            <path d="M0 0 L8 4 L0 8 z" fill="#cbd5e1"></path>
+                                        </marker>
+                                    </defs>
+                                    <line x1="12%" y1="78%" x2="88%" y2="78%" stroke="#e6eef2" stroke-width="1.5" marker-end="url(#arrow-arp)"></line>
+                                    <line x1="88%" y1="22%" x2="12%" y2="22%" stroke="#e6eef2" stroke-width="1.5" marker-end="url(#arrow-arp)"></line>
+                                </svg>
+
+                            </div>
+
+                            <div class="mt-4 flex gap-3 items-center">
+                                <button id="arpPlay" class="quiz-btn">Play</button>
+                                <button id="arpPause" class="quiz-btn hidden">Pause</button>
+                                <button id="arpStep" class="quiz-btn">Step</button>
+                                <button id="arpToggleFormat" class="quiz-btn">Tampilkan JSON</button>
+                                <div class="text-sm text-gray-500">Animasi ARP (Broadcast Request → Unicast Reply)</div>
+                            </div>
+
+                            <!-- ARP Detail panel and live region -->
+                            <div id="arpDetails" class="mt-4 p-3 bg-white border rounded text-sm">
+                                <div class="font-semibold mb-1">Current: <span id="arpStepName">—</span></div>
+                                <div id="arpStepDesc" class="text-gray-700">Tekan "Play" atau "Step" untuk melihat paket ARP yang dikirim.</div>
+                                <pre id="arpStepData" class="mt-2 bg-gray-50 p-2 rounded text-xs text-gray-800 overflow-auto">—</pre>
+                            </div>
+                            <div id="arpLive" aria-live="polite" aria-atomic="true" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;"> </div>
+
+                            <style>
+                                .arp-msg { position:absolute; top:50%; transform:translateY(-50%); padding:8px 10px; border-radius:999px; color:white; font-weight:600; font-size:0.9rem; display:flex; align-items:center; gap:8px; opacity:0; }
+                                .msg-req { left:8%; background:linear-gradient(90deg,#06b6d4,#0891b2); border:1px solid rgba(6,182,212,0.2); }
+                                .msg-rep { left:82%; background:linear-gradient(90deg,#34d399,#10b981); border:1px solid rgba(34,197,94,0.18); }
+
+                                .arp-to-server { animation: arpToServer 1.2s ease-in-out forwards; }
+                                .arp-to-client { animation: arpToClient 1.2s ease-in-out forwards; }
+
+                                @keyframes arpToServer {
+                                    0% { transform: translate(0, -50%); opacity:1; }
+                                    50% { transform: translate(72%, -50%); opacity:1; }
+                                    100% { transform: translate(0, -50%); opacity:0; }
+                                }
+                                @keyframes arpToClient {
+                                    0% { transform: translate(0, -50%); opacity:1; }
+                                    50% { transform: translate(-72%, -50%); opacity:1; }
+                                    100% { transform: translate(0, -50%); opacity:0; }
+                                }
+                            </style>
+
+                            <script>
+                                (function(){
+                                    const play = document.getElementById('arpPlay');
+                                    const pause = document.getElementById('arpPause');
+                                    const step = document.getElementById('arpStep');
+                                    const toggle = document.getElementById('arpToggleFormat');
+                                    const req = document.querySelector('.msg-req');
+                                    const rep = document.querySelector('.msg-rep');
+                                    const name = document.getElementById('arpStepName');
+                                    const desc = document.getElementById('arpStepDesc');
+                                    const data = document.getElementById('arpStepData');
+                                    const live = document.getElementById('arpLive');
+                                    let running=false, timers=[]; let start=0; let showJson=false; let last=null;
+
+                                    const arpInfo = {
+                                        request: {
+                                            title: 'ARP Request (Broadcast)',
+                                            desc: 'Client menanyakan siapa pemilik IP tertentu menggunakan broadcast ARP.',
+                                            data: `Hardware Type: Ethernet (1)\nProtocol: IPv4 (0x0800)\nOpcode: Request (1)\nSender MAC: AA:BB:CC:11:22:33\nSender IP: 192.168.1.20\nTarget MAC: 00:00:00:00:00:00 (unknown)\nTarget IP: 192.168.1.1`,
+                                            json: `{
+  "htype": 1,
+  "ptype": "IPv4",
+  "opcode": "request",
+  "sender_mac": "AA:BB:CC:11:22:33",
+  "sender_ip": "192.168.1.20",
+  "target_mac": "00:00:00:00:00:00",
+  "target_ip": "192.168.1.1"
+}`
+                                        },
+                                        reply: {
+                                            title: 'ARP Reply (Unicast)',
+                                            desc: 'Device yang memiliki IP menjawab dengan MAC-nya (unicast ke requester).',
+                                            data: `Hardware Type: Ethernet (1)\nProtocol: IPv4 (0x0800)\nOpcode: Reply (2)\nSender MAC: 11:22:33:AA:BB:CC\nSender IP: 192.168.1.1\nTarget MAC: AA:BB:CC:11:22:33\nTarget IP: 192.168.1.20`,
+                                            json: `{
+  "htype": 1,
+  "ptype": "IPv4",
+  "opcode": "reply",
+  "sender_mac": "11:22:33:AA:BB:CC",
+  "sender_ip": "192.168.1.1",
+  "target_mac": "AA:BB:CC:11:22:33",
+  "target_ip": "192.168.1.20"
+}`
+                                        }
+                                    };
+
+                                    function clearAll(){ timers.forEach(t=>clearTimeout(t)); timers=[]; }
+                                    function reset(){ clearAll(); [req,rep].forEach(m=>{ m.style.opacity=0; m.classList.remove('arp-to-server','arp-to-client'); m.querySelector('.msg-time').innerText='0 ms'; }); name.innerText='—'; desc.innerText='Tekan "Play" atau "Step" untuk melihat paket ARP yang dikirim.'; data.innerText='—'; live.innerText=''; last=null; }
+
+                                    function announce(k){ last=k; name.innerText=arpInfo[k].title; desc.innerText=arpInfo[k].desc; data.innerText = showJson ? arpInfo[k].json : arpInfo[k].data; live.innerText = `${arpInfo[k].title}: ${arpInfo[k].desc}` + (showJson ? ' (JSON view)' : ''); }
+
+                                    toggle.addEventListener('click', ()=>{ showJson = !showJson; toggle.innerText = showJson ? 'Tampilkan Plain' : 'Tampilkan JSON'; if(last) announce(last); });
+
+                                    function run(){ reset(); clearAll(); start = Date.now();
+                                        timers.push(setTimeout(()=>{ req.classList.add('arp-to-server'); req.querySelector('.msg-time').innerText=(Date.now()-start)+' ms'; announce('request'); }, 120));
+                                        timers.push(setTimeout(()=>{ rep.classList.add('arp-to-client'); rep.querySelector('.msg-time').innerText=(Date.now()-start)+' ms'; announce('reply'); }, 120 + 800));
+                                    }
+
+                                    function loop(){ if(!running) return; run(); timers.push(setTimeout(loop, 2200)); }
+
+                                    play.addEventListener('click', ()=>{ running=true; play.classList.add('hidden'); pause.classList.remove('hidden'); run(); timers.push(setTimeout(loop, 2200)); });
+                                    pause.addEventListener('click', ()=>{ running=false; pause.classList.add('hidden'); play.classList.remove('hidden'); clearAll(); });
+                                    step.addEventListener('click', ()=>{ running=false; pause.classList.add('hidden'); play.classList.remove('hidden'); clearAll(); run(); });
+
+                                    window.addEventListener('unload', ()=>{ clearAll(); });
+                                })();
+                            </script>
+
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-header"><div class="section-icon bg-yellow-100 text-yellow-600"><i class="fas fa-shield-alt"></i></div><h2 class="text-2xl font-bold">Mode ARP</h2></div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div class="border p-4 rounded bg-green-50 border-green-200">
+                        <strong class="text-green-800 text-lg">Enabled</strong>
+                        <p class="text-xs text-gray-600 mt-2">Default. Router otomatis mempelajari dan menyimpan MAC address dari traffic yang masuk.</p>
+                    </div>
+                    <div class="border p-4 rounded bg-red-50 border-red-200">
+                        <strong class="text-red-800 text-lg">Reply-Only (Security)</strong>
+                        <p class="text-xs text-gray-600 mt-2">Router tidak belajar MAC baru secara dinamis; hanya menjawab client yang sudah terdaftar di Static ARP (biasanya via DHCP lease). Berguna untuk mencegah IP spoofing/masquerade lokal.</p>
+                    </div>
+                </div>
+
+                <div class="section-header"><div class="section-icon bg-teal-100 text-teal-600"><i class="fas fa-sitemap"></i></div><h2 class="text-2xl font-bold">Penjelasan: DHCP (Dynamic Host Configuration Protocol)</h2></div>
+                <div class="card bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden mb-6 p-6">
+                    <p class="text-sm text-gray-700">DHCP adalah protokol yang digunakan untuk memberikan konfigurasi IP secara otomatis kepada perangkat di jaringan (client). DHCP menangani alokasi IP, subnet mask, gateway, DNS, dan parameter lain melalui sebuah proses singkat yang biasa disebut <strong>DORA</strong> (Discover, Offer, Request, Acknowledge).</p>
+                    <p class="text-sm text-gray-700"><strong>Komponen penting:</strong> <em>DHCP Server</em> (melayani permintaan), <em>DHCP Pool</em> (rentang IP), <em>DHCP Network</em> (informasi gateway/DNS), dan <em>Lease</em> (masa sewa IP).</p>
+                    <p class="text-sm text-gray-700"><strong>Proses singkat (DORA):</strong></p>
+                    <ul class="text-sm text-gray-700 list-disc pl-6">
+                        <li><strong>Discover:</strong> Client broadcast mencari DHCP server.</li>
+                        <li><strong>Offer:</strong> Server menawarkan IP dan parameter jaringan.</li>
+                        <li><strong>Request:</strong> Client meminta IP yang ditawarkan.</li>
+                        <li><strong>Acknowledge:</strong> Server mengkonfirmasi dan menambahkan lease.</li>
+                    </ul>
+                </div>
+
+                <div class="mt-6">
+                    <div class="card bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden p-6">
+                        <div class="flex items-center justify-between">
+                            <div class="text-center">
+                                <div class="text-sm font-bold">Client</div>
+                                <div class="text-xs text-gray-500 mt-1">Host / NIC</div>
+                                <div class="mt-3 text-blue-500 text-3xl"><i class="fas fa-laptop"></i></div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-sm font-bold">DHCP Server</div>
+                                <div class="text-xs text-gray-500 mt-1">Router / Server</div>
+                                <div class="mt-3 text-red-500 text-3xl"><i class="fas fa-server"></i></div>
+                            </div>
+                        </div>
+
+                        <div class="relative mt-6 h-28 bg-gray-50 rounded-lg flex items-center px-6 overflow-hidden">
+                            <div class="w-full relative" id="doraArea">
+                                <div class="dora-msg msg-discover"><i class="fas fa-bullhorn"></i><span class="msg-label ml-2">Discover</span><span class="msg-time ml-3">0 ms</span></div>
+                                <div class="dora-msg msg-offer"><i class="fas fa-handshake"></i><span class="msg-label ml-2">Offer</span><span class="msg-time ml-3">0 ms</span></div>
+                                <div class="dora-msg msg-request"><i class="fas fa-paper-plane"></i><span class="msg-label ml-2">Request</span><span class="msg-time ml-3">0 ms</span></div>
+                                <div class="dora-msg msg-ack"><i class="fas fa-check-circle"></i><span class="msg-label ml-2">Ack</span><span class="msg-time ml-3">0 ms</span></div>
+
+                                <svg class="absolute inset-0 w-full h-full" aria-hidden="true">
+                                    <defs>
+                                        <marker id="arrow" markerWidth="10" markerHeight="10" refX="6" refY="5" orient="auto">
+                                            <path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"></path>
+                                        </marker>
+                                    </defs>
+                                    <!-- Line client->server -->
+                                    <line x1="12%" y1="62%" x2="88%" y2="62%" stroke="#e2e8f0" stroke-width="2" marker-end="url(#arrow)"></line>
+                                    <!-- Line server->client -->
+                                    <line x1="88%" y1="38%" x2="12%" y2="38%" stroke="#e2e8f0" stroke-width="2" marker-end="url(#arrow)"></line>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 flex gap-3 items-center">
+                            <button id="doraPlay" class="quiz-btn">Play</button>
+                            <button id="doraPause" class="quiz-btn hidden">Pause</button>
+                            <button id="doraStep" class="quiz-btn">Step</button>
+                            <button id="doraToggleFormat" class="quiz-btn">Tampilkan JSON</button>
+                            <div class="text-sm text-gray-500 mt-1">Animasi DORA (Discover → Offer → Request → Ack)</div>
+                        </div>
+
+                        <!-- Detail panel: shows exchanged DATA and example payload -->
+                        <div id="doraDetails" class="mt-4 p-4 bg-white border rounded text-sm">
+                            <div class="font-semibold mb-1">Current: <span id="doraStepName">—</span></div>
+                            <div id="doraStepDesc" class="text-gray-700">Tekan "Play" atau "Step" untuk melihat data yang dipertukarkan pada setiap tahap.</div>
+                            <pre id="doraStepData" class="mt-3 bg-gray-50 p-3 rounded text-xs text-gray-800 overflow-auto">—</pre>
+                        </div>
+
+                        <!-- Screen-reader live region -->
+                        <div id="doraLive" aria-live="polite" aria-atomic="true" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;"> </div>
+
+                        <style>
+                            /* Animated message styling with icons and time */
+                            .dora-msg { position:absolute; top:50%; transform:translateY(-50%); padding:8px 12px; border-radius:999px; color:white; font-weight:700; font-size:0.9rem; display:flex; align-items:center; gap:8px; opacity:0; }
+                            .dora-msg i { font-size:1rem; opacity:0.95; }
+                            .msg-time { font-size:0.75rem; background:rgba(255,255,255,0.12); padding:2px 6px; border-radius:6px; font-weight:600; }
+
+                            .msg-discover { left:8%; background:linear-gradient(90deg,#0ea5a4,#0891b2); border:2px solid rgba(2,132,199,0.2); }
+                            .msg-offer { left:82%; background:linear-gradient(90deg,#10b981,#059669); border:2px solid rgba(6,95,70,0.2); }
+                            .msg-request { left:8%; background:linear-gradient(90deg,#f59e0b,#d97706); border:2px solid rgba(168,85,0,0.2); }
+                            .msg-ack { left:82%; background:linear-gradient(90deg,#8b5cf6,#7c3aed); border:2px solid rgba(88,60,186,0.2); }
+
+                            .animate-to-server { animation: toServer 1.6s ease-in-out forwards; }
+                            .animate-to-client { animation: toClient 1.6s ease-in-out forwards; }
+
+                            @keyframes toServer {
+                                0% { transform: translate(0, -50%); opacity:1; }
+                                40% { opacity:1; }
+                                60% { transform: translate(70%, -50%); opacity:1; }
+                                100% { transform: translate(0, -50%); opacity:0; }
+                            }
+                            @keyframes toClient {
+                                0% { transform: translate(0, -50%); opacity:1; }
+                                40% { opacity:1; }
+                                60% { transform: translate(-70%, -50%); opacity:1; }
+                                100% { transform: translate(0, -50%); opacity:0; }
+                            }
+
+                            .show-time { box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
+                            #doraDetails pre { white-space: pre-wrap; }
+                        </style>
+
+                        <script>
+                            (function(){
+                                const playBtn = document.getElementById('doraPlay');
+                                const pauseBtn = document.getElementById('doraPause');
+                                const stepBtn = document.getElementById('doraStep');
+                                const toggleFormatBtn = document.getElementById('doraToggleFormat');
+                                const discover = document.querySelector('.msg-discover');
+                                const offer = document.querySelector('.msg-offer');
+                                const request = document.querySelector('.msg-request');
+                                const ack = document.querySelector('.msg-ack');
+                                const stepName = document.getElementById('doraStepName');
+                                const stepDesc = document.getElementById('doraStepDesc');
+                                const stepData = document.getElementById('doraStepData');
+                                const live = document.getElementById('doraLive');
+
+                                let running = false; let timerIds = []; let startTime = 0; let showJson = false; let lastStepKey = null;
+
+                                const stepInfo = {
+                                    discover: {
+                                        title: 'Discover (DHCPDISCOVER)',
+                                        desc: 'Client broadcast mencari server. Pesan berisi identitas client dan parameter yang diminta (Parameter Request List).',
+                                        data: `Opcode: BOOTREQUEST\nTransaction ID: 0x1a2b3c4d\nClient MAC (chaddr): AA:BB:CC:11:22:33\nOptions: [53=DISCOVER, 61=Client-Identifier, 55=Param-Request(1,3,6), 50=Requested IP (optional)]`,
+                                        json: `{
+  "op": "BOOTREQUEST",
+  "xid": "0x1a2b3c4d",
+  "chaddr": "AA:BB:CC:11:22:33",
+  "options": {
+    "53": "DISCOVER",
+    "61": "Client-Identifier",
+    "55": [1,3,6]
+  }
+}`
+                                    },
+                                    offer: {
+                                        title: 'Offer (DHCPOFFER)',
+                                        desc: 'Server menawarkan alamat IP dan parameter jaringan (subnet, gateway, DNS, lease time).',
+                                        data: `Your IP (yiaddr): 192.168.10.12\nServer IP (siaddr): 192.168.10.1\nLease Time: 1d\nSubnet Mask: 255.255.255.0\nRouter: 192.168.10.1\nDNS: 8.8.8.8\nOptions: [53=OFFER, 54=Server-Identifier]`,
+                                        json: `{
+  "yiaddr": "192.168.10.12",
+  "siaddr": "192.168.10.1",
+  "lease_time": "86400",
+  "subnet_mask": "255.255.255.0",
+  "router": "192.168.10.1",
+  "dns": ["8.8.8.8"]
+}`
+                                    },
+                                    request: {
+                                        title: 'Request (DHCPREQUEST)',
+                                        desc: 'Client meminta IP tertentu (biasanya IP dari Offer) dan menyatakan server yang dipilih.',
+                                        data: `Requested IP: 192.168.10.12\nServer Identifier: 192.168.10.1\nClient MAC: AA:BB:CC:11:22:33\nOptions: [53=REQUEST, 55=Param-Request]`,
+                                        json: `{
+  "requested_ip": "192.168.10.12",
+  "server_id": "192.168.10.1",
+  "chaddr": "AA:BB:CC:11:22:33"
+}`
+                                    },
+                                    ack: {
+                                        title: 'Acknowledge (DHCPACK)',
+                                        desc: 'Server mengkonfirmasi alokasi IP, memberikan lease dan parameter akhir.',
+                                        data: `Assigned IP: 192.168.10.12\nLease Time: 86400 (1 day)\nSubnet Mask: 255.255.255.0\nRouter: 192.168.10.1\nDNS: 8.8.8.8\nNotes: Client now configures interface with these settings.`,
+                                        json: `{
+  "assigned_ip": "192.168.10.12",
+  "lease_time": 86400,
+  "subnet_mask": "255.255.255.0",
+  "router": "192.168.10.1",
+  "dns": ["8.8.8.8"]
+}`
+                                    }
+                                };
+
+                                function clearTimers(){ timerIds.forEach(id=>clearTimeout(id)); timerIds=[]; }
+                                function resetMsgs(){
+                                    [discover,offer,request,ack].forEach(m=>{ m.style.opacity=0; m.classList.remove('animate-to-server','animate-to-client','show-time'); m.querySelector('.msg-time').innerText = '0 ms'; });
+                                    stepName.innerText = '—';
+                                    stepDesc.innerText = 'Tekan "Play" atau "Step" untuk melihat data yang dipertukarkan pada setiap tahap.';
+                                    stepData.innerText = '—';
+                                    live.innerText = '';
+                                    lastStepKey = null;
+                                }
+
+                                function announce(stepKey){
+                                    const info = stepInfo[stepKey];
+                                    lastStepKey = stepKey;
+                                    stepName.innerText = info.title;
+                                    stepDesc.innerText = info.desc;
+                                    stepData.innerText = showJson ? info.json : info.data;
+                                    live.innerText = `${info.title}: ${info.desc}` + (showJson ? ' (JSON view)' : '');
+                                }
+
+                                toggleFormatBtn.addEventListener('click', ()=>{
+                                    showJson = !showJson;
+                                    toggleFormatBtn.innerText = showJson ? 'Tampilkan Plain' : 'Tampilkan JSON';
+                                    // update detail panel if currently showing a step
+                                    if(lastStepKey) announce(lastStepKey);
+                                });
+
+                                function runSequence(){
+                                    resetMsgs(); clearTimers(); startTime = Date.now();
+                                    // Discover -> to server
+                                    timerIds.push(setTimeout(()=>{ discover.classList.add('animate-to-server'); discover.querySelector('.msg-time').innerText = (Date.now()-startTime) + ' ms'; discover.classList.add('show-time'); announce('discover'); setTimeout(()=>discover.classList.remove('show-time'), 1600); }, 150));
+                                    // Offer -> to client (delay)
+                                    timerIds.push(setTimeout(()=>{ offer.classList.add('animate-to-client'); offer.querySelector('.msg-time').innerText = (Date.now()-startTime) + 'ms'; offer.classList.add('show-time'); announce('offer'); setTimeout(()=>offer.classList.remove('show-time'), 1600); }, 150 + 900));
+                                    // Request -> to server
+                                    timerIds.push(setTimeout(()=>{ request.classList.add('animate-to-server'); request.querySelector('.msg-time').innerText = (Date.now()-startTime) + ' ms'; request.classList.add('show-time'); announce('request'); setTimeout(()=>request.classList.remove('show-time'), 1600); }, 150 + 900*2));
+                                    // Ack -> to client
+                                    timerIds.push(setTimeout(()=>{ ack.classList.add('animate-to-client'); ack.querySelector('.msg-time').innerText = (Date.now()-startTime) + ' ms'; ack.classList.add('show-time'); announce('ack'); setTimeout(()=>ack.classList.remove('show-time'), 1600); }, 150 + 900*3));
+                                }
+
+                                function loop(){ if(!running) return; runSequence(); timerIds.push(setTimeout(loop, 4200)); }
+
+                                playBtn.addEventListener('click', ()=>{ running=true; playBtn.classList.add('hidden'); pauseBtn.classList.remove('hidden'); runSequence(); timerIds.push(setTimeout(loop, 4200)); });
+                                pauseBtn.addEventListener('click', ()=>{ running=false; pauseBtn.classList.add('hidden'); playBtn.classList.remove('hidden'); clearTimers(); });
+                                stepBtn.addEventListener('click', ()=>{ running=false; pauseBtn.classList.add('hidden'); playBtn.classList.remove('hidden'); clearTimers(); runSequence(); });
+
+                                // cleanup on navigation (optional)
+                                window.addEventListener('unload', ()=>{ clearTimers(); });
+                            })();
+                        </script>
+                    </div>
+                    <p class="text-sm text-gray-600 mt-2">Animasi proses <strong>DORA</strong>: Discover → Offer → Request → Acknowledge.</p>
+                </div>
+
+                <div class="section-header"><div class="section-icon bg-indigo-100 text-indigo-600"><i class="fas fa-terminal"></i></div><h2 class="text-2xl font-bold">Lab: Konfigurasi DHCP Server & DHCP Client</h2></div>
+
+                <div class="code-box">
+# A. DHCP Server - Konfigurasi Dasar
+# 1) Buat pool alamat
+/ip pool add name=dhcp_pool ranges=192.168.10.10-192.168.10.100
+
+# 2) Tambahkan network (gateway + DNS)
+/ip dhcp-server network add address=192.168.10.0/24 gateway=192.168.10.1 dns-server=8.8.8.8
+
+# 3) Tambahkan DHCP server pada interface (mis: ether2)
+/ip dhcp-server add name=dhcp1 interface=ether2 address-pool=dhcp_pool lease-time=1d
+
+# 4) Aktifkan opsi keamanan & otomatisasi ARP
+/ip dhcp-server set dhcp1 add-arp=yes authoritative=yes
+
+# 5) (Optional) Buat static lease berdasarkan MAC
+/ip dhcp-server lease add address=192.168.10.50 mac-address=AA:BB:CC:11:22:33 server=dhcp1 comment="Printer HQ"
+
+# 6) Cek konfigurasi dan lease
+/ip pool print
+/ip dhcp-server print
+/ip dhcp-server network print
+/ip dhcp-server lease print
+
+# B. DHCP Client - Mengkonfigurasi Router atau Interface Klien
+# 1) Pada RouterOS (misal interface ether3 sebagai client)
+/ip dhcp-client add interface=ether3 disabled=no
+/ip dhcp-client print detail
+
+# 2) Pada PC/Host: set NIC ke DHCP dan periksa alamat (ipconfig /all atau ifconfig)
+
+# C. Integrasi dengan Secure ARP
+# Pastikan router menambahkan ARP otomatis untuk lease dari DHCP, lalu kunci interface jika perlu
+/ip dhcp-server set dhcp1 add-arp=yes
+/interface ethernet set ether2 arp=reply-only
+
+# D. Debug / Test
+/ping 192.168.10.1
+/ip arp print
+/ip dhcp-server lease print
+                </div>
+
+                <div class="section-header"><div class="section-icon bg-purple-100 text-purple-600"><i class="fas fa-question-circle"></i></div><h2 class="text-2xl font-bold">Kuis & Latihan</h2></div>
+
+                <!-- Auto-Quiz DHCP -->
+                <div class="quiz-card" id="autoQuizDHCP">
+                  <p class="font-bold mb-2">Soal Latihan DHCP (Auto-Grade)</p>
+                  <div class="text-sm text-gray-700 mb-3">
+                    <div class="mb-2" data-correct="a">
+                      <div class="font-medium">1) Urutan pesan DHCP yang benar adalah …</div>
+                      <label><input type="radio" name="d1" value="a"> a) Discover → Offer → Request → Ack</label><br />
+                      <label><input type="radio" name="d1" value="b"> b) Discover → Request → Offer → Ack</label>
+                      <div class="mt-1 mq-feedback text-sm"></div>
+                    </div>
+                    <div class="mb-2" data-correct="b">
+                      <div class="font-medium">2) Port yang digunakan DHCP server untuk menerima pesan klien adalah …</div>
+                      <label><input type="radio" name="d2" value="a"> a) 67 (client)</label><br />
+                      <label><input type="radio" name="d2" value="b"> b) 67 (server)</label><br />
+                      <label><input type="radio" name="d2" value="c"> c) 68 (server)</label>
+                      <div class="mt-1 mq-feedback text-sm"></div>
+                    </div>
+                    <div class="mb-2" data-correct="b">
+                      <div class="font-medium">3) Perintah RouterOS untuk membuat DHCP server adalah …</div>
+                      <label><input type="radio" name="d3" value="a"> a) /ip pool add name=dhcp1</label><br />
+                      <label><input type="radio" name="d3" value="b"> b) /ip dhcp-server add name=dhcp1 interface=bridge1</label><br />
+                      <label><input type="radio" name="d3" value="c"> c) /ip address add dhcp-server=dhcp1</label>
+                      <div class="mt-1 mq-feedback text-sm"></div>
+                    </div>
+                  </div>
+                  <div class="flex gap-2 items-center">
+                    <button class="quiz-btn" onclick="gradeQuiz('autoQuizDHCP')">Grade</button>
+                    <button class="quiz-btn bg-gray-200 text-gray-800" onclick="resetQuiz('autoQuizDHCP')">Reset</button>
+                    <div id="autoQuizDHCPResult" class="text-sm text-gray-700 ml-3"></div>
+                  </div>
+                </div>
+                <div class="quiz-card">
+                    <p class="font-bold mb-2">1. Apa fungsi utama mode ARP 'Reply-Only'?</p>
+                    <button type="button" onclick="toggleAnswer('q1')" aria-controls="q1" aria-expanded="false" class="quiz-btn">Lihat Jawaban</button>
+                    <div id="q1" class="answer-box hidden"><strong>Jawaban:</strong> Mencegah client asing dengan IP statis terhubung; router hanya melayani MAC yang terdaftar di ARP (biasanya dari DHCP lease).</div>
+                </div>
+                <div class="quiz-card">
+                    <p class="font-bold mb-2">2. Perintah apa untuk memaksa DHCP server menambahkan entri ARP?</p>
+                    <button type="button" onclick="toggleAnswer('q2')" aria-controls="q2" aria-expanded="false" class="quiz-btn">Lihat Jawaban</button>
+                    <div id="q2" class="answer-box hidden"><strong>Jawaban:</strong> /ip dhcp-server set [find name=dhcp1] add-arp=yes</div>
+                </div>
+
+                <div class="quiz-card">
+                    <p class="font-bold mb-2">3. Langkah pertama ketika DHCP client tidak mendapatkan IP adalah ...</p>
+                    <button type="button" onclick="toggleAnswer('edhcp1')" aria-controls="edhcp1" aria-expanded="false" class="quiz-btn">Lihat Jawaban</button>
+                    <div id="edhcp1" class="answer-box hidden">Cek apakah DHCP server aktif, pool tersedia, dan interface terlampir benar (/ip dhcp-server print).</div>
+                </div>
+                <div class="quiz-card">
+                    <p class="font-bold mb-2">4. Port UDP yang digunakan oleh DHCP server untuk menerima pesan klien adalah ...</p>
+                    <button type="button" onclick="toggleAnswer('edhcp2')" aria-controls="edhcp2" aria-expanded="false" class="quiz-btn">Lihat Jawaban</button>
+                    <div id="edhcp2" class="answer-box hidden">Port 67 pada server (client menggunakan port 68).</div>
+                </div>
+                <div class="quiz-card">
+                    <p class="font-bold mb-2">5. Perintah RouterOS untuk melihat daftar lease DHCP saat ini?</p>
+                    <button type="button" onclick="toggleAnswer('edhcp3')" aria-controls="edhcp3" aria-expanded="false" class="quiz-btn">Lihat Jawaban</button>
+                    <div id="edhcp3" class="answer-box hidden">/ip dhcp-server lease print</div>
+                </div>
+
+                <script src="assets/js/quiz-grader.js"></script>
+                <footer class="mt-12 text-center text-gray-400 text-sm pb-8"><p>&copy; 2026 MikroTik Master. Materi Pendidikan Jaringan Komputer.</p></footer>
+        </main>
+    </div>
+</body>
+</html>"},{ 

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bab 2: Pengenalan IEEE 802 - Pak Supono</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .fade-in { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Sidebar Active State */
+        .nav-link.active { background-color: #eff6ff; color: #1d4ed8; border-right: 4px solid #2563eb; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 flex h-screen overflow-hidden">
+
+    <!-- Sidebar -->
+    <aside class="w-64 bg-white border-r border-slate-200 flex-shrink-0 hidden md:flex flex-col z-20">
+        <div class="p-6 border-b border-slate-100 bg-slate-800 text-white">
+            <a href="index.html" class="flex items-center gap-2 hover:text-blue-300 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                <span class="font-bold">Kembali ke Home</span>
+            </a>
+            <p class="text-xs text-slate-400 mt-2">Modul Jaringan</p>
+        </div>
+        <nav class="flex-1 overflow-y-auto p-4 space-y-1">
+            <a href="bab1_osi.html" class="block px-4 py-3 rounded text-sm font-medium text-slate-600 hover:bg-slate-50">1. OSI & TCP/IP</a>
+            <a href="bab2_ieee.html" class="block px-4 py-3 rounded text-sm font-medium nav-link active">2. Pengenalan IEEE</a>
+            <a href="bab3_ethernet.html" class="block px-4 py-3 rounded text-sm font-medium text-slate-600 hover:bg-slate-50">3. Ethernet (Kabel)</a>
+            <a href="bab4_wifi.html" class="block px-4 py-3 rounded text-sm font-medium text-slate-600 hover:bg-slate-50">4. Wi-Fi (Wireless)</a>
+            <a href="bab5_kuis.html" class="block px-4 py-3 rounded text-sm font-medium text-slate-600 hover:bg-slate-50">5. Kuis</a>
+            <a href="bab6_deepdive.html" class="block px-4 py-3 rounded text-sm font-medium text-slate-600 hover:bg-slate-50">6. Deep Dive Visual</a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-y-auto p-6 md:p-10 relative">
+        <!-- Mobile Header -->
+        <div class="md:hidden mb-6 flex justify-between items-center">
+            <a href="index.html" class="text-blue-600 font-bold flex items-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                Home
+            </a>
+            <h1 class="text-lg font-bold">Bab 2: IEEE 802</h1>
+        </div>
+
+        <div class="fade-in max-w-4xl mx-auto">
+            <div class="flex items-center gap-4 mb-6">
+                <div class="bg-indigo-100 p-3 rounded-full text-3xl">📘</div>
+                <div>
+                    <h1 class="text-3xl font-bold text-slate-800">Keluarga Standar IEEE 802</h1>
+                    <p class="text-slate-500">Standar internasional untuk LAN dan MAN.</p>
+                </div>
+            </div>
+
+            <!-- Content Section 1: Intro -->
+            <div class="bg-white p-8 rounded-xl shadow-sm border border-slate-200 mb-8">
+                <h3 class="text-xl font-bold text-slate-800 mb-4">Apa itu IEEE 802?</h3>
+                <p class="text-gray-600 mb-4 leading-relaxed">
+                    IEEE 802 adalah sekumpulan standar yang dikeluarkan oleh <em>Institute of Electrical and Electronics Engineers</em> (IEEE) untuk mengatur teknologi jaringan area lokal (LAN) dan metropolitan (MAN).
+                </p>
+                <div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-2">
+                    <p class="font-semibold text-blue-700">Posisi di Model OSI:</p>
+                    <p class="text-sm text-blue-600">Standar ini bekerja secara spesifik pada <strong>Layer 1 (Physical)</strong> dan <strong>Layer 2 (Data Link - Sublayer LLC & MAC)</strong>.</p>
+                </div>
+            </div>
+
+            <!-- Content Section 2: Hierarchy Tree -->
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 mb-8">
+                <h3 class="font-bold text-lg mb-6 text-center text-slate-700">Hirarki Keluarga Standar IEEE 802</h3>
+                
+                <div class="flex flex-col items-center">
+                    <!-- Root -->
+                    <div class="bg-slate-800 text-white px-6 py-3 rounded-lg font-bold shadow-md mb-4 w-64 text-center">IEEE 802 (LMSC)</div>
+                    <div class="h-8 w-0.5 bg-slate-300 mb-2"></div>
+                    
+                    <!-- Branches -->
+                    <div class="flex flex-wrap justify-center gap-4 md:gap-8 w-full">
+                        
+                        <!-- 802.1 -->
+                        <div class="flex flex-col items-center group">
+                            <div class="h-4 w-0.5 bg-slate-300"></div>
+                            <div class="border-t-2 border-slate-300 w-full mb-2"></div>
+                            <div class="bg-purple-100 text-purple-800 px-4 py-3 rounded-lg font-semibold text-sm border border-purple-200 hover:shadow-md transition text-center w-32">
+                                <span class="block text-lg font-bold">802.1</span>
+                                <span class="text-xs opacity-75">Bridging &<br>Mgmt</span>
+                            </div>
+                        </div>
+
+                        <!-- 802.3 -->
+                        <div class="flex flex-col items-center group">
+                            <div class="h-4 w-0.5 bg-slate-300"></div>
+                            <div class="border-t-2 border-slate-300 w-full mb-2"></div>
+                            <div class="bg-blue-100 text-blue-800 px-4 py-3 rounded-lg font-semibold text-sm border border-blue-200 hover:shadow-md transition text-center w-32 transform hover:-translate-y-1">
+                                <span class="block text-lg font-bold">802.3</span>
+                                <span class="text-xs opacity-75">Ethernet<br>(Kabel)</span>
+                            </div>
+                        </div>
+
+                        <!-- 802.11 -->
+                        <div class="flex flex-col items-center group">
+                            <div class="h-4 w-0.5 bg-slate-300"></div>
+                            <div class="border-t-2 border-slate-300 w-full mb-2"></div>
+                            <div class="bg-orange-100 text-orange-800 px-4 py-3 rounded-lg font-semibold text-sm border border-orange-200 hover:shadow-md transition text-center w-32 transform hover:-translate-y-1">
+                                <span class="block text-lg font-bold">802.11</span>
+                                <span class="text-xs opacity-75">Wi-Fi<br>(Wireless)</span>
+                            </div>
+                        </div>
+
+                        <!-- 802.15 -->
+                        <div class="flex flex-col items-center group">
+                            <div class="h-4 w-0.5 bg-slate-300"></div>
+                            <div class="border-t-2 border-slate-300 w-full mb-2"></div>
+                            <div class="bg-green-100 text-green-800 px-4 py-3 rounded-lg font-semibold text-sm border border-green-200 hover:shadow-md transition text-center w-32">
+                                <span class="block text-lg font-bold">802.15</span>
+                                <span class="text-xs opacity-75">WPAN<br>(Bluetooth)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Section 3: Detailed Table -->
+            <div class="mt-8">
+                <h3 class="text-2xl font-bold text-slate-800 mb-4">Daftar Lengkap Standar & Sub-Standar</h3>
+                <div class="overflow-x-auto bg-white rounded-lg shadow border border-gray-200">
+                    <table class="min-w-full text-sm text-left text-gray-600">
+                        <thead class="text-xs text-gray-700 uppercase bg-gray-100 border-b">
+                            <tr>
+                                <th class="px-6 py-4 w-24">Standar</th>
+                                <th class="px-6 py-4">Deskripsi & Sub-Standar Populer</th>
+                                <th class="px-6 py-4 w-32 text-center">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200">
+                            <!-- 802.1 -->
+                            <tr class="bg-purple-50 hover:bg-purple-100 transition">
+                                <td class="px-6 py-4 font-bold text-purple-800 align-top text-lg">802.1</td>
+                                <td class="px-6 py-4">
+                                    <div class="font-bold text-gray-800 mb-1">Manajemen Jaringan & Bridging</div>
+                                    <ul class="list-disc pl-4 text-xs space-y-1 text-gray-600">
+                                        <li><strong>802.1Q:</strong> VLAN Tagging (Membagi network dalam satu switch).</li>
+                                        <li><strong>802.1X:</strong> Otentikasi Port (Keamanan login sebelum connect).</li>
+                                        <li><strong>802.1D:</strong> Spanning Tree Protocol (Mencegah looping kabel).</li>
+                                    </ul>
+                                </td>
+                                <td class="px-6 py-4 text-center align-top"><span class="bg-green-100 text-green-800 text-xs font-bold px-2 py-1 rounded-full">Aktif</span></td>
+                            </tr>
+                            
+                            <!-- 802.3 -->
+                            <tr class="bg-blue-50 border-l-4 border-blue-500 hover:bg-blue-100 transition">
+                                <td class="px-6 py-4 font-bold text-blue-800 align-top text-lg">802.3</td>
+                                <td class="px-6 py-4">
+                                    <div class="font-bold text-gray-800 mb-1">Ethernet (Jaringan Kabel)</div>
+                                    <p class="text-xs text-gray-500 mb-2">Fokus utama modul Bab 3.</p>
+                                    <ul class="list-disc pl-4 text-xs space-y-1 text-gray-600">
+                                        <li><strong>802.3i:</strong> 10Base-T (10 Mbps, Kabel Twisted Pair).</li>
+                                        <li><strong>802.3u:</strong> Fast Ethernet (100 Mbps).</li>
+                                        <li><strong>802.3ab:</strong> Gigabit Ethernet (1000 Mbps via Tembaga).</li>
+                                        <li><strong>802.3af/at/bt:</strong> Power over Ethernet (Listrik via kabel LAN).</li>
+                                    </ul>
+                                </td>
+                                <td class="px-6 py-4 text-center align-top"><span class="bg-green-100 text-green-800 text-xs font-bold px-2 py-1 rounded-full">Aktif</span></td>
+                            </tr>
+                            
+                            <!-- 802.11 -->
+                            <tr class="bg-orange-50 hover:bg-orange-100 transition">
+                                <td class="px-6 py-4 font-bold text-orange-800 align-top text-lg">802.11</td>
+                                <td class="px-6 py-4">
+                                    <div class="font-bold text-gray-800 mb-1">Wireless LAN (Wi-Fi)</div>
+                                    <p class="text-xs text-gray-500 mb-2">Fokus utama modul Bab 4.</p>
+                                    <ul class="list-disc pl-4 text-xs space-y-1 text-gray-600">
+                                        <li><strong>802.11n:</strong> Wi-Fi 4 (MIMO, High Throughput).</li>
+                                        <li><strong>802.11ac:</strong> Wi-Fi 5 (Gigabit Wireless, 5GHz only).</li>
+                                        <li><strong>802.11ax:</strong> Wi-Fi 6 (High Efficiency, OFDMA).</li>
+                                        <li><strong>802.11be:</strong> Wi-Fi 7 (Ultra High Throughput).</li>
+                                    </ul>
+                                </td>
+                                <td class="px-6 py-4 text-center align-top"><span class="bg-green-100 text-green-800 text-xs font-bold px-2 py-1 rounded-full">Aktif</span></td>
+                            </tr>
+                            
+                            <!-- 802.15 -->
+                            <tr class="bg-green-50 hover:bg-green-100 transition">
+                                <td class="px-6 py-4 font-bold text-green-800 align-top text-lg">802.15</td>
+                                <td class="px-6 py-4">
+                                    <div class="font-bold text-gray-800 mb-1">Wireless PAN (Personal Area)</div>
+                                    <ul class="list-disc pl-4 text-xs space-y-1 text-gray-600">
+                                        <li><strong>802.15.1:</strong> Dasar teknologi Bluetooth (kini dikelola SIG).</li>
+                                        <li><strong>802.15.4:</strong> Low-Rate WPAN (Dasar ZigBee, Thread, Matter).</li>
+                                    </ul>
+                                </td>
+                                <td class="px-6 py-4 text-center align-top"><span class="bg-green-100 text-green-800 text-xs font-bold px-2 py-1 rounded-full">Aktif</span></td>
+                            </tr>
+                            
+                             <!-- Legacy -->
+                            <tr class="bg-gray-50 text-gray-400">
+                                <td class="px-6 py-4 font-bold align-top">Lainnya</td>
+                                <td class="px-6 py-4">
+                                    <div class="text-xs">
+                                        <span class="font-bold">802.2:</span> Logical Link Control (LLC).<br>
+                                        <span class="font-bold">802.5:</span> Token Ring (Pesaing lama Ethernet).<br>
+                                        <span class="font-bold">802.16:</span> WiMAX (Broadband Wireless).
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 text-center align-top"><span class="bg-gray-200 text-gray-600 text-xs font-bold px-2 py-1 rounded-full">Non-Aktif</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Navigation Footer -->
+            <div class="flex justify-between mt-10 pt-6 border-t border-slate-200">
+                <a href="bab1_osi.html" class="px-4 py-2 bg-slate-200 rounded hover:bg-slate-300 text-slate-700">← Bab 1: OSI Layer</a>
+                <a href="bab3_ethernet.html" class="px-4 py-2 bg-blue-600 rounded hover:bg-blue-700 text-white shadow-lg">Lanjut ke Bab 3 →</a>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

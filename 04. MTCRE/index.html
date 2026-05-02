@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MTCRE Learning Hub - Dashboard</title>
+    <style>
+      :root {
+        --primary: #2c3e50;
+        --accent: #e74c3c;
+        --secondary: #3498db;
+        --bg: #f4f7f6;
+        --card-bg: #ffffff;
+        --text: #333;
+        --text-light: #7f8c8d;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background-color: var(--bg);
+        color: var(--text);
+        margin: 0;
+        padding: 0;
+        line-height: 1.6;
+      }
+
+      /* Hero Section */
+      .hero {
+        background: linear-gradient(135deg, var(--primary), #1a252f);
+        color: white;
+        padding: 4rem 2rem;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .hero h1 {
+        font-size: 3rem;
+        margin-bottom: 10px;
+      }
+      .hero p {
+        font-size: 1.2rem;
+        opacity: 0.9;
+        max-width: 600px;
+        margin: 0 auto;
+      }
+
+      /* Animated Background Elements */
+      .bg-circle {
+        position: absolute;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.05);
+        animation: float 10s infinite ease-in-out;
+      }
+      .c1 {
+        width: 300px;
+        height: 300px;
+        top: -50px;
+        left: -50px;
+      }
+      .c2 {
+        width: 200px;
+        height: 200px;
+        bottom: 20px;
+        right: 10%;
+        animation-delay: 2s;
+      }
+
+      @keyframes float {
+        0% {
+          transform: translateY(0px);
+        }
+        50% {
+          transform: translateY(-20px);
+        }
+        100% {
+          transform: translateY(0px);
+        }
+      }
+
+      /* Container */
+      .container {
+        max-width: 1100px;
+        margin: -50px auto 50px; /* Overlap hero */
+        padding: 0 20px;
+        position: relative;
+        z-index: 10;
+      }
+
+      /* Grid Layout */
+      .module-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 25px;
+      }
+
+      /* Module Card */
+      .card {
+        background: var(--card-bg);
+        border-radius: 12px;
+        padding: 2rem;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border-top: 5px solid var(--secondary);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+      }
+
+      .card-icon {
+        font-size: 2.5rem;
+        margin-bottom: 15px;
+        display: inline-block;
+        background: #ecf0f1;
+        width: 60px;
+        height: 60px;
+        line-height: 60px;
+        text-align: center;
+        border-radius: 50%;
+      }
+
+      .card h3 {
+        margin: 0 0 10px;
+        color: var(--primary);
+      }
+      .card p {
+        color: var(--text-light);
+        font-size: 0.95rem;
+        margin-bottom: 20px;
+      }
+
+      .tags {
+        margin-bottom: 20px;
+      }
+      .tag {
+        background: #eee;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        color: #555;
+        margin-right: 5px;
+      }
+
+      /* Buttons */
+      .btn {
+        display: block;
+        text-align: center;
+        background: var(--secondary);
+        color: white;
+        text-decoration: none;
+        padding: 12px;
+        border-radius: 6px;
+        font-weight: 600;
+        transition: background 0.2s;
+      }
+      .btn:hover {
+        background: #2980b9;
+      }
+
+      .btn.locked {
+        background: #bdc3c7;
+        cursor: not-allowed;
+        pointer-events: none;
+      }
+
+      /* Footer */
+      footer {
+        text-align: center;
+        padding: 2rem;
+        color: var(--text-light);
+        font-size: 0.9rem;
+        border-top: 1px solid #eee;
+        margin-top: 3rem;
+        margin-left: 250px;
+      }
+
+      /* Sidebar Styles */
+      .sidebar {
+          height: 100%;
+          width: 250px;
+          position: fixed;
+          z-index: 200;
+          top: 0;
+          left: 0;
+          background-color: var(--primary);
+          overflow-x: hidden;
+          padding-top: 20px;
+          box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+      }
+      .sidebar a {
+          padding: 10px 15px;
+          text-decoration: none;
+          font-size: 1.1rem;
+          color: #bdc3c7;
+          display: block;
+          transition: 0.2s;
+      }
+      .sidebar a:hover, .sidebar a.active-link {
+          color: white;
+          background-color: var(--accent);
+      }
+      .sidebar .sidebar-title {
+          color: white;
+          font-size: 1.3rem;
+          padding: 0 15px 10px 15px;
+          margin-bottom: 10px;
+          border-bottom: 1px solid #4a627a;
+      }
+      .hero, .container {
+          margin-left: 250px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="sidebar">
+        <h2 class="sidebar-title">Daftar Modul</h2>
+        <a href="index.html" class="active-link">🏠 Home</a>
+        <a href="modul_1_static_routing.html">Modul 1: Static Routing</a>
+        <a href="modul_2_point_to_point.html">Modul 2: Point-to-Point</a>
+        <a href="modul_3_vpn_tunneling.html">Modul 3: VPN Tunneling</a>
+        <a href="modul_4_ospf_basic.html">Modul 4: OSPF Basic</a>
+        <a href="modul_5_ospf_advanced.html">Modul 5: OSPF Advanced</a>
+    </div>
+    <!-- Hero Section -->
+    <div class="hero">
+      <div class="bg-circle c1"></div>
+      <div class="bg-circle c2"></div>
+      <h1>MTCRE Learning Hub</h1>
+      <p>Kuasai Routing Tingkat Lanjut dengan MikroTik RouterOS. Pelajari Static Routing, OSPF, Tunneling, dan VLAN.</p>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+      <div class="module-grid">
+            <!-- Modul 1 -->
+            <div class="card">
+              <div>
+                <div class="card-icon">🚀</div>
+                <h3>Modul 1: Static Routing</h3>
+                <p>Routing statis, failover, load balancing (ECMP, PCC), dan nexthop lookup.</p>
+                <div class="tags"><span class="tag">Core</span><span class="tag">Failover</span></div>
+              </div>
+              <a href="modul_1_static_routing.html" class="btn">Mulai Belajar</a>
+            </div>
+    
+            <!-- Modul 2 -->
+            <div class="card" style="border-top-color: var(--accent)">
+              <div>
+                <div class="card-icon">↔️</div>
+                <h3>Modul 2: Point-to-Point</h3>
+                <p>Materi akan segera ditambahkan untuk topik koneksi point-to-point.</p>
+                <div class="tags"><span class="tag">Connectivity</span></div>
+              </div>
+              <a href="modul_2_point_to_point.html" class="btn">Mulai Belajar</a>
+            </div>
+    
+            <!-- Modul 3 -->
+            <div class="card" style="border-top-color: #f1c40f">
+              <div>
+                <div class="card-icon">🔒</div>
+                <h3>Modul 3: VPN Tunneling</h3>
+                <p>Materi akan segera ditambahkan untuk berbagai jenis VPN dan tunnel.</p>
+                 <div class="tags"><span class="tag">Security</span><span class="tag">Tunnel</span></div>
+              </div>
+              <a href="modul_3_vpn_tunneling.html" class="btn">Mulai Belajar</a>
+            </div>
+    
+            <!-- Modul 4 -->
+            <div class="card" style="border-top-color: #27ae60">
+              <div>
+                <div class="card-icon">🌐</div>
+                <h3>Modul 4: OSPF Basic</h3>
+                <p>Materi akan segera ditambahkan untuk dasar-dasar OSPF.</p>
+                <div class="tags"><span class="tag">Dynamic</span><span class="tag">OSPF</span></div>
+              </div>
+              <a href="modul_4_ospf_basic.html" class="btn">Mulai Belajar</a>
+            </div>
+            
+            <!-- Modul 5 -->
+            <div class="card" style="border-top-color: #9b59b6">
+              <div>
+                <div class="card-icon">📈</div>
+                <h3>Modul 5: OSPF Advanced</h3>
+                <p>Materi akan segera ditambahkan untuk topik OSPF tingkat lanjut.</p>
+                <div class="tags"><span class="tag">Dynamic</span><span class="tag">OSPF</span></div>
+              </div>
+              <a href="modul_5_ospf_advanced.html" class="btn">Mulai Belajar</a>
+            </div>
+          </div>
+    </div>
+
+    <footer>
+      <p>&copy; 2024 MTCRE Learning Hub. Dibuat untuk tujuan edukasi.</p>
+    </footer>
+  </body>
+</html>

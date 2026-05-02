@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MTCRE Modul 2: Point-to-Point</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #e74c3c; /* MikroTik Red-ish */
+            --secondary: #3498db;
+            --success: #27ae60;
+            --bg: #f4f7f6;
+            --card-bg: #ffffff;
+            --text: #333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--primary), #34495e);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        header h1 { margin: 0; font-size: 2.5rem; }
+        header p { opacity: 0.8; margin-top: 10px; }
+
+        /* Navigation Tabs */
+        .nav-container {
+            display: flex;
+            justify-content: center;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .tab-btn {
+            padding: 15px 30px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--primary);
+            transition: all 0.3s ease;
+            border-bottom: 4px solid transparent;
+        }
+
+        .tab-btn:hover { background-color: #f0f0f0; }
+        .tab-btn.active { border-bottom-color: var(--accent); color: var(--accent); }
+
+        /* Main Content */
+        main {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 0 20px;
+        }
+
+        .section-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .section-content.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border-left: 5px solid var(--secondary);
+        }
+
+        h2 { color: var(--primary); border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        h3 { color: var(--secondary); margin-top: 1.5rem; }
+
+        /* Code Blocks */
+        pre {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 15px;
+            border-radius: 6px;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Monaco', monospace;
+        }
+        .cmd { color: #ce9178; } /* Command color */
+        .param { color: #9cdcfe; } /* Parameter color */
+
+        /* Quiz Styles */
+        .quiz-option {
+            display: block;
+            padding: 10px;
+            margin: 10px 0;
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .quiz-option:hover { background: #e9ecef; }
+        .quiz-option input { margin-right: 10px; }
+        
+        .btn-submit {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-top: 10px;
+        }
+        .btn-submit:hover { background: #c0392b; }
+
+        .result-box {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            display: none;
+            font-weight: bold;
+        }
+        .correct { background: #d4edda; color: #155724; }
+        .wrong { background: #f8d7da; color: #721c24; }
+
+        /* Sidebar Styles */
+        .sidebar {
+            height: 100%;
+            width: 250px;
+            position: fixed;
+            z-index: 200;
+            top: 0;
+            left: 0;
+            background-color: var(--primary);
+            overflow-x: hidden;
+            padding-top: 20px;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+            transform: translateX(0);
+            transition: transform 0.3s ease;
+        }
+        .sidebar a {
+            padding: 10px 15px;
+            text-decoration: none;
+            font-size: 1.1rem;
+            color: #bdc3c7;
+            display: block;
+            transition: 0.2s;
+        }
+        .sidebar a:hover, .sidebar a.active-link {
+            color: white;
+            background-color: var(--accent);
+        }
+        .sidebar .sidebar-title {
+            color: white;
+            font-size: 1.3rem;
+            padding: 0 15px 10px 15px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #4a627a;
+        }
+        /* Adjust main content for sidebar */
+        main, .nav-container, header {
+            margin-left: 250px;
+            transition: margin-left 0.3s ease;
+        }
+        
+        /* Prev/Next Navigation */
+        .page-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2rem;
+            padding: 1rem;
+            background: var(--card-bg);
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        .nav-btn {
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            color: white;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+        .prev-btn {
+            background-color: var(--secondary);
+        }
+        .prev-btn:hover {
+            background-color: #2980b9;
+        }
+        .next-btn {
+            background-color: var(--success);
+        }
+        .next-btn:hover {
+            background-color: #2ecc71;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2 class="sidebar-title">Daftar Modul</h2>
+        <a href="index.html">🏠 Home</a>
+        <a href="modul_1_static_routing.html">Modul 1: Static Routing</a>
+        <a href="modul_2_point_to_point.html" class="active-link">Modul 2: Point-to-Point</a>
+        <a href="modul_3_vpn_tunneling.html">Modul 3: VPN Tunneling</a>
+        <a href="modul_4_ospf_basic.html">Modul 4: OSPF Basic</a>
+        <a href="modul_5_ospf_advanced.html">Modul 5: OSPF Advanced</a>
+    </div>
+
+<header>
+    <h1>MTCRE Learning Hub</h1>
+    <p>MikroTik Certified Routing Engineer - Modul 2</p>
+</header>
+
+<div class="nav-container">
+    <button class="tab-btn active" onclick="openTab('materi')">📚 Materi</button>
+    <button class="tab-btn" onclick="openTab('lab')">💻 Lab Praktik</button>
+    <button class="tab-btn" onclick="openTab('kuis')">📝 Kuis</button>
+</div>
+
+<main>
+    <div id="materi" class="section-content active">
+        <div class="card">
+            <h2>Pengenalan Koneksi Point-to-Point (PtP)</h2>
+            <p>Koneksi Point-to-Point (PtP) adalah jenis koneksi jaringan yang hanya menghubungkan dua perangkat secara langsung. Tidak ada perangkat lain yang bisa bergabung dalam segmen jaringan ini. Contoh paling umum adalah koneksi dial-up, koneksi wireless antara dua antena, atau tunnel (seperti PPPoE, PPTP, EoIP).</p>
+            <p>Karena sifatnya yang eksklusif, koneksi PtP memiliki karakteristik unik dalam pengalamatan IP. Berbeda dengan jaringan LAN (multi-access) yang membutuhkan alamat Network, alamat Broadcast, dan beberapa alamat Host, link PtP secara teknis hanya butuh dua alamat IP: satu untuk setiap ujung koneksi.</p>
+        </div>
+        <div class="card">
+            <h2>Gateway: IP Address vs Interface</h2>
+            <p>Saat membuat static route, RouterOS memberikan dua pilihan untuk mendefinisikan gateway: menggunakan <strong>IP address</strong> gateway atau menunjuk langsung ke <strong>interface</strong>.</p>
+
+            <h3>1. Menggunakan Gateway berupa IP Address</h3>
+            <p>Ini adalah metode yang paling umum digunakan. Anda secara eksplisit memberitahu router, "Untuk mencapai network tujuan, kirim paket ke IP address ini".</p>
+            <pre><code><span class="cmd">/ip route</span>
+<span class="cmd">add</span> <span class="param">dst-address</span>=10.20.0.0/16 <span class="param">gateway</span>=192.168.1.1</code></pre>
+            <h4>Kapan Menggunakannya?</h4>
+            <ul>
+                <li><strong>Pada Jaringan Multi-Access (LAN/Ethernet):</strong> Ini adalah metode <strong>wajib</strong> jika interface terhubung ke segmen di mana ada lebih dari dua perangkat (misalnya, terhubung ke switch). Router perlu tahu alamat MAC dari gateway spesifik untuk mengirim frame Ethernet, dan ini didapat melalui proses ARP (Address Resolution Protocol) terhadap IP gateway.</li>
+                <li><strong>Kejelasan dan Best Practice:</strong> Menggunakan IP address lebih disukai karena lebih jelas dan eksplisit. Administrator jaringan dapat dengan mudah melihat hop berikutnya.</li>
+            </ul>
+
+            <h3>2. Menggunakan Gateway berupa Interface</h3>
+            <p>Dengan metode ini, Anda memberitahu router, "Untuk mencapai network tujuan, kirim paket keluar melalui interface ini".</p>
+            <pre><code><span class="cmd">/ip route</span>
+<span class="cmd">add</span> <span class="param">dst-address</span>=10.20.0.0/16 <span class="param">gateway</span>=ether1</code></pre>
+            <h4>Kapan Menggunakannya?</h4>
+            <ul>
+                <li><strong>Pada Koneksi Point-to-Point Murni:</strong> Metode ini <strong>hanya boleh</strong> digunakan pada jenis interface yang benar-benar point-to-point, di mana hanya ada satu perangkat lain di ujung koneksi. Contoh:
+                    <ul>
+                        <li>Interface PPPoE client</li>
+                        <li>Interface PPTP/L2TP/SSTP client</li>
+                        <li>Interface EoIP/IPIP/GRE tunnel</li>
+                    </ul>
+                </li>
+            </ul>
+            <h4>Mengapa Berfungsi di PtP?</h4>
+            <p>Pada link PtP, tidak ada keraguan ke mana paket harus dikirim. Karena hanya ada satu tujuan yang mungkin, router tidak perlu melakukan ARP lookup. Paket langsung dienkapsulasi dan dikirim melalui interface tersebut. Menggunakan interface sebagai gateway pada link PtP sedikit lebih efisien karena menghemat satu langkah ARP lookup.</p>
+            
+            <h3>Peringatan Keras: Jangan Gunakan Gateway Interface di Jaringan Ethernet/Broadcast!</h3>
+            <p>Jika Anda mengatur gateway ke sebuah interface Ethernet (seperti `ether1`) yang terhubung ke jaringan multi-access, router akan terpaksa melakukan "proxy-arp" atau broadcast ARP untuk setiap alamat tujuan yang ingin dicapainya. Ini akan membanjiri jaringan Anda dengan traffic ARP yang tidak perlu dan dapat menyebabkan masalah performa serius atau bahkan ketidakstabilan jaringan. Router pada dasarnya akan bertanya, "Siapa yang punya 10.20.5.5?" ke seluruh segmen LAN, alih-alih hanya mengirimkannya ke gateway yang seharusnya.</p>
+        </div>
+        <div class="card">
+            <h2>Efisiensi Alokasi IP Address pada Link Point-to-Point</h2>
+            <p>Pada link point-to-point, efisiensi penggunaan alamat IP menjadi sangat penting, terutama pada jaringan skala besar. Menggunakan subnet mask tradisional seperti <code>/30</code> sering dianggap sebagai pemborosan.</p>
+            
+            <h4>Masalah dengan Subnet <code>/30</code></h4>
+            <p>Sebuah subnet <code>/30</code> memiliki 4 alamat IP. Sesuai aturan subnetting standar:</p>
+            <ul>
+                <li>1 alamat digunakan untuk <strong>Network Address</strong> (tidak bisa dipasang di perangkat).</li>
+                <li>1 alamat digunakan untuk <strong>Broadcast Address</strong> (tidak bisa dipasang di perangkat).</li>
+                <li>Hanya 2 alamat yang tersisa untuk <strong>Host</strong> (dipasang di router).</li>
+            </ul>
+            <p>Di sebuah link point-to-point yang hanya berisi dua perangkat, alokasi alamat untuk network dan broadcast tidak diperlukan. Ini berarti kita membuang 50% dari alokasi IP kita untuk setiap link. Untuk mengatasi ini, dua metode utama digunakan: standar <code>/31</code> dan cara unik MikroTik dengan <code>/32</code>.</p>
+            
+            <hr style="margin: 2rem 0; border: 1px solid #eee;">
+
+            <h3>1. Standar Industri: Subnet <code>/31</code> (RFC 3021)</h3>
+            <p>RFC 3021 memperkenalkan penggunaan subnet mask <code>/31</code> (255.255.255.254) khusus untuk link point-to-point. Dalam skema ini, konsep alamat network dan broadcast dihilangkan.</p>
+            <ul>
+                <li>Sebuah subnet <code>/31</code> memiliki <strong>2 total alamat IP</strong>.</li>
+                <li>Keduanya dianggap sebagai alamat <strong>host yang valid</strong>.</li>
+                <li>Satu alamat dipasang di satu ujung link, dan alamat kedua dipasang di ujung lainnya.</li>
+            </ul>
+            <p>Ini adalah metode paling efisien dan menjadi standar bagi banyak vendor perangkat jaringan seperti Cisco, Juniper, dan lainnya.</p>
+            <pre><code><span class="cmd"># Contoh Konfigurasi di Perangkat Standar (misal: Cisco IOS)</span>
+<span class="cmd">! Router A</span>
+<span class="cmd">interface GigabitEthernet0/0</span>
+<span class="cmd"> ip address 192.168.1.0 255.255.255.254</span>
+
+<span class="cmd">! Router B (di seberang)</span>
+<span class="cmd">interface GigabitEthernet0/0</span>
+<span class="cmd"> ip address 192.168.1.1 255.255.255.254</span></code></pre>
+            
+            <hr style="margin: 2rem 0; border: 1px solid #eee;">
+
+            <h3>2. Metode MikroTik: Prefix <code>/32</code></h3>
+            <p>MikroTik RouterOS memiliki pendekatan yang unik dan berbeda dari standar RFC 3021. Alih-alih menggunakan <code>/31</code>, MikroTik mengonfigurasi alamat IP pada interface point-to-point dengan prefix <code>/32</code>.</p>
+            <p>Prefix <code>/32</code> berarti "hanya alamat IP ini saja". Lalu, bagaimana router tahu alamat IP pasangannya? Jawabannya ada pada atribut <strong><code>network</code></strong> saat konfigurasi alamat IP.</p>
+            <ul>
+                <li><strong>Address:</strong> Anda mengatur IP router saat ini dengan prefix <code>/32</code>.</li>
+                <li><strong>Network:</strong> Anda mengisi kolom ini dengan alamat IP router di seberang (peer).</li>
+            </ul>
+            <p>Saat konfigurasi ini diterapkan, RouterOS secara otomatis membuat sebuah route point-to-point (tipe `connected`) ke alamat IP yang didefinisikan di kolom `network` melalui interface yang bersangkutan.</p>
+            <pre><code><span class="cmd"># Contoh Konfigurasi di MikroTik</span>
+<span class="cmd"># --- Di Router A ---</span>
+<span class="cmd">/ip address</span>
+<span class="cmd">add</span> <span class="param">address</span>=192.168.1.0/32 <span class="param">interface</span>=ether1 <span class="cmd">network</span>=192.168.1.1
+
+<span class="cmd"># --- Di Router B (di seberang) ---</span>
+<span class="cmd">/ip address</span>
+<span class="cmd">add</span> <span class="param">address</span>=192.168.1.1/32 <span class="param">interface</span>=ether1 <span class="cmd">network</span>=192.168.1.0</code></pre>
+
+            <hr style="margin: 2rem 0; border: 1px solid #eee;">
+
+            <h3>Tabel Perbandingan: <code>/31</code> vs <code>/32</code> (MikroTik)</h3>
+            <table style="width:100%; border-collapse: collapse; margin-top: 1rem;">
+                <thead>
+                    <tr style="background: var(--primary); color: white;">
+                        <th style="padding: 12px; border: 1px solid #ddd; text-align: left;">Fitur</th>
+                        <th style="padding: 12px; border: 1px solid #ddd; text-align: left;">Implementasi /31 (Vendor Umum)</th>
+                        <th style="padding: 12px; border: 1px solid #ddd; text-align: left;">Implementasi /32 (MikroTik)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="padding: 8px; border: 1px solid #ddd; font-weight: 600;">Standarisasi</td>
+                        <td style="padding: 8px; border: 1px solid #ddd;">Mengikuti standar <strong>RFC 3021</strong>.</td>
+                        <td style="padding: 8px; border: 1px solid #ddd;">Pendekatan spesifik MikroTik, tidak mengikuti RFC 3021.</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px; border: 1px solid #ddd; font-weight: 600;">Efisiensi IP</td>
+                        <td style="padding: 8px; border: 1px solid #ddd;">Sangat efisien, menggunakan 2 dari 2 alamat IP yang tersedia.</td>
+                        <td style="padding: 8px; border: 1px solid #ddd;">Sangat efisien, secara fungsional juga hanya memakai 2 alamat IP.</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px; border: 1px solid #ddd; font-weight: 600;">Logika Konfigurasi</td>
+                        <td style="padding: 8px; border: 1px solid #ddd;">Memperlakukan link sebagai subnet terkecil yang mungkin.</td>
+                        <td style="padding: 8px; border: 1px solid #ddd;">Memperlakukan setiap ujung sebagai host individual (/32) dan secara eksplisit mendefinisikan pasangannya.</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px; border: 1px solid #ddd; font-weight: 600;">Tabel Routing</td>
+                        <td style="padding: 8px; border: 1px solid #ddd;">Membuat <em>connected route</em> untuk subnet <code>/31</code>.</td>
+                        <td style="padding: 8px; border: 1px solid #ddd;">Membuat <em>connected route</em> untuk host <code>/32</code> di seberang.</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px; border: 1px solid #ddd; font-weight: 600;">Kelebihan</td>
+                        <td style="padding: 8px; border: 1px solid #ddd;">Interoperabilitas tinggi dan intuitif bagi engineer jaringan non-MikroTik.</td>
+                        <td style="padding: 8px; border: 1px solid #ddd;">Sangat jelas mendefinisikan IP lokal dan remote. Terintegrasi baik dengan fitur RouterOS lain.</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px; border: 1px solid #ddd; font-weight: 600;">Kekurangan</td>
+                        <td style="padding: 8px; border: 1px solid #ddd;">MikroTik mendukungnya, tetapi metode <code>/32</code> lebih umum digunakan dalam ekosistemnya.</td>
+                        <td style="padding: 8px; border: 1px solid #ddd;">Bisa membingungkan bagi pemula atau engineer yang terbiasa dengan standar Cisco/Juniper.</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p style="margin-top: 1rem;"><strong>Kesimpulan:</strong> Meskipun caranya berbeda, kedua metode mencapai tujuan yang sama: menghemat alokasi IP pada link point-to-point. Saat bekerja dengan MikroTik, memahami dan menggunakan metode <code>/32</code> adalah praktik terbaik dan paling umum.</p>
+        </div>
+    </div>
+            <div id="lab" class="section-content">
+                <div class="card" style="border-left-color: var(--success);">
+                    <h2>Lab 1: Link Point-to-Point dengan /32</h2>
+                    <p><strong>Tujuan:</strong> Mengkonfigurasi link point-to-point antara dua router MikroTik menggunakan metode prefix /32 yang efisien dan membuat static route di atasnya.</p>
+                    
+                    <div class="visual-box" style="background: #222; height: auto; padding: 1rem; text-align: center;">
+                        <svg width="80%" viewBox="0 0 300 120">
+                            <text x="150" y="15" text-anchor="middle" fill="#fff" font-size="10">Topologi Lab</text>
+                            <!-- Router A -->
+                            <rect x="20" y="40" width="80" height="40" rx="5" fill="#3498db" />
+                            <text x="60" y="65" text-anchor="middle" fill="white" font-size="12">Router A</text>
+                            <text x="60" y="95" text-anchor="middle" fill="#bdc3c7" font-size="9">10.0.0.1/32</text>
+                            
+                            <!-- Router B -->
+                            <rect x="200" y="40" width="80" height="40" rx="5" fill="#3498db" />
+                            <text x="240" y="65" text-anchor="middle" fill="white" font-size="12">Router B</text>
+                            <text x="240" y="95" text-anchor="middle" fill="#bdc3c7" font-size="9">10.0.0.2/32</text>
+                            
+                            <!-- Line -->
+                            <line x1="100" y1="60" x2="200" y2="60" stroke="#27ae60" stroke-width="2" />
+                            <text x="150" y="55" text-anchor="middle" fill="white" font-size="9">ether1 <=> ether1</text>
+                            
+                            <!-- Loopback on Router B -->
+                            <path d="M 240 35 C 260 20, 280 20, 280 40" stroke="#f1c40f" stroke-width="2" fill="none"/>
+                            <text x="285" y="30" text-anchor="start" fill="white" font-size="9">Lo-Addr: 8.8.8.8/32</text>
+                        </svg>
+                    </div>
+    
+                    <h4>Langkah 1: Konfigurasi Router A</h4>
+                    <p>Hubungkan port `ether1` Router A ke `ether1` Router B. Buka terminal di Router A.</p>
+                    <ol>
+                        <li><strong>Set Identity:</strong> Untuk mempermudah identifikasi.
+                            <pre><code><span class="cmd">/system identity set</span> <span class="param">name</span>=Router-A</code></pre>
+                        </li>
+                        <li><strong>Konfigurasi IP Address:</strong> Atur IP address di `ether1` dengan prefix `/32` dan arahkan `network` ke IP Router B.
+                            <pre><code><span class="cmd">/ip address</span>
+    <span class="cmd">add</span> <span class="param">address</span>=10.0.0.1/32 <span class="param">interface</span>=ether1 <span class="cmd">network</span>=10.0.0.2</code></pre>
+                        </li>
+                    </ol>
+    
+                    <h4>Langkah 2: Konfigurasi Router B</h4>
+                    <p>Buka terminal di Router B.</p>
+                    <ol>
+                        <li><strong>Set Identity:</strong>
+                            <pre><code><span class="cmd">/system identity set</span> <span class="param">name</span>=Router-B</code></pre>
+                        </li>
+                        <li><strong>Konfigurasi IP Address PtP:</strong> Lakukan hal yang sama, namun sebaliknya.
+                            <pre><code><span class="cmd">/ip address</span>
+    <span class="cmd">add</span> <span class="param">address</span>=10.0.0.2/32 <span class="param">interface</span>=ether1 <span class="cmd">network</span>=10.0.0.1</code></pre>
+                        </li>
+                        <li><strong>Buat Loopback Address:</strong> Kita buat IP address virtual di Router B yang akan kita coba capai dari Router A. Kita gunakan interface `bridge` sebagai host virtual.
+                            <pre><code><span class="cmd">/interface bridge add</span> <span class="param">name</span>=loopback
+    <span class="cmd">/ip address</span>
+    <span class="cmd">add</span> <span class="param">address</span>=8.8.8.8/32 <span class="param">interface</span>=loopback</code></pre>
+                        </li>
+                    </ol>
+    
+                    <h4>Langkah 3: Verifikasi Konektivitas Awal</h4>
+                    <p>Dari Router A, coba ping ke IP PtP milik Router B.</p>
+                    <pre><code><span class="cmd">[Router-A] ></span> ping 10.0.0.2
+    <span class="cmd">  SEQ HOST                                     SIZE TTL TIME  STATUS                               </span>
+    <span class="cmd">    0 10.0.0.2                                   56  64 0ms   echo reply                           </span>
+    <span class="cmd">    1 10.0.0.2                                   56  64 0ms   echo reply                           </span>
+    ...</code></pre>
+                    <p>Jika berhasil, berarti link point-to-point Anda sudah aktif. Periksa juga tabel routing di Router A.</p>
+                    <pre><code><span class="cmd">[Router-A] ></span> /ip route print
+    <span class="cmd">Flags: A - active, C - connect, S - static</span>
+     <span class="cmd">#   DST-ADDRESS        GATEWAY         DISTANCE</span>
+     <span class="cmd">0 A C 10.0.0.2/32        ether1          0</span></code></pre>
+                    <p>Perhatikan bahwa RouterOS otomatis membuat <em>connected route</em> ke IP `network` yang kita definisikan tadi.</p>
+    
+                    <h4>Langkah 4: Membuat Static Route</h4>
+                    <p>Dari Router A, kita belum bisa menjangkau alamat loopback (8.8.8.8) di Router B. Coba saja ping, pasti gagal (timeout atau no route to host).</p>
+                    <p>Sekarang, buat static route di Router A untuk mencapai `8.8.8.8`.</p>
+                    <pre><code><span class="cmd">[Router-A] ></span> /ip route
+    <span class="cmd">add</span> <span class="param">dst-address</span>=8.8.8.8/32 <span class="param">gateway</span>=10.0.0.2</code></pre>
+                    
+                    <h4>Langkah 5: Verifikasi Akhir</h4>
+                    <p>Coba ping kembali ke `8.8.8.8` dari Router A.</p>
+                    <pre><code><span class="cmd">[Router-A] ></span> ping 8.8.8.8
+    <span class="cmd">  SEQ HOST                                     SIZE TTL TIME  STATUS                               </span>
+    <span class="cmd">    0 8.8.8.8                                    56  64 0ms   echo reply                           </span>
+    ...</code></pre>
+                    <p>Jika berhasil, Anda telah sukses membuat routing statis di atas link point-to-point yang efisien.</p>
+    
+                    <h4>Troubleshooting</h4>
+                    <ul>
+                        <li><strong>Ping tidak berhasil:</strong> Pastikan kabel terhubung dengan baik. Periksa kembali konfigurasi IP address di kedua router, pastikan `address` dan `network` tidak terbalik.</li>
+                        <li><strong>Tidak ada route connected:</strong> Cek kembali apakah `network` pada konfigurasi `/ip address` sudah diisi dengan benar.</li>
+                        <li><strong>Static route tidak aktif:</strong> Pastikan gateway yang Anda masukkan di static route (10.0.0.2) sudah bisa di-ping (reachable) dari Router A.</li>
+                    </ul>
+                </div>
+            </div>        <div id="kuis" class="section-content">
+            <div class="card" style="border-left-color: var(--accent);">
+                <h2>Uji Pemahaman</h2>
+                <p>Jawablah pertanyaan berikut untuk menguji pemahaman Anda tentang koneksi Point-to-Point.</p>
+
+                <form id="quizForm">
+                    <!-- Soal 1 -->
+                    <div class="question-block">
+                        <h3>1. Manakah skenario di mana Anda <strong>wajib</strong> menggunakan IP Address sebagai gateway dalam static route?</h3>
+                        <label class="quiz-option"><input type="radio" name="q1" value="a"> Saat terhubung ke interface PPPoE client.</label>
+                        <label class="quiz-option"><input type="radio" name="q1" value="b"> Saat terhubung ke jaringan Ethernet (LAN) dengan banyak perangkat.</label>
+                        <label class="quiz-option"><input type="radio" name="q1" value="c"> Saat menggunakan prefix /32 di MikroTik.</label>
+                    </div>
+
+                    <!-- Soal 2 -->
+                    <div class="question-block">
+                        <h3>2. Apa keuntungan utama menggunakan interface sebagai gateway?</h3>
+                        <label class="quiz-option"><input type="radio" name="q2" value="a"> Lebih aman karena tidak mengekspos IP gateway.</label>
+                        <label class="quiz-option"><input type="radio" name="q2" value="b"> Bekerja di semua jenis jaringan, termasuk Ethernet.</label>
+                        <label class="quiz-option"><input type="radio" name="q2" value="c"> Sedikit lebih efisien karena tidak memerlukan proses ARP lookup (hanya di link PtP).</label>
+                    </div>
+
+                    <!-- Soal 3 -->
+                    <div class="question-block">
+                        <h3>3. Mengapa penggunaan subnet /30 pada link point-to-point dianggap pemborosan?</h3>
+                        <label class="quiz-option"><input type="radio" name="q3" value="a"> Karena hanya 2 dari 4 alamat IP yang bisa digunakan untuk host.</label>
+                        <label class="quiz-option"><input type="radio" name="q3" value="b"> Karena /30 sulit dihitung.</label>
+                        <label class="quiz-option"><input type="radio" name="q3" value="c"> Karena /30 tidak didukung oleh semua perangkat.</label>
+                    </div>
+                    
+                    <!-- Soal 4 -->
+                    <div class="question-block">
+                        <h3>4. Apa yang terjadi jika Anda secara keliru mengatur gateway ke sebuah interface Ethernet (misal: ether2) pada static route?</h3>
+                        <label class="quiz-option"><input type="radio" name="q4" value="a"> Router akan otomatis memilih salah satu IP di segmen tersebut.</label>
+                        <label class="quiz-option"><input type="radio" name="q4" value="b"> Router akan membanjiri jaringan dengan traffic ARP yang tidak perlu (proxy-arp).</label>
+                        <label class="quiz-option"><input type="radio" name="q4" value="c"> Koneksi akan aman-aman saja, ini adalah praktik yang umum.</label>
+                    </div>
+
+                    <!-- Soal 5 -->
+                    <div class="question-block">
+                        <h3>5. Bagaimana cara kerja konfigurasi IP Address dengan prefix /32 di MikroTik untuk link PtP?</h3>
+                        <label class="quiz-option"><input type="radio" name="q5" value="a"> Menggunakan `address` untuk IP lokal dan `network` untuk mendefinisikan IP remote/peer.</label>
+                        <label class="quiz-option"><input type="radio" name="q5" value="b"> Router akan broadcast untuk mencari pasangannya.</label>
+                        <label class="quiz-option"><input type="radio" name="q5" value="c"> Kita harus menambahkan IP remote di /ip arp secara manual.</label>
+                    </div>
+
+                    <!-- Soal 6 -->
+                    <div class="question-block">
+                        <h3>6. Penggunaan subnet /31 untuk link point-to-point dijelaskan dalam...</h3>
+                        <label class="quiz-option"><input type="radio" name="q6" value="a"> RFC 1918 (Private IP)</label>
+                        <label class="quiz-option"><input type="radio" name="q6" value="b"> RFC 3021 (Using 31-Bit Prefixes)</label>
+                        <label class="quiz-option"><input type="radio" name="q6" value="c"> RFC 791 (Internet Protocol)</label>
+                    </div>
+                    
+                    <!-- Soal 7 -->
+                    <div class="question-block">
+                        <h3>7. Saat mengkonfigurasi IP dengan /32 di MikroTik, route apa yang otomatis dibuat?</h3>
+                        <label class="quiz-option"><input type="radio" name="q7" value="a"> Sebuah static route (flag S) ke alamat network.</label>
+                        <label class="quiz-option"><input type="radio" name="q7" value="b"> Sebuah OSPF route (flag o) ke alamat network.</label>
+                        <label class="quiz-option"><input type="radio" name="q7" value="c"> Sebuah connected route (flag C) ke IP host di seberang.</label>
+                    </div>
+
+                    <button type="button" class="btn-submit" onclick="checkQuiz()">Cek Jawaban</button>
+                </form>
+
+                <div id="quizResult" class="result-box"></div>
+            </div>
+        </div>
+    <div class="page-nav">
+        <a href="modul_1_static_routing.html" class="nav-btn prev-btn">⬅️ Kembali ke Modul 1</a>
+        <a href="modul_3_vpn_tunneling.html" class="nav-btn next-btn">Lanjut ke Modul 3 ➡️</a>
+    </div>
+</main>
+
+<script>
+    function openTab(tabName) {
+        const contents = document.querySelectorAll('.section-content');
+        contents.forEach(content => content.classList.remove('active'));
+        const buttons = document.querySelectorAll('.tab-btn');
+        buttons.forEach(btn => btn.classList.remove('active'));
+        document.getElementById(tabName).classList.add('active');
+        event.currentTarget.classList.add('active');
+    }
+
+    // Quiz Logic
+    function checkQuiz() {
+        const answers = {
+            q1: 'b',
+            q2: 'c',
+            q3: 'a',
+            q4: 'b',
+            q5: 'a',
+            q6: 'b',
+            q7: 'c'
+        };
+        
+        let score = 0;
+        const total = Object.keys(answers).length;
+        const form = document.getElementById('quizForm');
+        const formData = new FormData(form);
+        
+        for (const [question, correctAnswer] of Object.entries(answers)) {
+            const userAnswer = formData.get(question);
+            const questionBlock = form.querySelector(`input[name="${question}"]`).closest('.question-block');
+            // reset style
+            questionBlock.style.border = 'none';
+
+            if (userAnswer === correctAnswer) {
+                score++;
+            } else {
+                questionBlock.style.border = '2px solid var(--accent)';
+            }
+        }
+
+        const resultBox = document.getElementById('quizResult');
+        resultBox.style.display = 'block';
+        
+        if(score === total) {
+            resultBox.className = 'result-box correct';
+            resultBox.innerHTML = `Luar biasa! Skor Anda ${score}/${total}. Pemahaman Anda sangat baik.`;
+        } else {
+            resultBox.className = 'result-box wrong';
+            resultBox.innerHTML = `Skor Anda ${score}/${total}. Perhatikan kembali pertanyaan yang ditandai merah dan pelajari materinya.`;
+        }
+    }
+</script>
+
+</body>
+</html>

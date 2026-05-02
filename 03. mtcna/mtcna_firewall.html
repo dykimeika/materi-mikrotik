@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>6. Firewall | MikroTik Master</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
+    <script>
+      function toggleAnswer(id) {
+        var x = document.getElementById(id);
+        if (!x) return;
+        var btn = document.querySelector("[onclick*=\"toggleAnswer('" + id + "')\"]") || document.activeElement;
+        var isHidden = x.classList.contains("hidden");
+        if (isHidden) {
+          x.classList.remove("hidden");
+          x.setAttribute("aria-hidden", "false");
+          x.setAttribute("tabindex", "-1");
+          if (btn && btn.tagName)
+            try {
+              btn.setAttribute("aria-expanded", "true");
+            } catch (e) {}
+          try {
+            x.focus();
+          } catch (e) {}
+        } else {
+          x.classList.add("hidden");
+          x.setAttribute("aria-hidden", "true");
+          if (btn && btn.tagName)
+            try {
+              btn.setAttribute("aria-expanded", "false");
+            } catch (e) {}
+        }
+      }
+      document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll(".answer-box").forEach(function (el) {
+          if (el.classList.contains("hidden")) el.setAttribute("aria-hidden", "true");
+        });
+      });
+      function toggleSidebar() {
+        const sidebar = document.getElementById("sidebar");
+        sidebar.classList.toggle("-translate-x-full");
+      }
+    </script>
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: #f8fafc;
+        color: #334155;
+      }
+      .nav-link:hover {
+        background-color: #1e293b;
+        color: white;
+      }
+      .code-box {
+        background: #1e293b;
+        color: #34d399;
+        padding: 1.5rem;
+        border-radius: 0.5rem;
+        font-family: monospace;
+        overflow-x: auto;
+        margin-bottom: 1.5rem;
+        border-left: 4px solid #10b981;
+        font-size: 0.85rem;
+      }
+      .section-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin: 3rem 0 1.5rem;
+        border-bottom: 2px solid #e2e8f0;
+        padding-bottom: 0.5rem;
+      }
+      .section-icon {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        background: #e0e7ff;
+        color: #4338ca;
+        font-size: 1.2rem;
+      }
+      h2 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin: 0;
+      }
+      h3 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #334155;
+        margin-top: 1.5rem;
+        margin-bottom: 0.75rem;
+      }
+      ul,
+      ol {
+        margin-bottom: 1rem;
+        padding-left: 1.5rem;
+      }
+      ul {
+        list-style-type: disc;
+      }
+      ol {
+        list-style-type: decimal;
+      }
+      p {
+        margin-bottom: 1rem;
+        line-height: 1.7;
+      }
+      /* Visual Diagrams */
+      .diagram-container {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 0.75rem;
+        padding: 2rem;
+        margin: 2rem 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 2rem;
+      }
+      .device-node {
+        background: #f1f5f9;
+        border: 2px solid #cbd5e1;
+        padding: 1rem;
+        border-radius: 8px;
+        text-align: center;
+        min-width: 100px;
+        font-weight: bold;
+        font-size: 0.8rem;
+      }
+      /* Quiz */
+      .quiz-card {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 0.5rem;
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+        transition: all 0.2s;
+      }
+      .quiz-card:hover {
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        border-color: #cbd5e1;
+      }
+      .quiz-btn {
+        background-color: #4f46e5;
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 0.375rem;
+        font-size: 0.875rem;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+      .quiz-btn:hover {
+        background-color: #4338ca;
+      }
+      .answer-box {
+        margin-top: 1rem;
+        padding: 1rem;
+        background-color: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        border-radius: 0.375rem;
+        color: #166534;
+      }
+      /* OSI Layer Specifics */
+      .layer-box {
+        transition: transform 0.2s;
+        cursor: default;
+      }
+      .layer-box:hover {
+        transform: scale(1.02);
+        z-index: 10;
+      }
+      .flow-arrow {
+        width: 2px;
+        height: 100%;
+        background: #cbd5e1;
+        position: absolute;
+        left: -20px;
+        top: 0;
+      }
+      .flow-arrow::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: -4px;
+        width: 10px;
+        height: 10px;
+        background: #cbd5e1;
+        border-radius: 50%;
+      }
+      .flow-arrow::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -4px;
+        width: 10px;
+        height: 10px;
+        background: #cbd5e1;
+        border-radius: 50%;
+      }
+    </style>
+  </head>
+  <body class="flex h-screen overflow-hidden">
+    <aside id="sidebar" class="bg-gray-900 w-64 flex-shrink-0 fixed inset-y-0 left-0 transform -translate-x-full md:relative md:translate-x-0 transition-transform duration-200 z-50 flex flex-col h-full border-r border-gray-800">
+      <div class="h-16 flex items-center px-6 bg-gray-950 border-b border-gray-800">
+        <i class="fas fa-network-wired text-red-500 text-xl mr-3"></i>
+        <span class="text-white font-bold text-lg">MikroTik<span class="text-red-500">Master</span></span>
+      </div>
+      <div class="flex-1 overflow-y-auto py-4 space-y-1 custom-scrollbar">
+        <div class="px-6 mt-6 mb-2 text-xs font-bold text-gray-500 uppercase tracking-wider">Modul 0: Pre-request</div>
+
+        <a href="fundamental.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-cube text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          Fundamental Net
+        </a>
+
+        <a href="osi_module.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-layer-group text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          OSI Layer Model
+        </a>
+
+        <a href="ip_module.html" class="block px-6 py-3 text-sm font-medium bg-gray-800 text-white border-r-4 border-red-500 transition-all group">
+          <i class="fas fa-globe text-red-500 w-6 text-center mr-2"></i>
+          IP & Subnetting
+        </a>
+
+        <a href="mac_module.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-fingerprint text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          MAC Address
+        </a>
+
+        <div class="px-6 mt-6 mb-2 text-xs font-bold text-gray-500 uppercase tracking-wider">Modul MTCNA</div>
+
+        <a href="mtcna_module.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-power-off text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          1. Intro & Mgmt
+        </a>
+
+        <a href="mtcna_dhcp.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-server text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          2. DHCP & ARP
+        </a>
+
+        <a href="mtcna_bridge.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-random text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          3. Bridging
+        </a>
+
+        <a href="mtcna_routing.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-route text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          4. Routing
+        </a>
+
+        <a href="mtcna_wireless.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-wifi text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          5. Wireless
+        </a>
+
+        <a href="mtcna_firewall.html" class="block px-6 py-3 text-sm font-medium bg-gray-800 text-white border-r-4 border-red-500 transition-all group">
+          <i class="fas fa-shield-alt text-red-500 w-6 text-center mr-2"></i>
+          6. Firewall
+        </a>
+
+        <a href="mtcna_qos.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-tachometer-alt text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          7. QoS
+        </a>
+
+        <a href="mtcna_tunnel.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-archway text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          8. Tunnels
+        </a>
+      </div>
+      <div class="p-4 bg-gray-950 border-t border-gray-800 text-xs text-gray-500 text-center">&copy; 2026 Edisi Lengkap V3</div>
+    </aside>
+    <div class="flex-1 flex flex-col h-full overflow-hidden relative">
+      <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6 md:px-8 z-40 shadow-sm">
+        <button onclick="toggleSidebar()" class="md:hidden text-gray-600"><i class="fas fa-bars text-xl"></i></button>
+        <div class="text-sm font-medium text-gray-500 hidden md:block"><i class="fas fa-graduation-cap mr-2"></i> Learning Path: MTCNA Certification</div>
+        <a href="index.html" class="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-200"><i class="fas fa-th-large mr-2"></i> Dashboard</a>
+      </header>
+      <main class="flex-1 overflow-y-auto p-6 md:p-10 bg-gray-50">
+        <div class="max-w-5xl mx-auto">
+          <div class="border-b pb-6 mb-8">
+            <span class="bg-blue-100 text-blue-800 text-xs font-bold px-3 py-1 rounded-full uppercase mb-2 inline-block">Modul 6</span>
+            <h1 class="text-4xl font-bold text-gray-900">Firewall</h1>
+          </div>
+          <div class="section-header">
+            <div class="section-icon bg-green-100 text-green-600"><i class="fas fa-shield-alt"></i></div>
+            <h2 class="text-2xl font-bold">Materi</h2>
+          </div>
+          <p class="text-sm text-gray-700">Pengantar singkat: Firewall bertugas memfilter trafik, NAT, dan policy routing. Gunakan rule yang spesifik, cek order dan chain (input, forward, output).</p>
+
+          <div class="mt-6">
+            <h3 class="text-lg font-bold mb-2">Fundamental Firewall untuk MTCNA</h3>
+            <ul class="text-sm text-gray-700 list-disc pl-6 mb-3">
+              <li><strong>Chains:</strong> <em>input</em> (paket ke router), <em>forward</em> (paket melewati router), <em>output</em> (paket keluar dari router).</li>
+              <li><strong>Actions:</strong> <code>accept</code>, <code>drop</code>, <code>reject</code>, <code>log</code>, dst-nat/src-nat (NAT actions).</li>
+              <li><strong>Connection State:</strong> connection-state=established,related,invalid — gunakan untuk rule stateful (contoh: izinkan established/related lebih dahulu).</li>
+            </ul>
+
+            <h3 class="text-lg font-bold mb-2">Contoh Rule Dasar (RouterOS)</h3>
+            <div class="code-box mt-3">
+              <span class="text-gray-400"># 1. Izinkan koneksi yang sudah established/related (penting)</span><br />
+              /ip firewall filter add chain=input connection-state=established,related action=accept comment="allow established/related to router"<br /><br />
+              <span class="text-gray-400"># 2. Drop paket invalid</span><br />
+              /ip firewall filter add chain=input connection-state=invalid action=drop comment="drop invalid"<br /><br />
+              <span class="text-gray-400"># 3. Contoh izinkan SSH ke router</span><br />
+              /ip firewall filter add chain=input protocol=tcp dst-port=22 action=accept src-address=10.0.0.0/24 comment="allow SSH dari admin net"<br /><br />
+              <span class="text-gray-400"># 4. Drop default (akhir)</span><br />
+              /ip firewall filter add chain=forward action=drop comment="drop everything else in forward"
+            </div>
+
+            <h3 class="text-lg font-bold mb-2">NAT Singkat</h3>
+            <p class="text-sm text-gray-700">NAT mengubah alamat sumber/destinasi. Umum: <code>src-nat</code> untuk internet (masquerade), <code>dst-nat</code> untuk port forwarding.</p>
+            <div class="code-box mt-3">
+              <span class="text-gray-400"># Masquerade (src-nat) untuk akses internet via interface WAN</span><br />
+              /ip firewall nat add chain=srcnat out-interface=WAN action=masquerade comment="NAT ke internet"<br /><br />
+              <span class="text-gray-400"># Port forward (dst-nat) ke server internal</span><br />
+              /ip firewall nat add chain=dstnat dst-address=1.2.3.4 protocol=tcp dst-port=80 action=dst-nat to-addresses=192.168.88.100 to-ports=80 comment="HTTP forward"
+            </div>
+
+            <h3 class="text-lg font-bold mb-2">Order Rule & Debugging</h3>
+            <ul class="text-sm text-gray-700 list-disc pl-6 mb-3">
+              <li>Rule dievaluasi dari atas ke bawah — posisi rule kritis.</li>
+              <li>Gunakan <code>/ip firewall filter print</code> dan <code>/ip firewall nat print</code> untuk melihat rule dan counters.</li>
+              <li>Gunakan <code>log=yes</code> pada rule sementara untuk diagnostik, dan <code>/log print</code> untuk melihat pesan log.</li>
+              <li>Periksalah <code>/ip firewall connection print</code> untuk melihat connection tracking.</li>
+            </ul>
+
+            <h3 class="text-lg font-bold mb-2">Keamanan Router (Best Practices)</h3>
+            <ul class="text-sm text-gray-700 list-disc pl-6 mb-3">
+              <li>Batasi akses manajemen (SSH/Winbox/Webfig) hanya dari jaringan admin.</li>
+              <li>Matikan service yang tidak perlu atau ubah port default.</li>
+              <li>Gunakan rule untuk drop invalid dan allow established/related sebelum rule lainnya.</li>
+              <li>Gunakan address-lists untuk mempermudah pengelolaan banyak IP.</li>
+            </ul>
+
+            <h3 class="text-lg font-bold mb-2">Lab Singkat (Praktik MTCNA)</h3>
+            <ol class="text-sm text-gray-700 list-decimal pl-6 mb-3">
+              <li>Tambahkan rule untuk memblokir semua traffic forward kecuali established/related.</li>
+              <li>Buat rule SRC-NAT (masquerade) pada out-interface=wan untuk akses internet.</li>
+              <li>Buat DST-NAT untuk meneruskan port 3389 ke server internal (jika perlu) dan uji dengan <code>ping</code> dan <code>telnet</code> atau <code>curl</code>.</li>
+            </ol>
+
+            <div class="code-box mt-3">
+              <span class="text-gray-400"># Lab commands</span><br />
+              /ip firewall filter add chain=forward connection-state=established,related action=accept comment="allow established/related"<br />
+              /ip firewall filter add chain=forward action=drop comment="block other forward traffic"<br />
+              /ip firewall nat add chain=srcnat out-interface=wan action=masquerade comment="masquerade for internet"<br />
+              /ip firewall nat add chain=dstnat protocol=tcp dst-port=3389 action=dst-nat to-addresses=192.168.88.10 to-ports=3389 comment="RDP forward"
+            </div>
+
+            <div class="mt-4">
+              <h3 class="text-lg font-bold mb-2">Verifikasi Lab (Interaktif)</h3>
+              <p class="text-sm text-gray-700">Gunakan tombol berikut untuk melihat contoh output verifikasi yang diharapkan setelah menjalankan lab.</p>
+
+              <div class="mt-3 flex flex-wrap gap-3">
+                <button id="verifyForward" class="quiz-btn">Verifikasi Firewall Forward</button>
+                <button id="verifyNat" class="quiz-btn">Verifikasi NAT Masquerade</button>
+                <button id="verifyDst" class="quiz-btn">Verifikasi DST-NAT (RDP)</button>
+                <button id="verifyReset" class="quiz-btn bg-gray-200 text-gray-800">Reset</button>
+              </div>
+
+              <div id="labVerifyResult" class="code-box mt-3" role="region" aria-live="polite" aria-atomic="true">
+                <div class="text-sm text-gray-500">Hasil verifikasi akan tampil di sini setelah Anda klik tombol.</div>
+              </div>
+
+              <script>
+                (function () {
+                  var res = document.getElementById("labVerifyResult");
+                  function setHtml(html) {
+                    res.innerHTML = html;
+                  }
+
+                  document.getElementById("verifyForward").addEventListener("click", function () {
+                    setHtml(
+                      '<span class="text-gray-400"># /ip firewall filter print</span><br/>0   chain=forward connection-state=established,related action=accept counters=125/12k<br/>1   chain=forward action=drop counters=40/3k<br/><div class="text-sm text-green-600 mt-2">Verifikasi: Rule established/related menerima koneksi; default drop menahan trafik lain.</div>'
+                    );
+                  });
+
+                  document.getElementById("verifyNat").addEventListener("click", function () {
+                    setHtml(
+                      '<span class="text-gray-400"># /ip firewall nat print</span><br/>0   chain=srcnat out-interface=wan action=masquerade comment="masquerade for internet"<br/><div class="text-sm text-green-600 mt-2">Verifikasi: Paket internal 192.168.88.10 di-NAT ke IP publik (contoh 203.0.113.5).</div>'
+                    );
+                  });
+
+                  document.getElementById("verifyDst").addEventListener("click", function () {
+                    setHtml(
+                      '<span class="text-gray-400"># /ip firewall nat print</span><br/>1   chain=dstnat protocol=tcp dst-port=3389 action=dst-nat to-addresses=192.168.88.10 to-ports=3389<br/><div class="text-sm text-green-600 mt-2">Verifikasi: Koneksi ke public:3389 diteruskan ke 192.168.88.10:3389. Uji: telnet 1.2.3.4 3389 → connected.</div>'
+                    );
+                  });
+
+                  document.getElementById("verifyReset").addEventListener("click", function () {
+                    setHtml('<div class="text-sm text-gray-500">Hasil verifikasi akan tampil di sini setelah Anda klik tombol.</div>');
+                  });
+                })();
+              </script>
+            </div>
+
+            <h3 class="text-lg font-bold mb-2">Tips Ujian MTCNA (Ringkas)</h3>
+            <ul class="text-sm text-gray-700 list-disc pl-6 mb-3">
+              <li>Ingat fungsi tiap chain (input/forward/output) — sering ditanya di soal.</li>
+              <li>Ingat perbedaan NAT (src-nat/dst-nat) dan contoh penggunaan masing-masing.</li>
+              <li>Tahu perintah dasar: <code>/ip firewall filter print</code>, <code>/ip firewall nat print</code>, <code>/ip firewall connection print</code>.</li>
+              <li>Pelajari konsep connection-state dan rule untuk established/related/invalid.</li>
+            </ul>
+
+            <h3 class="text-lg font-bold mb-2">Diagram Alur Paket (Sederhana)</h3>
+            <div class="diagram-container">
+              <div class="flex items-center gap-6">
+                <div class="device-node text-center">
+                  <div class="font-bold">Client</div>
+                  <div class="text-xs text-gray-500">192.168.88.10</div>
+                </div>
+                <div class="device-node text-center bg-indigo-50 border-indigo-200">
+                  <div class="font-bold">Router (Filter & NAT)</div>
+                  <div class="text-xs text-gray-500">Periksa chain → Terapkan NAT</div>
+                </div>
+                <div class="device-node text-center">
+                  <div class="font-bold">Internet</div>
+                  <div class="text-xs text-gray-500">8.8.8.8</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-header">
+            <div class="section-icon bg-purple-100 text-purple-600"><i class="fas fa-question-circle"></i></div>
+            <h2 class="text-2xl font-bold">Kuis & Latihan</h2>
+          </div>
+
+          <div class="quiz-card" id="autoQuizFW">
+            <p class="font-bold mb-2">Soal Latihan Firewall (Auto-Grade)</p>
+            <div class="text-sm text-gray-700 mb-3">
+              <div class="mb-2" data-correct="c">
+                <div class="font-medium">1) Chain yang bertugas menerima paket yang ditujukan ke router itu sendiri adalah …</div>
+                <label><input type="radio" name="f1" value="a" /> a) forward</label><br />
+                <label><input type="radio" name="f1" value="b" /> b) output</label><br />
+                <label><input type="radio" name="f1" value="c" /> c) input</label>
+                <div class="mt-1 mq-feedback text-sm"></div>
+              </div>
+              <div class="mb-2" data-correct="a">
+                <div class="font-medium">2) NAT type yang mengubah source IP menjadi IP publik adalah …</div>
+                <label><input type="radio" name="f2" value="a" /> a) src-nat (masquerade)</label><br />
+                <label><input type="radio" name="f2" value="b" /> b) dst-nat</label>
+                <div class="mt-1 mq-feedback text-sm"></div>
+              </div>
+              <div class="mb-2" data-correct="b">
+                <div class="font-medium">3) Perintah RouterOS untuk menambahkan rule accept pada forward chain adalah …</div>
+                <label><input type="radio" name="f3" value="a" /> a) /ip firewall add chain=input action=accept</label><br />
+                <label><input type="radio" name="f3" value="b" /> b) /ip firewall filter add chain=forward action=accept</label>
+                <div class="mt-1 mq-feedback text-sm"></div>
+              </div>
+            </div>
+            <div class="flex gap-2 items-center">
+              <button class="quiz-btn" onclick="gradeQuiz('autoQuizFW')">Grade</button>
+              <button class="quiz-btn bg-gray-200 text-gray-800" onclick="resetQuiz('autoQuizFW')">Reset</button>
+              <div id="autoQuizFWResult" class="text-sm text-gray-700 ml-3"></div>
+            </div>
+          </div>
+
+          <!-- Extra MTCNA-style Questions -->
+          <div class="quiz-card">
+            <p class="font-bold mb-2">1. Chain yang menangani trafik yang melewati router (bukan ke router) adalah …</p>
+            <button type="button" onclick="toggleAnswer('efw1')" aria-controls="efw1" aria-expanded="false" class="quiz-btn">Lihat Jawaban</button>
+            <div id="efw1" class="answer-box hidden">forward</div>
+          </div>
+          <div class="quiz-card">
+            <p class="font-bold mb-2">2. Perintah untuk melihat rule NAT di RouterOS?</p>
+            <button type="button" onclick="toggleAnswer('efw2')" aria-controls="efw2" aria-expanded="false" class="quiz-btn">Lihat Jawaban</button>
+            <div id="efw2" class="answer-box hidden">/ip firewall nat print</div>
+          </div>
+          <div class="quiz-card">
+            <p class="font-bold mb-2">3. NAT type untuk mengganti source IP menjadi IP publik biasanya disebut …</p>
+            <button type="button" onclick="toggleAnswer('efw3')" aria-controls="efw3" aria-expanded="false" class="quiz-btn">Lihat Jawaban</button>
+            <div id="efw3" class="answer-box hidden">src-nat (mis: masquerade)</div>
+          </div>
+
+          <style>
+            #autoQuizFW .mq-correct {
+              background: #ecfdf5;
+              border-left: 4px solid #10b981;
+              padding: 0.5rem;
+              border-radius: 6px;
+            }
+            #autoQuizFW .mq-wrong {
+              background: #fff1f2;
+              border-left: 4px solid #ef4444;
+              padding: 0.5rem;
+              border-radius: 6px;
+            }
+          </style>
+          <script src="assets/js/quiz-grader.js"></script>
+        </div>
+        <footer class="mt-12 text-center text-gray-400 text-sm pb-8"><p>&copy; 2026 MikroTik Master. Materi Pendidikan Jaringan Komputer.</p></footer>
+      </main>
+    </div>
+  </body>
+</html>

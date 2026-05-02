@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bab 4: Wi-Fi (IEEE 802.11) - Pak Supono</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;700&display=swap");
+      body {
+        font-family: "Inter", sans-serif;
+      }
+      .fade-in {
+        animation: fadeIn 0.5s ease-in-out;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Sidebar Active State */
+      .nav-link.active {
+        background-color: #eff6ff;
+        color: #1d4ed8;
+        border-right: 4px solid #2563eb;
+      }
+
+      /* Animations */
+      .signal-wave {
+        stroke-dasharray: 1000;
+        stroke-dashoffset: 1000;
+        animation: dash 3s linear infinite;
+      }
+      @keyframes dash {
+        to {
+          stroke-dashoffset: 0;
+        }
+      }
+      .blinking {
+        animation: blink 1s infinite;
+      }
+      @keyframes blink {
+        50% {
+          opacity: 0.4;
+        }
+      }
+
+      /* Range Slider */
+      input[type="range"] {
+        -webkit-appearance: none;
+        width: 100%;
+        height: 8px;
+        background: #e5e7eb;
+        border-radius: 5px;
+        outline: none;
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #2563eb;
+        cursor: pointer;
+        transition: background 0.15s ease-in-out;
+      }
+      input[type="range"]::-webkit-slider-thumb:hover {
+        background: #1d4ed8;
+      }
+    </style>
+  </head>
+  <body class="bg-slate-50 text-slate-800 flex h-screen overflow-hidden">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-white border-r border-slate-200 flex-shrink-0 hidden md:flex flex-col z-20">
+      <div class="p-6 border-b border-slate-100 bg-slate-800 text-white">
+        <a href="index.html" class="flex items-center gap-2 hover:text-blue-300 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+          <span class="font-bold">Kembali ke Home</span>
+        </a>
+        <p class="text-xs text-slate-400 mt-2">Modul Jaringan</p>
+      </div>
+      <nav class="flex-1 overflow-y-auto p-4 space-y-1">
+        <a href="bab1_osi.html" class="block px-4 py-3 rounded text-sm font-medium text-slate-600 hover:bg-slate-50">1. OSI & TCP/IP</a>
+        <a href="bab2_ieee.html" class="block px-4 py-3 rounded text-sm font-medium text-slate-600 hover:bg-slate-50">2. Pengenalan IEEE</a>
+        <a href="bab3_ethernet.html" class="block px-4 py-3 rounded text-sm font-medium text-slate-600 hover:bg-slate-50">3. Ethernet (Kabel)</a>
+        <a href="bab4_wifi.html" class="block px-4 py-3 rounded text-sm font-medium nav-link active">4. Wi-Fi (Wireless)</a>
+        <a href="bab5_kuis.html" class="block px-4 py-3 rounded text-sm font-medium text-slate-600 hover:bg-slate-50">5. Kuis</a>
+        <a href="bab6_deepdive.html" class="block px-4 py-3 rounded text-sm font-medium text-slate-600 hover:bg-slate-50">6. Deep Dive Visual</a>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-y-auto p-6 md:p-10 relative">
+      <!-- Mobile Header -->
+      <div class="md:hidden mb-6 flex justify-between items-center">
+        <a href="index.html" class="text-blue-600 font-bold flex items-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+          Home
+        </a>
+        <h1 class="text-lg font-bold">Bab 4: Wi-Fi</h1>
+      </div>
+
+      <div class="fade-in max-w-4xl mx-auto space-y-12">
+        <!-- SECTION 4.0: Intro & History -->
+        <div>
+          <div class="flex items-center gap-4 mb-8 bg-orange-50 p-4 rounded-xl border border-orange-100">
+            <div class="bg-orange-500 text-white p-3 rounded-lg text-3xl shadow-lg">📡</div>
+            <div>
+              <h1 class="text-3xl font-bold text-slate-800">IEEE 802.11 (Wi-Fi)</h1>
+              <p class="text-slate-600">Teknologi yang membebaskan kita dari kabel.</p>
+            </div>
+          </div>
+
+          <div class="bg-white p-6 rounded-xl shadow border border-gray-200 mb-8">
+            <h3 class="text-xl font-bold text-slate-800 mb-4">Sejarah & Asal Usul</h3>
+            <div class="relative border-l-4 border-orange-200 ml-3 pl-6 space-y-6">
+              <div class="relative">
+                <span class="absolute -left-[34px] bg-orange-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold">1</span>
+                <h4 class="font-bold text-gray-800">1971: ALOHAnet</h4>
+                <p class="text-sm text-gray-600">Jaringan nirkabel pertama di Universitas Hawaii. Dasar dari protokol CSMA/CA.</p>
+              </div>
+              <div class="relative">
+                <span class="absolute -left-[34px] bg-orange-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold">2</span>
+                <h4 class="font-bold text-gray-800">1997: Standar Pertama</h4>
+                <p class="text-sm text-gray-600">IEEE merilis 802.11-1997. Kecepatannya hanya 2 Mbps.</p>
+              </div>
+              <div class="relative">
+                <span class="absolute -left-[34px] bg-orange-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold">3</span>
+                <h4 class="font-bold text-gray-800">1999: Lahirnya "Wi-Fi"</h4>
+                <p class="text-sm text-gray-600">Istilah "Wi-Fi" diciptakan oleh konsultan merek (Interbrand) karena nama "IEEE 802.11b Direct Sequence" terlalu rumit untuk dijual.</p>
+              </div>
+            </div>
+            <div class="mt-4 bg-yellow-50 p-3 rounded border border-yellow-200 text-sm text-yellow-800 italic">
+              <strong>Fakta Unik:</strong> Wi-Fi <u>bukan</u> singkatan dari "Wireless Fidelity". Itu hanya mitos marketing! Nama itu tidak memiliki arti apa-apa.
+            </div>
+          </div>
+
+          <div class="bg-indigo-50 border border-indigo-200 p-6 rounded-xl mb-8">
+            <h3 class="font-bold text-indigo-900 mb-4 text-lg">Konsep Dasar: Radio Half-Duplex</h3>
+            <p class="text-sm text-indigo-800 mb-4">
+              Wi-Fi menggunakan gelombang radio (elektromagnetik). Tidak seperti kabel Switch yang bisa kirim-terima bersamaan (Full-Duplex), Wi-Fi bekerja seperti <strong>Walkie-Talkie (Half-Duplex)</strong> di satu frekuensi.
+            </p>
+            <div class="bg-white p-4 rounded-lg shadow-sm flex items-center justify-center gap-4">
+              <div class="text-center">
+                <div class="text-3xl">📱</div>
+                <div class="text-xs font-bold">HP</div>
+              </div>
+              <div class="flex-1 h-2 bg-gray-200 rounded relative overflow-hidden">
+                <div class="absolute inset-0 bg-indigo-400 opacity-50 w-1/2 animate-[slide_2s_infinite]"></div>
+              </div>
+              <div class="text-center">
+                <div class="text-3xl">📡</div>
+                <div class="text-xs font-bold">Router</div>
+              </div>
+            </div>
+            <p class="text-xs text-center mt-2 text-indigo-600">Sinyal bergantian. Jika banyak user, semua harus antri (latency naik).</p>
+          </div>
+
+          <div class="bg-white p-6 rounded-xl shadow border border-gray-200">
+            <h3 class="text-xl font-bold text-slate-800 mb-4">Medan Tempur: 2.4 GHz vs 5 GHz</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="border p-4 rounded-lg hover:bg-orange-50 transition">
+                <div class="text-orange-600 font-bold text-lg mb-1">2.4 GHz</div>
+                <div class="text-xs text-gray-500 mb-2">Jalanan Macet</div>
+                <ul class="text-sm space-y-1 list-disc pl-4 text-gray-700">
+                  <li>Jangkauan Luas (Tembus tembok).</li>
+                  <li>Sangat Ramai (Bluetooth, Microwave pakai ini).</li>
+                  <li>Kecepatan terbatas (Kanal sempit).</li>
+                </ul>
+              </div>
+              <div class="border p-4 rounded-lg hover:bg-blue-50 transition">
+                <div class="text-blue-600 font-bold text-lg mb-1">5 GHz</div>
+                <div class="text-xs text-gray-500 mb-2">Jalan Tol</div>
+                <ul class="text-sm space-y-1 list-disc pl-4 text-gray-700">
+                  <li>Kecepatan Tinggi (Kanal lebar).</li>
+                  <li>Jangkauan Pendek (Susah tembus tembok).</li>
+                  <li>Lebih sepi gangguan.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 4.1: Wi-Fi 4 -->
+        <div id="wifi4" class="pt-8 border-t border-slate-200">
+          <div class="flex items-center gap-3 mb-6">
+            <div class="bg-orange-100 p-2 rounded text-2xl">📶</div>
+            <div>
+              <h2 class="text-2xl font-bold text-slate-800">4.1 802.11n (Wi-Fi 4) - High Throughput</h2>
+              <p class="text-sm text-gray-500">Standar pertama yang menjadikan Wi-Fi pesaing serius kabel Ethernet.</p>
+            </div>
+          </div>
+
+          <div class="bg-white p-6 rounded-xl shadow border border-gray-200 mb-8">
+            <h3 class="text-lg font-bold text-orange-700 mb-4 border-b pb-2">Teknologi Kunci</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <h4 class="font-bold text-gray-800 text-sm">1. MIMO (Multiple Input Multiple Output)</h4>
+                <p class="text-sm text-gray-600 mt-1">
+                  Sebelumnya (SISO), pantulan sinyal (multipath) dianggap gangguan. MIMO justru <strong>memanfaatkan</strong> pantulan ini. Dengan banyak antena, Router mengirim data berbeda lewat jalur udara yang berbeda (Spatial Streams).
+                </p>
+                <div class="mt-2 text-xs bg-orange-50 p-2 rounded text-orange-800"><strong>Analogi:</strong> Menambahkan jalur di jalan raya. 1 Antena = 1 Jalur. 4 Antena = 4 Jalur.</div>
+              </div>
+              <div>
+                <h4 class="font-bold text-gray-800 text-sm">2. Channel Bonding (40 MHz)</h4>
+                <p class="text-sm text-gray-600 mt-1">Menggabungkan dua kanal standar 20 MHz menjadi satu kanal lebar 40 MHz. Ini menggandakan kapasitas jalan data secara instan.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-slate-800 text-white p-6 rounded-xl shadow-lg mb-8 relative overflow-hidden">
+            <h3 class="font-bold text-center text-yellow-400 mb-4">🧮 Bedah Rumus Kecepatan (Max)</h3>
+            <div class="font-mono text-xs md:text-sm space-y-2">
+              <div class="flex justify-between border-b border-slate-600 pb-1"><span>Data Subcarriers (40MHz)</span><span class="text-green-400">108 subcarriers</span></div>
+              <div class="flex justify-between border-b border-slate-600 pb-1"><span>Modulation (64-QAM)</span><span class="text-green-400">6 bit/symbol</span></div>
+              <div class="flex justify-between border-b border-slate-600 pb-1"><span>Coding Rate (Efisiensi)</span><span class="text-green-400">5/6</span></div>
+              <div class="flex justify-between border-b border-slate-600 pb-1"><span>Symbol Duration (Short GI)</span><span class="text-green-400">3.6 µs</span></div>
+              <div class="mt-4 pt-2 border-t-2 border-white">
+                <p class="text-center text-gray-400 mb-1">Rumus per Stream:</p>
+                <p class="text-center text-yellow-300">(108 x 6 x 5/6) / 3.6 µs = <strong>150 Mbps</strong></p>
+                <p class="text-center text-white mt-2 font-bold bg-orange-600 py-1 rounded">Total (4x4 MIMO) = 150 x 4 = 600 Mbps</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto bg-white rounded-lg shadow border border-gray-200">
+            <table class="w-full text-sm text-left text-gray-600">
+              <thead class="text-xs text-white uppercase bg-orange-600">
+                <tr>
+                  <th class="px-4 py-3">Fitur</th>
+                  <th class="px-4 py-3">802.11g (Lama)</th>
+                  <th class="px-4 py-3">802.11n (Baru)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-200">
+                <tr>
+                  <td class="px-4 py-2 font-bold">Frekuensi</td>
+                  <td class="px-4 py-2">2.4 GHz</td>
+                  <td class="px-4 py-2 font-bold text-green-600">2.4 GHz / 5 GHz</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2 font-bold">Lebar Kanal</td>
+                  <td class="px-4 py-2">20 MHz</td>
+                  <td class="px-4 py-2 font-bold text-green-600">20 / 40 MHz</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2 font-bold">Antena</td>
+                  <td class="px-4 py-2">SISO (1x1)</td>
+                  <td class="px-4 py-2 font-bold text-green-600">MIMO (hingga 4x4)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- SECTION 4.2: Wi-Fi 5 -->
+        <div id="wifi5" class="pt-8 border-t border-slate-200">
+          <div class="flex items-center gap-3 mb-6">
+            <div class="bg-blue-100 p-2 rounded text-2xl">🌪️</div>
+            <div>
+              <h2 class="text-2xl font-bold text-slate-800">4.2 802.11ac (Wi-Fi 5) - VHT</h2>
+              <p class="text-sm text-gray-500">Era Gigabit Wireless. Standar yang membuang frekuensi 2.4 GHz.</p>
+            </div>
+          </div>
+
+          <div class="bg-white p-6 rounded-xl shadow border border-gray-200 mb-8">
+            <h3 class="text-lg font-bold text-blue-700 mb-4 border-b pb-2">Teknologi Kunci</h3>
+            <div class="space-y-4">
+              <div>
+                <h4 class="font-bold text-gray-800 text-sm">1. 256-QAM (Quadrature Amplitude Modulation)</h4>
+                <p class="text-sm text-gray-600">Meningkatkan kepadatan data. Bayangkan truk pengangkut pasir: Jika 64-QAM muat 6 karung, 256-QAM bisa muat <strong>8 karung</strong> (8 bit per simbol).</p>
+              </div>
+              <div>
+                <h4 class="font-bold text-gray-800 text-sm">2. Kanal Super Lebar (80 & 160 MHz)</h4>
+                <p class="text-sm text-gray-600">Menggabungkan hingga 8 kanal standar menjadi satu pipa raksasa. Kunci kecepatan gigabit.</p>
+              </div>
+              <div>
+                <h4 class="font-bold text-gray-800 text-sm">3. Downlink MU-MIMO</h4>
+                <p class="text-sm text-gray-600"><em>Multi-User MIMO</em>. Router bisa mengirim data ke hingga 4 perangkat <strong>secara bersamaan</strong> (paralel), tidak perlu antri satu per satu. (Catatan: Hanya arah Router -> HP).</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-slate-800 text-white p-6 rounded-xl shadow-lg mb-8">
+            <h3 class="font-bold text-center text-blue-300 mb-4">🧮 Hitungan Matematis (Wave 2)</h3>
+            <div class="font-mono text-xs md:text-sm space-y-2">
+              <div class="flex justify-between border-b border-slate-600 pb-1"><span>Data Subcarriers (160MHz)</span><span class="text-green-400">468 subcarriers</span></div>
+              <div class="flex justify-between border-b border-slate-600 pb-1"><span>Modulation (256-QAM)</span><span class="text-green-400">8 bit/symbol</span></div>
+              <div class="flex justify-between border-b border-slate-600 pb-1"><span>Coding Rate</span><span class="text-green-400">5/6</span></div>
+              <div class="flex justify-between border-b border-slate-600 pb-1"><span>Symbol Duration</span><span class="text-green-400">3.6 µs</span></div>
+              <div class="mt-4 pt-2 border-t-2 border-white">
+                <p class="text-center text-gray-400 mb-1">Speed per Stream (160MHz):</p>
+                <p class="text-center text-blue-300">(468 x 8 x 5/6) / 3.6 µs ≈ <strong>866.7 Mbps</strong></p>
+                <p class="text-center text-white mt-2 font-bold bg-blue-600 py-1 rounded">Total (8x8 Max Theory) ≈ 6.9 Gbps</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto bg-white rounded-lg shadow border border-gray-200">
+            <table class="w-full text-sm text-left text-gray-600">
+              <thead class="text-xs text-white uppercase bg-blue-600">
+                <tr>
+                  <th class="px-4 py-3">Fitur</th>
+                  <th class="px-4 py-3">802.11n (Lama)</th>
+                  <th class="px-4 py-3">802.11ac (Baru)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-200">
+                <tr>
+                  <td class="px-4 py-2 font-bold">Frekuensi</td>
+                  <td class="px-4 py-2">2.4 / 5 GHz</td>
+                  <td class="px-4 py-2 font-bold text-blue-600">5 GHz Only</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2 font-bold">Modulasi Max</td>
+                  <td class="px-4 py-2">64-QAM (6 bit)</td>
+                  <td class="px-4 py-2 font-bold text-blue-600">256-QAM (8 bit)</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2 font-bold">Lebar Kanal</td>
+                  <td class="px-4 py-2">Max 40 MHz</td>
+                  <td class="px-4 py-2 font-bold text-blue-600">Max 160 MHz</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2 font-bold">Multi-User</td>
+                  <td class="px-4 py-2">Tidak Ada</td>
+                  <td class="px-4 py-2 font-bold text-blue-600">MU-MIMO (DL)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- SECTION 4.3: Wi-Fi 6 -->
+        <div id="wifi6" class="pt-8 border-t border-slate-200">
+          <div class="flex items-center gap-3 mb-6">
+            <div class="bg-purple-100 p-2 rounded text-2xl">⚡</div>
+            <div>
+              <h2 class="text-2xl font-bold text-slate-800">4.3 802.11ax (Wi-Fi 6) - HE</h2>
+              <p class="text-sm text-gray-500">Fokus pada efisiensi di tempat ramai, bukan sekadar kecepatan puncak.</p>
+            </div>
+          </div>
+
+          <div class="bg-white p-6 rounded-xl shadow border border-gray-200 mb-8">
+            <h3 class="text-lg font-bold text-purple-700 mb-4 border-b pb-2">Teknologi Revolusioner: OFDMA</h3>
+            <div class="flex flex-col md:flex-row gap-6 items-center">
+              <div class="flex-1">
+                <p class="text-sm text-gray-600 mb-4"><strong>OFDM (Lama):</strong> Seperti truk pengiriman yang hanya boleh membawa satu paket pesanan untuk satu rumah. Jika paket kecil, sisa truk kosong (boros).</p>
+                <p class="text-sm text-gray-600"><strong>OFDMA (Baru):</strong> Truk disekat-sekat menjadi ruang kecil (Resource Units). Satu truk bisa membawa paket untuk Budi, Siti, dan Anto sekaligus dalam satu kali jalan.</p>
+                <div class="mt-4 text-xs font-bold text-purple-800 bg-purple-50 p-2 rounded">Hasil: Latency (ping) turun drastis di area padat!</div>
+              </div>
+              <div class="flex-1 w-full">
+                <!-- Visualisasi OFDMA -->
+                <div class="space-y-2">
+                  <div class="text-center text-xs font-bold text-gray-500">OFDM (Wi-Fi 5)</div>
+                  <div class="h-8 w-full bg-blue-400 rounded flex items-center justify-center text-white text-xs">User A (Full Channel)</div>
+                  <div class="h-8 w-full bg-green-400 rounded flex items-center justify-center text-white text-xs">User B (Full Channel)</div>
+
+                  <div class="text-center text-xs font-bold text-gray-500 mt-4">OFDMA (Wi-Fi 6)</div>
+                  <div class="h-8 w-full flex gap-1">
+                    <div class="bg-blue-500 w-1/4 rounded flex items-center justify-center text-white text-[10px]">A</div>
+                    <div class="bg-green-500 w-1/4 rounded flex items-center justify-center text-white text-[10px]">B</div>
+                    <div class="bg-red-500 w-2/4 rounded flex items-center justify-center text-white text-[10px]">C</div>
+                  </div>
+                  <p class="text-[10px] text-center text-gray-400">3 User dalam 1 Transmisi!</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+            <div class="bg-white p-5 rounded-xl shadow border border-gray-200">
+              <h4 class="font-bold text-purple-700 mb-2">1024-QAM</h4>
+              <p class="text-sm text-gray-600">Memadatkan <strong>10 bit</strong> data ke dalam satu simbol sinyal. Peningkatan 25% throughput dibandingkan 256-QAM. Syarat: Sinyal harus sangat bersih.</p>
+            </div>
+            <div class="bg-white p-5 rounded-xl shadow border border-gray-200">
+              <h4 class="font-bold text-purple-700 mb-2">Bi-Directional MU-MIMO</h4>
+              <p class="text-sm text-gray-600">Sekarang router bisa upload dan download ke banyak perangkat sekaligus. (Wi-Fi 5 hanya bisa download paralel).</p>
+            </div>
+          </div>
+
+          <div class="bg-slate-800 text-white p-6 rounded-xl shadow-lg mb-8">
+            <h3 class="font-bold text-center text-purple-300 mb-4">🧮 Hitungan Matematis Wi-Fi 6</h3>
+            <div class="font-mono text-xs md:text-sm space-y-2">
+              <div class="flex justify-between border-b border-slate-600 pb-1"><span>Data Subcarriers (160MHz)</span><span class="text-green-400">1960 subcarriers</span></div>
+              <div class="flex justify-between border-b border-slate-600 pb-1"><span>Modulation (1024-QAM)</span><span class="text-green-400">10 bit/symbol</span></div>
+              <div class="flex justify-between border-b border-slate-600 pb-1"><span>Coding Rate</span><span class="text-green-400">5/6</span></div>
+              <div class="flex justify-between border-b border-slate-600 pb-1"><span>Symbol Duration</span><span class="text-green-400">13.6 µs</span></div>
+              <div class="mt-4 pt-2 border-t-2 border-white">
+                <p class="text-center text-gray-400 mb-1">Speed per Stream (160MHz):</p>
+                <p class="text-center text-purple-300">(1960 x 10 x 5/6) / 13.6 µs ≈ <strong>1201 Mbps</strong></p>
+                <p class="text-center text-white mt-2 font-bold bg-purple-600 py-1 rounded">Total (8x8) ≈ 9.6 Gbps</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto bg-white rounded-lg shadow border border-gray-200">
+            <table class="w-full text-sm text-left text-gray-600">
+              <thead class="text-xs text-white uppercase bg-purple-600">
+                <tr>
+                  <th class="px-4 py-3">Fitur</th>
+                  <th class="px-4 py-3">802.11ac (Wi-Fi 5)</th>
+                  <th class="px-4 py-3">802.11ax (Wi-Fi 6)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-200">
+                <tr>
+                  <td class="px-4 py-2 font-bold">Frekuensi</td>
+                  <td class="px-4 py-2">5 GHz Only</td>
+                  <td class="px-4 py-2 font-bold text-purple-600">2.4 GHz & 5 GHz</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2 font-bold">Akses Channel</td>
+                  <td class="px-4 py-2">OFDM (1 user/waktu)</td>
+                  <td class="px-4 py-2 font-bold text-purple-600">OFDMA (Multi user/waktu)</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2 font-bold">Modulasi</td>
+                  <td class="px-4 py-2">256-QAM (8 bit)</td>
+                  <td class="px-4 py-2 font-bold text-purple-600">1024-QAM (10 bit)</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2 font-bold">Max Speed (stream)</td>
+                  <td class="px-4 py-2">866 Mbps</td>
+                  <td class="px-4 py-2 font-bold text-purple-600">1201 Mbps</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- SECTION 4.4: CSMA/CA -->
+        <div id="csmaca" class="pt-8 border-t border-slate-200">
+          <div class="bg-orange-50 border-l-4 border-orange-500 p-4 mb-6">
+            <h2 class="text-2xl font-bold text-orange-900">4.4 CSMA/CA</h2>
+            <p class="text-orange-700 text-sm italic">Collision Avoidance (Menghindari Tabrakan)</p>
+          </div>
+          <div class="bg-slate-800 text-white p-6 rounded-xl text-center shadow-lg">
+            <h4 class="font-bold mb-4">RTS / CTS Handshake (Minta Izin Dulu)</h4>
+            <div class="flex justify-center gap-8 items-center text-sm font-mono">
+              <div class="flex flex-col items-center">
+                <div class="text-3xl">💻</div>
+                Laptop
+              </div>
+              <div class="space-y-2 text-xs">
+                <div class="bg-blue-500 px-3 py-1 rounded animate-pulse">1. RTS (Request) -></div>
+                <div class="bg-green-500 px-3 py-1 rounded animate-pulse" style="animation-delay: 0.5s"><- 2. CTS (Clear)</div>
+                <div class="bg-yellow-500 px-3 py-1 rounded text-black font-bold" style="animation-delay: 1s">3. DATA -></div>
+                <div class="bg-purple-500 px-3 py-1 rounded animate-pulse" style="animation-delay: 1.5s"><- 4. ACK</div>
+              </div>
+              <div class="flex flex-col items-center">
+                <div class="text-3xl">📡</div>
+                Router
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 4.5: Kalkulator Wireless -->
+        <div id="calc" class="pt-8 border-t border-slate-200 pb-16">
+          <h2 class="text-2xl font-bold text-slate-800 mb-6">4.5 Kalkulator Jangkauan (FSPL)</h2>
+          <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <div class="space-y-4">
+                <div>
+                  <label class="block text-sm font-bold mb-1">Frekuensi</label>
+                  <select id="calc-freq" onchange="calculateWLAN()" class="w-full border rounded p-2 focus:ring focus:ring-blue-200">
+                    <option value="2400">2.4 GHz (Jauh)</option>
+                    <option value="5800">5 GHz (Pendek)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-sm font-bold mb-1">Jarak: <span id="dist-val" class="text-blue-600">100</span> Meter</label>
+                  <input type="range" id="calc-dist" min="1" max="500" value="100" oninput="calculateWLAN()" class="w-full" />
+                </div>
+                <div>
+                  <label class="block text-sm font-bold mb-1">Tx Power</label>
+                  <select id="calc-tx" onchange="calculateWLAN()" class="w-full border rounded p-2 focus:ring focus:ring-blue-200">
+                    <option value="20">20 dBm (Router Standar)</option>
+                    <option value="30">30 dBm (High Power AP)</option>
+                    <option value="15">15 dBm (HP Hotspot)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="flex flex-col justify-center items-center bg-gray-50 rounded-lg border p-4">
+                <div class="text-xs text-gray-500 uppercase tracking-widest mb-2">Sinyal Diterima (RSSI)</div>
+                <div id="rssi-display" class="text-5xl font-bold text-gray-800 mb-2">-60 dBm</div>
+                <div id="signal-desc" class="text-sm font-bold text-green-600 bg-green-100 px-3 py-1 rounded-full">Sangat Bagus</div>
+                <p class="text-xs text-gray-400 mt-4 text-center italic">*Perhitungan FSPL (Free Space Path Loss) ideal tanpa halangan tembok.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      function calculateWLAN() {
+        const freq = parseFloat(document.getElementById("calc-freq")?.value || 2400);
+        const dist = parseFloat(document.getElementById("calc-dist")?.value || 100);
+        const tx = parseFloat(document.getElementById("calc-tx")?.value || 20);
+
+        if (!document.getElementById("dist-val")) return;
+        document.getElementById("dist-val").innerText = dist;
+
+        // FSPL Formula
+        const distKm = dist / 1000;
+        const fspl = 20 * Math.log10(distKm) + 20 * Math.log10(freq) + 32.44;
+        const rssi = tx - fspl;
+
+        document.getElementById("rssi-display").innerText = rssi.toFixed(1) + " dBm";
+        const desc = document.getElementById("signal-desc");
+
+        if (rssi > -65) {
+          desc.innerText = "Sangat Bagus (HD Video)";
+          desc.className = "text-sm font-bold text-green-600 bg-green-100 px-3 py-1 rounded-full";
+        } else if (rssi > -75) {
+          desc.innerText = "Cukup (Browsing)";
+          desc.className = "text-sm font-bold text-yellow-600 bg-yellow-100 px-3 py-1 rounded-full";
+        } else if (rssi > -85) {
+          desc.innerText = "Buruk (Putus-nyambung)";
+          desc.className = "text-sm font-bold text-orange-600 bg-orange-100 px-3 py-1 rounded-full";
+        } else {
+          desc.innerText = "Tidak Terhubung";
+          desc.className = "text-sm font-bold text-red-600 bg-red-100 px-3 py-1 rounded-full";
+        }
+      }
+
+      // Init calc on load
+      calculateWLAN();
+    </script>
+  </body>
+</html>

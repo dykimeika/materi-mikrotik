@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Modul 1: Pengenalan IPv4</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet" />
+    <style>
+      body {
+        background-color: #0f172a;
+        color: #e2e8f0;
+        font-family: "Inter", sans-serif;
+      }
+      .glass-panel {
+        background: rgba(30, 41, 59, 0.7);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      }
+      .nav-link:hover {
+        color: #38bdf8;
+        text-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex flex-col">
+    <!-- Navbar -->
+    <nav class="bg-slate-900 border-b border-slate-700 p-4 sticky top-0 z-50">
+      <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+        <a href="index.html" class="font-bold text-sky-400 text-xl hover:text-sky-300 transition"> <i class="fas fa-network-wired mr-2"></i>IPv4 Mastering <span class="text-slate-500 text-sm font-normal">| Modul 1</span> </a>
+        <div class="flex gap-4 text-sm font-mono overflow-x-auto w-full md:w-auto pb-2 md:pb-0">
+          <a href="modul1.html" class="text-sky-400 font-bold border-b-2 border-sky-400">1. Intro</a>
+          <a href="modul2.html" class="text-slate-400 nav-link">2. Kelas</a>
+          <a href="modul3.html" class="text-slate-400 nav-link">3. Struktur</a>
+          <a href="modul4.html" class="text-slate-400 nav-link">4. Hitung</a>
+          <a href="modul5.html" class="text-slate-400 nav-link">5. Koneksi</a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Content -->
+    <main class="flex-1 p-4 md:p-8 max-w-4xl mx-auto w-full">
+      <div class="text-center mb-8">
+        <h1 class="text-3xl md:text-4xl font-bold mb-2">Apa itu IPv4?</h1>
+        <p class="text-slate-400">Konsep Dasar Pengalamatan Jaringan 32-bit</p>
+      </div>
+
+      <!-- Definition Section -->
+      <div class="glass-panel p-6 rounded-xl border-l-4 border-sky-500 mb-8">
+        <p class="text-lg text-slate-300 leading-relaxed">
+          IPv4 (Internet Protocol version 4) adalah sistem pengalamatan <strong>32-bit</strong> yang unik untuk setiap perangkat. Bayangkan ini sebagai "Nomor KTP" atau "Nomor Telepon" untuk komputer agar bisa saling menyapa.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+        <div class="bg-slate-800 p-6 rounded-xl border border-slate-700">
+          <h3 class="text-sky-400 font-bold mb-4 text-xl"><i class="fas fa-shapes mr-2"></i>Format Desimal</h3>
+          <p class="mb-4 text-sm text-slate-400">Manusia membaca IP dalam format 4 blok angka (oktet) desimal.</p>
+          <div class="font-mono text-2xl text-center bg-black/50 p-4 rounded border border-slate-600">
+            <span class="text-red-400">192</span> . <span class="text-green-400">168</span> . <span class="text-yellow-400">1</span> .
+            <span class="text-blue-400">10</span>
+          </div>
+        </div>
+        <div class="bg-slate-800 p-6 rounded-xl border border-slate-700">
+          <h3 class="text-purple-400 font-bold mb-4 text-xl"><i class="fas fa-code mr-2"></i>Format Biner</h3>
+          <p class="mb-4 text-sm text-slate-400">Komputer melihatnya sebagai 32 digit angka biner (0 dan 1).</p>
+          <div class="font-mono text-xs md:text-sm text-center bg-black/50 p-4 rounded border border-slate-600 break-all">
+            <span class="text-red-400">11000000</span>.<span class="text-green-400">10101000</span>.<span class="text-yellow-400">00000001</span>.<span class="text-blue-400">00001010</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- NEW SECTION: Konfigurasi Internet Lengkap -->
+      <div class="glass-panel p-6 rounded-xl mb-8 border border-slate-600">
+        <h3 class="text-2xl font-bold mb-4 text-amber-400"><i class="fas fa-cogs mr-2"></i>Syarat Wajib Koneksi Internet</h3>
+        <p class="mb-6 text-slate-300">Untuk bisa terhubung ke internet, komputer membutuhkan 4 settingan utama. Di bawah ini adalah contoh konfigurasi umum dan bagaimana komputer menerjemahkannya ke biner.</p>
+
+        <div class="space-y-6">
+          <!-- 1. IP Address -->
+          <div class="bg-slate-800/50 p-4 rounded-lg border border-slate-700">
+            <div class="flex justify-between items-end mb-2">
+              <label class="font-bold text-sky-400"><i class="fas fa-laptop mr-2"></i>IP Address (Identitas)</label>
+              <span class="text-xs text-slate-500">Alamat unik perangkat ini</span>
+            </div>
+            <div class="flex flex-col md:flex-row gap-2">
+              <input type="text" value="192.168.1.2" class="flex-1 bg-slate-900 border border-slate-600 rounded px-3 py-2 font-mono text-white config-input" data-target="bin-ip" />
+              <div id="bin-ip" class="flex-[2] bg-black/50 border border-slate-700 rounded px-3 py-2 font-mono text-xs md:text-sm text-sky-200 flex items-center overflow-x-auto">
+                <!-- Binary output here -->
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Subnet Mask -->
+          <div class="bg-slate-800/50 p-4 rounded-lg border border-slate-700">
+            <div class="flex justify-between items-end mb-2">
+              <label class="font-bold text-purple-400"><i class="fas fa-network-wired mr-2"></i>Subnet Mask (Pengelompokan)</label>
+              <span class="text-xs text-slate-500">Menentukan ukuran jaringan</span>
+            </div>
+            <div class="flex flex-col md:flex-row gap-2">
+              <input type="text" value="255.255.255.0" class="flex-1 bg-slate-900 border border-slate-600 rounded px-3 py-2 font-mono text-white config-input" data-target="bin-mask" />
+              <div id="bin-mask" class="flex-[2] bg-black/50 border border-slate-700 rounded px-3 py-2 font-mono text-xs md:text-sm text-purple-200 flex items-center overflow-x-auto">
+                <!-- Binary output here -->
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Gateway -->
+          <div class="bg-slate-800/50 p-4 rounded-lg border border-slate-700">
+            <div class="flex justify-between items-end mb-2">
+              <label class="font-bold text-amber-400"><i class="fas fa-door-open mr-2"></i>Default Gateway (Pintu Keluar)</label>
+              <span class="text-xs text-slate-500">Alamat Router untuk ke internet</span>
+            </div>
+            <div class="flex flex-col md:flex-row gap-2">
+              <input type="text" value="192.168.1.1" class="flex-1 bg-slate-900 border border-slate-600 rounded px-3 py-2 font-mono text-white config-input" data-target="bin-gw" />
+              <div id="bin-gw" class="flex-[2] bg-black/50 border border-slate-700 rounded px-3 py-2 font-mono text-xs md:text-sm text-amber-200 flex items-center overflow-x-auto">
+                <!-- Binary output here -->
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. DNS -->
+          <div class="bg-slate-800/50 p-4 rounded-lg border border-slate-700">
+            <div class="flex justify-between items-end mb-2">
+              <label class="font-bold text-green-400"><i class="fas fa-book mr-2"></i>DNS Server (Penerjemah)</label>
+              <span class="text-xs text-slate-500">Menerjemahkan google.com ke IP</span>
+            </div>
+            <div class="flex flex-col md:flex-row gap-2">
+              <input type="text" value="8.8.8.8" class="flex-1 bg-slate-900 border border-slate-600 rounded px-3 py-2 font-mono text-white config-input" data-target="bin-dns" />
+              <div id="bin-dns" class="flex-[2] bg-black/50 border border-slate-700 rounded px-3 py-2 font-mono text-xs md:text-sm text-green-200 flex items-center overflow-x-auto">
+                <!-- Binary output here -->
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="mt-4 text-center">
+          <p class="text-xs text-slate-500 italic">Coba ubah angka di kolom kiri (format x.x.x.x) untuk melihat perubahan biner secara langsung.</p>
+        </div>
+      </div>
+
+      <!-- Interactive Visualizer (Single Octet) -->
+      <div class="glass-panel p-6 rounded-xl">
+        <h3 class="text-xl font-bold mb-2 text-emerald-400"><i class="fas fa-microchip mr-2"></i>Detail Per Oktet</h3>
+        <p class="mb-6 text-slate-400 text-sm">Jika bingung dengan biner panjang di atas, coba konversi satu per satu di sini.</p>
+
+        <div class="grid grid-cols-4 gap-2 md:gap-4 text-center">
+          <!-- Octet 1 -->
+          <div>
+            <input
+              type="number"
+              min="0"
+              max="255"
+              value="192"
+              class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-center font-mono text-lg text-red-400 focus:border-sky-500 focus:outline-none single-octet-input"
+              oninput="updateSingleBinary(this, 'bin1')"
+            />
+            <div id="bin1" class="text-xs text-slate-500 font-mono mt-2 bg-black/30 p-1 rounded">11000000</div>
+          </div>
+          <!-- Octet 2 -->
+          <div>
+            <input
+              type="number"
+              min="0"
+              max="255"
+              value="168"
+              class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-center font-mono text-lg text-green-400 focus:border-sky-500 focus:outline-none single-octet-input"
+              oninput="updateSingleBinary(this, 'bin2')"
+            />
+            <div id="bin2" class="text-xs text-slate-500 font-mono mt-2 bg-black/30 p-1 rounded">10101000</div>
+          </div>
+          <!-- Octet 3 -->
+          <div>
+            <input
+              type="number"
+              min="0"
+              max="255"
+              value="10"
+              class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-center font-mono text-lg text-yellow-400 focus:border-sky-500 focus:outline-none single-octet-input"
+              oninput="updateSingleBinary(this, 'bin3')"
+            />
+            <div id="bin3" class="text-xs text-slate-500 font-mono mt-2 bg-black/30 p-1 rounded">00001010</div>
+          </div>
+          <!-- Octet 4 -->
+          <div>
+            <input
+              type="number"
+              min="0"
+              max="255"
+              value="5"
+              class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-center font-mono text-lg text-blue-400 focus:border-sky-500 focus:outline-none single-octet-input"
+              oninput="updateSingleBinary(this, 'bin4')"
+            />
+            <div id="bin4" class="text-xs text-slate-500 font-mono mt-2 bg-black/30 p-1 rounded">00000101</div>
+          </div>
+        </div>
+
+        <div class="mt-6 flex justify-between items-center">
+          <a href="index.html" class="text-slate-400 hover:text-white text-sm"><i class="fas fa-home mr-1"></i> Dashboard</a>
+          <a href="modul2.html" class="bg-sky-600 hover:bg-sky-500 text-white px-6 py-2 rounded-lg font-bold transition">Lanjut ke Modul 2 <i class="fas fa-arrow-right ml-2"></i></a>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      // Function for Single Octet Converter
+      function updateSingleBinary(input, targetId) {
+        let val = parseInt(input.value);
+        if (isNaN(val) || val < 0) val = 0;
+        if (val > 255) val = 255;
+        input.value = val;
+        const binary = val.toString(2).padStart(8, "0");
+        document.getElementById(targetId).innerText = binary;
+      }
+
+      // Function for Full Config Converter
+      function updateConfigBinaries() {
+        const inputs = document.querySelectorAll(".config-input");
+        inputs.forEach((input) => {
+          const targetId = input.getAttribute("data-target");
+          const targetEl = document.getElementById(targetId);
+          const val = input.value.trim();
+
+          // Validate format x.x.x.x
+          const parts = val.split(".");
+          if (parts.length !== 4) {
+            targetEl.innerText = "Format Salah (harus 4 oktet)";
+            return;
+          }
+
+          let binaryString = "";
+          let isValid = true;
+
+          parts.forEach((part, index) => {
+            let num = parseInt(part);
+            if (isNaN(num) || num < 0 || num > 255) {
+              isValid = false;
+            } else {
+              binaryString += num.toString(2).padStart(8, "0");
+              if (index < 3) binaryString += ".";
+            }
+          });
+
+          if (isValid) {
+            targetEl.innerText = binaryString;
+          } else {
+            targetEl.innerText = "Angka Invalid (0-255)";
+          }
+        });
+      }
+
+      // Attach listeners to config inputs
+      document.querySelectorAll(".config-input").forEach((input) => {
+        input.addEventListener("input", updateConfigBinaries);
+      });
+
+      // Initialize on load
+      updateConfigBinaries();
+    </script>
+  </body>
+</html>

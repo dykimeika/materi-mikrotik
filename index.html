@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Materi Mikrotik</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #0f172a;
+      color: white;
+      min-height: 100vh;
+    }
+
+    header {
+      text-align: center;
+      padding: 50px 20px 30px;
+    }
+
+    header h1 {
+      font-size: 42px;
+      margin-bottom: 10px;
+    }
+
+    header p {
+      font-size: 18px;
+      color: #cbd5e1;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 25px;
+    }
+
+    .card {
+      background: #1e293b;
+      border-radius: 18px;
+      padding: 25px;
+      text-decoration: none;
+      color: white;
+      transition: 0.3s ease;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+    }
+
+    .card:hover {
+      transform: translateY(-8px);
+      background: #334155;
+    }
+
+    .card h2 {
+      font-size: 24px;
+      margin-bottom: 12px;
+    }
+
+    .card p {
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+
+    footer {
+      text-align: center;
+      padding: 30px;
+      color: #94a3b8;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>📚 Materi Mikrotik</h1>
+    <p>Pilih materi pembelajaran yang ingin dipelajari</p>
+  </header>
+
+  <div class="container">
+    <a href="./01. Pengenalan Jaringan/index.html" class="card">
+      <h2>01. Pengenalan Jaringan</h2>
+      <p>Dasar-dasar jaringan komputer, konsep komunikasi data, dan pengenalan topologi.</p>
+    </a>
+
+    <a href="./02. IPv4/index.html" class="card">
+      <h2>02. IPv4</h2>
+      <p>Pembahasan alamat IP, subnetting, CIDR, dan perhitungan jaringan IPv4.</p>
+    </a>
+
+    <a href="./03. mtcna/index.html" class="card">
+      <h2>03. MTCNA</h2>
+      <p>Materi persiapan sertifikasi MikroTik Certified Network Associate.</p>
+    </a>
+
+    <a href="./04. MTCRE/index.html" class="card">
+      <h2>04. MTCRE</h2>
+      <p>Routing lanjutan, static route, dynamic routing, dan troubleshooting.</p>
+    </a>
+
+    <a href="./05. MTCINE/index.html" class="card">
+      <h2>05. MTCINE</h2>
+      <p>Inter-networking engineer, advanced routing, dan desain jaringan skala besar.</p>
+    </a>
+  </div>
+
+  <footer>
+    © 2026 Materi Mikrotik Learning Center
+  </footer>
+
+</body>
+</html>

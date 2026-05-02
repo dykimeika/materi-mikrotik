@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Modul 1: BGP Lab - MTCINE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+      }
+      .nav-item {
+        transition: all 0.2s;
+      }
+      .nav-item:hover {
+        transform: translateX(4px);
+      }
+      .code-block {
+        background-color: #1a1a1a;
+        color: #e5e5e5;
+        padding: 1.5rem;
+        border-radius: 0.75rem;
+        font-family: "Menlo", "Monaco", monospace;
+        font-size: 0.875rem;
+        overflow-x: auto;
+        border: 1px solid #333;
+      }
+      .comment {
+        color: #6b7280;
+        font-style: italic;
+      }
+      .cmd {
+        color: #60a5fa;
+        font-weight: bold;
+      }
+      .param {
+        color: #93c5fd;
+      }
+      .topology-block {
+        background-color: #f8f9fa;
+        border: 1px solid #e9ecef;
+        padding: 1.5rem;
+        border-radius: 0.75rem;
+        font-family: "Menlo", "Monaco", monospace;
+        font-size: 0.9rem;
+        line-height: 1.6;
+        margin-bottom: 1rem;
+        color: #343a40;
+      }
+      .lab-section {
+        @apply bg-white shadow-sm rounded-xl p-6 mb-8 border border-gray-100;
+      }
+      .lab-title {
+        @apply text-xl font-bold text-gray-800 mb-2;
+      }
+      .lab-subtitle {
+        @apply text-sm text-gray-500 mb-4;
+      }
+    </style>
+  </head>
+  <body class="bg-gray-50 text-gray-800 h-screen flex overflow-hidden">
+    <aside class="w-64 bg-white border-r border-gray-200 hidden md:flex flex-col z-10">
+      <div class="h-16 flex items-center px-6 border-b border-gray-100">
+        <i class="fas fa-network-wired text-red-600 text-2xl mr-3"></i>
+        <div>
+          <h1 class="font-bold text-lg tracking-tight">MTCINE Portal</h1>
+          <p class="text-[10px] text-gray-400 font-semibold tracking-wider uppercase">Expert Level v7</p>
+        </div>
+      </div>
+      <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+        <a href="index.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+          <i class="fas fa-home w-6 text-gray-400 group-hover:text-gray-500"></i> Dashboard
+        </a>
+
+        <div class="pt-5 pb-2 px-3 text-xs font-bold text-gray-400 uppercase tracking-wider">Modul 1: BGP</div>
+        <a href="modul1_teori.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+          <i class="fas fa-book w-6 text-gray-400 group-hover:text-gray-500"></i> Teori Dasar
+        </a>
+        <a href="modul1_advanced.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+          <i class="fas fa-graduation-cap w-6 text-gray-400 group-hover:text-gray-500"></i> Teori Lanjutan
+        </a>
+        <a href="modul1_lab.html" class="flex items-center px-3 py-2 text-sm font-medium text-red-700 bg-red-50 rounded-lg group"> <i class="fas fa-flask w-6 text-red-500"></i> Lab </a>
+        <a href="modul1_kuis.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+          <i class="fas fa-question-circle w-6 text-gray-400 group-hover:text-gray-500"></i> Kuis
+        </a>
+
+        <div class="pt-5 pb-2 px-3 text-xs font-bold text-gray-400 uppercase tracking-wider">Modul 2: MPLS</div>
+        <a href="modul2_teori.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+          <i class="fas fa-tags w-6 text-gray-400 group-hover:text-gray-500"></i> Teori Dasar
+        </a>
+        <a href="modul2_teori_lanjutan.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+          <i class="fas fa-graduation-cap w-6 text-gray-400 group-hover:text-gray-500"></i> Teori Lanjutan
+        </a>
+        <a href="modul2_lab.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+          <i class="fas fa-project-diagram w-6 text-gray-400 group-hover:text-gray-500"></i> Lab Dasar
+        </a>
+        <a href="modul2_lab_lanjutan.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+          <i class="fas fa-flask w-6 text-gray-400 group-hover:text-gray-500"></i> Lab Lanjutan
+        </a>
+        <a href="modul2_kuis.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+          <i class="fas fa-question-circle w-6 text-gray-400 group-hover:text-gray-500"></i> Kuis
+        </a>
+
+        <div class="pt-5 pb-2 px-3 text-xs font-bold text-gray-400 uppercase tracking-wider">Modul 3: Traffic Eng</div>
+        <a href="modul3_teori.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+          <i class="fas fa-traffic-light w-6 text-gray-400 group-hover:text-gray-500"></i> Teori
+        </a>
+        <a href="modul3_lab.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+          <i class="fas fa-tools w-6 text-gray-400 group-hover:text-gray-500"></i> Lab
+        </a>
+        <a href="modul3_kuis.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+          <i class="fas fa-question-circle w-6 text-gray-400 group-hover:text-gray-500"></i> Kuis
+        </a>
+
+        <div class="pt-5 pb-2 px-3 text-xs font-bold text-gray-400 uppercase tracking-wider">Modul 4: VPLS</div>
+        <a href="modul4_teori.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+          <i class="fas fa-network-wired w-6 text-gray-400 group-hover:text-gray-500"></i> Teori
+        </a>
+        <a href="modul4_lab.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+          <i class="fas fa-laptop-code w-6 text-gray-400 group-hover:text-gray-500"></i> Lab
+        </a>
+        <a href="modul4_kuis.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+          <i class="fas fa-question-circle w-6 text-gray-400 group-hover:text-gray-500"></i> Kuis
+        </a>
+      </nav>
+      <div class="p-4 border-t border-gray-200">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center text-red-600">
+            <i class="fas fa-user-shield text-xs"></i>
+          </div>
+          <div>
+            <p class="text-xs font-medium text-gray-700">ISO 27001 Ready</p>
+            <p class="text-[10px] text-gray-500">Ver: RouterOS v7</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="flex-1 overflow-y-auto p-6 md:p-12">
+      <div class="max-w-4xl mx-auto">
+        <div class="flex justify-between items-center mb-8 border-b border-gray-200 pb-4">
+          <h2 class="text-3xl font-bold text-gray-900">Modul 1: Panduan Lab BGP</h2>
+        </div>
+
+        <!-- Part 0: Observation -->
+        <div class="lab-section">
+          <h3 class="lab-title"><i class="fas fa-binoculars text-gray-400 mr-3"></i>Bagian 0: Observasi Pesan BGP</h3>
+          <p class="lab-subtitle">Memahami komunikasi dasar BGP.</p>
+          <h4 class="font-bold">Lab 8: BGP Message Type</h4>
+          <p class="text-sm text-gray-600 mb-4"><strong>Tujuan:</strong> Mengamati tipe pesan BGP (OPEN, UPDATE, KEEPALIVE) menggunakan packet sniffer.</p>
+          <div class="code-block">
+            <span class="comment"># Saat melakukan lab peering (misal Lab 3), jalankan perintah ini di salah satu router</span><br />
+            <span class="cmd">/tool sniffer start</span> <span class="param">port=179</span><br /><br />
+            <span class="comment"># Setelah beberapa saat, stop dan amati paketnya</span><br />
+            <span class="cmd">/tool sniffer stop</span><br />
+            <span class="cmd">/tool sniffer packet print</span>
+          </div>
+        </div>
+
+        <!-- Part 1: Peering Basics -->
+        <div class="lab-section">
+          <h3 class="lab-title"><i class="fas fa-plug text-gray-400 mr-3"></i>Bagian 1: Lab Dasar - Peering & Keamanan</h3>
+          <p class="lab-subtitle">Membangun koneksi iBGP dan eBGP dengan berbagai metode.</p>
+
+          <h4 class="font-bold mt-6">Lab 1 & 2: Internal BGP (iBGP) Peering</h4>
+          <p class="text-sm text-gray-600 mb-4"><strong>Tujuan:</strong> Membangun sesi iBGP antara R1 dan R2 (AS 65001), pertama via interface fisik, lalu via loopback.</p>
+          <div class="topology-block">
+            <svg viewBox="0 0 400 120" class="w-full">
+              <rect x="10" y="10" width="380" height="100" rx="8" fill="#f3f4f6" stroke="#e5e7eb" />
+              <text x="200" y="25" text-anchor="middle" font-weight="bold" font-size="12">AS 65001</text>
+              <!-- R1 -->
+              <text x="80" y="45" text-anchor="middle" font-weight="bold">R1</text>
+              <text x="80" y="60" text-anchor="middle" font-size="10">lo0: 1.1.1.1/32</text>
+              <text x="80" y="75" text-anchor="middle" font-size="10">ether2: 192.168.12.1/24</text>
+              <!-- R2 -->
+              <text x="320" y="45" text-anchor="middle" font-weight="bold">R2</text>
+              <text x="320" y="60" text-anchor="middle" font-size="10">lo0: 2.2.2.2/32</text>
+              <text x="320" y="75" text-anchor="middle" font-size="10">ether2: 192.168.12.2/24</text>
+              <!-- Connection -->
+              <line x1="140" y1="60" x2="260" y2="60" stroke="#a5b4fc" stroke-width="2" stroke-dasharray="4" />
+              <text x="200" y="55" text-anchor="middle" font-size="10" font-weight="bold" fill="#4f46e5">iBGP</text>
+            </svg>
+          </div>
+          <div class="code-block">
+            <span class="comment"># Lab 1: Via Physical Interface (ether2)</span><br />
+            <span class="cmd">/routing bgp connection add</span> <span class="param">name=iBGP-R2 remote.address=192.168.12.2 remote.as=65001 local.role=ibgp</span><br /><br />
+            <span class="comment"># Lab 2: Via Loopback Interface (Prasyarat: OSPF sudah jalan)</span><br />
+            <span class="cmd">/routing bgp connection add</span> <span class="param">name=iBGP-R2-Loopback remote.address=2.2.2.2 remote.as=65001 local.role=ibgp update-source=Loopback0</span>
+          </div>
+
+          <h4 class="font-bold mt-6">Lab 3 & 12: External BGP (eBGP) Peering & Authentication</h4>
+          <p class="text-sm text-gray-600 mb-4"><strong>Tujuan:</strong> Membangun sesi eBGP antara R1 (AS 65001) dan R3 (AS 65003) dengan autentikasi MD5.</p>
+          <div class="topology-block">
+            <svg viewBox="0 0 400 120" class="w-full">
+              <!-- R1 -->
+              <rect x="10" y="20" width="140" height="80" rx="8" fill="#f3f4f6" stroke="#e5e7eb" />
+              <text x="80" y="45" text-anchor="middle" font-weight="bold" font-size="12">R1</text>
+              <text x="80" y="60" text-anchor="middle" font-size="10" fill="#6b7280">AS 65001</text>
+              <text x="80" y="85" text-anchor="middle" font-size="9" fill="#374151">ether3: 192.168.13.1/24</text>
+              <!-- R3 -->
+              <rect x="250" y="20" width="140" height="80" rx="8" fill="#f3f4f6" stroke="#e5e7eb" />
+              <text x="320" y="45" text-anchor="middle" font-weight="bold" font-size="12">R3</text>
+              <text x="320" y="60" text-anchor="middle" font-size="10" fill="#6b7280">AS 65003</text>
+              <text x="320" y="85" text-anchor="middle" font-size="9" fill="#374151">ether1: 192.168.13.3/24</text>
+              <!-- Connection -->
+              <line x1="150" y1="60" x2="250" y2="60" stroke="#9ca3af" stroke-width="2" />
+              <text x="200" y="55" text-anchor="middle" font-size="10" font-weight="bold" fill="#ef4444">eBGP</text>
+              <text x="200" y="75" text-anchor="middle" font-size="10" fill="#ef4444">🔒 MD5 Auth</text>
+            </svg>
+          </div>
+          <div class="code-block">
+            <span class="comment"># Di R1</span><br />
+            <span class="cmd">/routing bgp connection add</span> <span class="param">name=eBGP-R3 remote.address=192.168.13.3 remote.as=65003 tcp-md5-key="rahasiabanget"</span>
+          </div>
+
+          <h4 class="font-bold mt-6">Lab 4: External BGP (eBGP) Multihop</h4>
+          <p class="text-sm text-gray-600 mb-4"><strong>Tujuan:</strong> Membangun sesi eBGP antara dua router yang tidak terhubung langsung.</p>
+          <div class="topology-block">
+            <svg viewBox="0 0 400 100" class="w-full">
+              <text x="50" y="25" text-anchor="middle" font-weight="bold">R1 (AS 65001)</text>
+              <text x="50" y="40" font-size="10" text-anchor="middle">lo0: 1.1.1.1</text>
+              <text x="200" y="25" text-anchor="middle" font-weight="bold">Switch L2</text>
+              <text x="350" y="25" text-anchor="middle" font-weight="bold">R4 (AS 65004)</text>
+              <text x="350" y="40" font-size="10" text-anchor="middle">lo0: 4.4.4.4</text>
+              <line x1="50" y1="50" x2="350" y2="50" stroke="#d1d5db" stroke-width="1" />
+              <path d="M 50 70 Q 200 90 350 70" stroke="#ef4444" stroke-width="2" fill="none" stroke-dasharray="5,5" />
+              <text x="200" y="85" text-anchor="middle" font-size="10" fill="#ef4444">eBGP Multihop Peering</text>
+            </svg>
+          </div>
+          <div class="code-block"><span class="cmd">/routing bgp connection add</span> <span class="param">name=eBGP-multihop ... multihop=yes</span></div>
+        </div>
+
+        <!-- Part 2: iBGP Scalability -->
+        <div class="lab-section">
+          <h3 class="lab-title"><i class="fas fa-sitemap text-gray-400 mr-3"></i>Bagian 2: Lab Lanjutan - Skalabilitas iBGP</h3>
+          <p class="lab-subtitle">Mengatasi masalah iBGP Full-Mesh.</p>
+
+          <h4 class="font-bold mt-6">Lab 5 & 6: Problem with iBGP & Route Reflector</h4>
+          <p class="text-sm text-gray-600 mb-4"><strong>Tujuan:</strong> Mengamati masalah split-horizon iBGP dan menyelesaikannya dengan Route Reflector (RR).</p>
+          <div class="topology-block">
+            <h4 class="font-bold mb-2 text-gray-700">Topologi Skenario:</h4>
+            <svg viewBox="0 0 400 160" class="w-full">
+              <defs>
+                <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a5b4fc"></path></marker>
+              </defs>
+              <!-- AS Box -->
+              <rect x="5" y="5" width="390" height="150" rx="8" fill="#f3f4f6" stroke="#e5e7eb"></rect>
+              <text x="330" y="25" font-size="12" font-weight="bold">AS 65001</text>
+              <!-- Routers -->
+              <rect x="20" y="50" width="100" height="60" rx="5" fill="#e0e7ff" stroke="#c7d2fe"></rect>
+              <text x="70" y="75" text-anchor="middle" font-size="12" font-weight="bold">R1</text>
+              <text x="70" y="90" text-anchor="middle" font-size="10">Client</text>
+              <text x="70" y="100" text-anchor="middle" font-size="9">1.1.1.1</text>
+              <rect x="150" y="50" width="100" height="60" rx="5" fill="#a5b4fc" stroke="#818cf8"></rect>
+              <text x="200" y="75" text-anchor="middle" font-size="12" font-weight="bold" fill="white">R2</text>
+              <text x="200" y="90" text-anchor="middle" font-size="10" fill="white">Route Reflector</text>
+              <text x="200" y="100" text-anchor="middle" font-size="9" fill="white">2.2.2.2</text>
+              <rect x="280" y="50" width="100" height="60" rx="5" fill="#e0e7ff" stroke="#c7d2fe"></rect>
+              <text x="330" y="75" text-anchor="middle" font-size="12" font-weight="bold">R3</text>
+              <text x="330" y="90" text-anchor="middle" font-size="10">Client</text>
+              <text x="330" y="100" text-anchor="middle" font-size="9">3.3.3.3</text>
+              <!-- iBGP Lines -->
+              <line x1="120" y1="80" x2="150" y2="80" stroke="#a5b4fc" stroke-width="2" stroke-dasharray="4"></line>
+              <text x="135" y="75" text-anchor="middle" font-size="9">iBGP</text>
+              <line x1="250" y1="80" x2="280" y2="80" stroke="#a5b4fc" stroke-width="2" stroke-dasharray="4"></line>
+              <text x="265" y="75" text-anchor="middle" font-size="9">iBGP</text>
+              <!-- Reflection Path (Solution) -->
+              <path d="M 70 40 Q 200 15 330 40" stroke="#a5b4fc" stroke-width="2" fill="none" marker-end="url(#arrow)"></path>
+              <text x="200" y="30" text-anchor="middle" font-size="10" fill="#4338ca">Route dari R1 direfleksikan ke R3</text>
+              <!-- Problem Path -->
+              <line x1="70" y1="125" x2="330" y2="125" stroke="#fca5a5" stroke-width="2"></line>
+              <line x1="195" y1="120" x2="205" y2="130" stroke="#ef4444" stroke-width="2"></line>
+              <line x1="195" y1="130" x2="205" y2="120" stroke="#ef4444" stroke-width="2"></line>
+              <text x="200" y="145" text-anchor="middle" font-size="10" fill="#b91c1c">Tanpa RR, R1 tidak bisa kirim route ke R3 (Split Horizon)</text>
+            </svg>
+          </div>
+          <div class="code-block">
+            <span class="comment"># Topologi: R1 -- R2 -- R3 (semua iBGP)</span><br />
+            <span class="comment"># Lab 5: Tanpa RR, route dari R1 tidak akan sampai ke R3.</span><br /><br />
+            <span class="comment"># Lab 6: Konfigurasi di R2 (menjadi RR)</span><br />
+            <span class="cmd">/routing bgp connection</span><br />
+            <span class="cmd">set</span> <span class="param">[find name~"R1"] route-reflector-client=yes</span><br />
+            <span class="cmd">set</span> <span class="param">[find name~"R3"] route-reflector-client=yes</span>
+          </div>
+
+          <h4 class="font-bold mt-6">Lab 7: BGP Confederation</h4>
+          <p class="text-sm text-gray-600 mb-4"><strong>Tujuan:</strong> Menggunakan Confederation sebagai alternatif RR.</p>
+          <div class="topology-block">
+            <h4 class="font-bold mb-2 text-gray-700">Topologi Skenario:</h4>
+            <svg viewBox="0 0 420 180" class="w-full">
+              <!-- Confederation Box -->
+              <rect x="5" y="5" width="410" height="170" rx="10" fill="none" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5" />
+              <text x="300" y="25" font-size="12" font-weight="bold" fill="#6d28d9">AS Konfederasi: 65000</text>
+              <!-- Sub-AS Boxes -->
+              <rect x="20" y="40" width="150" height="120" rx="5" fill="#f5f3ff" stroke="#ddd6fe" />
+              <text x="95" y="55" text-anchor="middle" font-size="10" font-weight="bold">Sub-AS 65001</text>
+              <rect x="250" y="40" width="150" height="120" rx="5" fill="#f5f3ff" stroke="#ddd6fe" />
+              <text x="325" y="55" text-anchor="middle" font-size="10" font-weight="bold">Sub-AS 65002</text>
+              <!-- Routers -->
+              <circle cx="95" cy="100" r="20" fill="#c4b5fd" />
+              <text x="95" y="104" text-anchor="middle" font-size="12" fill="white" font-weight="bold">R1</text>
+              <circle cx="280" cy="80" r="20" fill="#c4b5fd" />
+              <text x="280" y="84" text-anchor="middle" font-size="12" fill="white" font-weight="bold">R2</text>
+              <circle cx="370" y="130" r="20" fill="#c4b5fd" />
+              <text x="370" y="134" text-anchor="middle" font-size="12" fill="white" font-weight="bold">R3</text>
+              <!-- Connections -->
+              <line x1="115" y1="100" x2="260" y2="80" stroke="#8b5cf6" stroke-width="2" />
+              <text x="180" y="85" font-size="9" fill="#5b21b6">eBGP Konfederasi</text>
+              <line x1="300" y1="85" x2="350" y2="125" stroke="#8b5cf6" stroke-width="1.5" stroke-dasharray="3" />
+              <text x="330" y="100" font-size="9" fill="#5b21b6">iBGP</text>
+            </svg>
+          </div>
+          <div class="code-block">
+            <span class="comment"># Di R1 (sub-AS 65001)</span><br />
+            <span class="cmd">/routing bgp set</span> <span class="param">default as=65001 confederation=65000</span><br /><br />
+            <span class="comment"># Di R2 (sub-AS 65002)</span><br />
+            <span class="cmd">/routing bgp set</span> <span class="param">default as=65002 confederation=65000 confederation-peers=65001</span>
+          </div>
+        </div>
+
+        <!-- Part 3: Policy & Attributes -->
+        <div class="lab-section">
+          <h3 class="lab-title"><i class="fas fa-filter text-gray-400 mr-3"></i>Bagian 3: Lab Lanjutan - Kebijakan & Manipulasi Atribut</h3>
+          <p class="lab-subtitle">Mengontrol dan memanipulasi alur trafik BGP.</p>
+
+          <h4 class="font-bold mt-6">Lab 9, 10, 11: Routing Filter</h4>
+          <p class="text-sm text-gray-600 mb-4"><strong>Tujuan:</strong> Memfilter prefix berdasarkan alamat dan AS-Path. Perubahan filter di v7 otomatis diterapkan (Soft Configuration).</p>
+          <div class="code-block">
+            <span class="comment"># Lab 9: Filter Prefix</span><br />
+            <span class="cmd">/routing filter rule add</span> <span class="param">chain=bgp-in rule="if (dst == 8.8.8.8/32) { accept }"</span><br /><br />
+            <span class="comment"># Lab 10: Filter AS-Path dengan Regexp (Tolak dari AS 7713)</span><br />
+            <span class="cmd">/routing filter rule add</span> <span class="param">chain=bgp-in rule="if (bgp-as-path ~ \"_7713_\") { reject }"</span><br /><br />
+            <span class="comment"># Lab 11: Soft Configuration (Otomatis di v7)</span><br />
+            <span class="comment"># Cukup ubah rule filter, BGP akan otomatis mengirim UPDATE baru.</span>
+          </div>
+
+          <h4 class="font-bold mt-6">Lab 14, 15: Attribute Origin & Next-Hop-Self</h4>
+          <div class="code-block">
+            <span class="comment"># Lab 14: Observasi Origin (Lihat di /routing bgp routes print detail)</span><br /><br />
+            <span class="comment"># Lab 15: Next-Hop-Self (di router yang terhubung ke eBGP)</span><br />
+            <span class="cmd">/routing bgp connection</span><br />
+            <span class="cmd">set</span> <span class="param">[find name~"iBGP"] next-hop-choice=force-self</span>
+          </div>
+
+          <h4 class="font-bold mt-6">Lab 16, 17, 18, 19: Manipulasi Path Selection</h4>
+          <div class="code-block">
+            <span class="comment"># Lab 16: Weight (di router dengan 2+ peer, hanya efek lokal)</span><br />
+            <span class="cmd">/routing filter rule add</span> <span class="param">chain=in-ispA rule="set weight 200; accept"</span><br /><br />
+            <span class="comment"># Lab 17: Local Preference (mempengaruhi seluruh AS)</span><br />
+            <span class="cmd">/routing filter rule add</span> <span class="param">chain=in-ispA rule="set bgp-local-pref 200; accept"</span><br /><br />
+            <span class="comment"># Lab 18: AS-Path Prepend (mempengaruhi ingress)</span><br />
+            <span class="cmd">/routing filter rule add</span> <span class="param">chain=out-ispB rule="set bgp-prepend 3; accept"</span><br /><br />
+            <span class="comment"># Lab 19: MED (mempengaruhi ingress dari satu AS tetangga)</span><br />
+            <span class="cmd">/routing filter rule add</span> <span class="param">chain=out-ispB rule="set bgp-med 200; accept"</span>
+          </div>
+
+          <h4 class="font-bold mt-6">Lab 20, 21: BGP Community</h4>
+          <div class="code-block">
+            <span class="comment"># Lab 20: Menggunakan Well-known Community</span><br />
+            <span class="cmd">/routing filter rule add</span> <span class="param">chain=out-internal rule="set bgp-communities no-export; accept"</span><br /><br />
+            <span class="comment"># Lab 21: Menerapkan policy berdasarkan community dari peer</span><br />
+            <span class="cmd">/routing filter rule add</span> <span class="param">chain=in-ispA rule="if (65100:1234 in bgp-communities) { set bgp-local-pref 50; } accept"</span>
+          </div>
+        </div>
+
+        <!-- Part 4: Advanced & Multihoming -->
+        <div class="lab-section">
+          <h3 class="lab-title"><i class="fas fa-globe text-gray-400 mr-3"></i>Bagian 4: Lab Lanjutan - Agregasi & Multihoming</h3>
+          <p class="lab-subtitle">Agregasi, private AS, dan skenario koneksi ISP.</p>
+
+          <h4 class="font-bold mt-6">Lab 13 & 22: Aggregation & Private AS Removal</h4>
+          <div class="code-block">
+            <span class="comment"># Lab 13: Agregasi</span><br />
+            <span class="cmd">/routing bgp aggregate add</span> <span class="param">instance=default prefix=10.0.0.0/8 summary-only=yes</span><br /><br />
+            <span class="comment"># Lab 22: Private AS Removal (Otomatis di eBGP, observasi di BGP Looking Glass)</span>
+          </div>
+
+          <h4 class="font-bold mt-6">Lab 23: Stub Multihoming Scenarios</h4>
+          <p class="text-sm text-gray-600 mb-4"><strong>Tujuan:</strong> Mengelola koneksi ke satu atau lebih ISP untuk redundansi dan load balancing.</p>
+          <div class="topology-block">
+            <h4 class="font-bold mb-2 text-gray-700">Topologi Lab 23: Stub Network (1 ISP)</h4>
+            <svg viewBox="0 0 400 120" class="w-full">
+              <defs>
+                <marker id="arrow-default" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3b82f6"></path></marker>
+              </defs>
+              <!-- Your AS -->
+              <rect x="10" y="20" width="120" height="80" rx="8" fill="#fee2e2" stroke="#fca5a5" />
+              <text x="70" y="55" text-anchor="middle" font-weight="bold">Your AS</text>
+              <text x="70" y="70" text-anchor="middle" font-size="10" fill="#7f1d1d">AS 65001</text>
+              <!-- ISP -->
+              <rect x="270" y="20" width="120" height="80" rx="8" fill="#dbeafe" stroke="#93c5fd" />
+              <text x="330" y="55" text-anchor="middle" font-weight="bold">ISP</text>
+              <text x="330" y="70" text-anchor="middle" font-size="10" fill="#1e3a8a">AS 65100</text>
+              <!-- Connection -->
+              <line x1="130" y1="60" x2="270" y2="60" stroke="#9ca3af" stroke-width="2" />
+              <text x="200" y="55" text-anchor="middle" font-size="10" font-weight="bold" fill="#ef4444">eBGP</text>
+              <!-- Default Route -->
+              <path d="M 265 80 L 135 80" stroke="#3b82f6" stroke-width="2" fill="none" marker-end="url(#arrow-default)"></path>
+              <text x="200" y="95" text-anchor="middle" font-size="10" fill="#1d4ed8">Receive Default Route (0.0.0.0/0)</text>
+            </svg>
+          </div>
+          <div class="code-block">
+            <span class="comment"># Lab 23: Stub Network (1 ISP), terima default route</span><br />
+            <span class="cmd">/routing filter rule add</span> <span class="param">chain=in-isp rule="if (dst == 0.0.0.0/0) { accept } else { reject }"</span>
+          </div>
+
+          <h4 class="font-bold mt-8">Lab 24 & 25: Non-Stub Multihoming (2 ISPs) - Primary/Backup</h4>
+          <p class="text-sm text-gray-600 mb-4"><strong>Tujuan:</strong> Menjadikan ISP-A sebagai jalur utama untuk upload (egress) dan download (ingress), sementara ISP-B sebagai backup.</p>
+          <div class="topology-block">
+            <h4 class="font-bold mb-2 text-gray-700">Topologi Skenario:</h4>
+            <svg viewBox="0 0 300 220" class="w-full">
+              <!-- Your AS -->
+              <rect x="100" y="80" width="100" height="60" rx="5" fill="#fee2e2" stroke="#fca5a5" />
+              <text x="150" y="110" text-anchor="middle" font-weight="bold" font-size="12">Your AS</text>
+              <text x="150" y="125" text-anchor="middle" font-size="10" fill="#7f1d1d">AS 65001</text>
+              <!-- ISPs -->
+              <rect x="20" y="80" width="60" height="60" rx="5" fill="#dcfce7" stroke="#86efac" />
+              <text x="50" y="110" text-anchor="middle" font-weight="bold" font-size="12">ISP-A</text>
+              <rect x="220" y="80" width="60" height="60" rx="5" fill="#f3f4f6" stroke="#e5e7eb" />
+              <text x="250" y="110" text-anchor="middle" font-weight="bold" font-size="12">ISP-B</text>
+              <!-- Internet -->
+              <ellipse cx="150" cy="25" rx="50" ry="15" fill="#e0f2fe" stroke="#7dd3fc" />
+              <text x="150" y="28" text-anchor="middle" font-size="12">Internet</text>
+              <ellipse cx="150" cy="195" rx="50" ry="15" fill="#e0f2fe" stroke="#7dd3fc" />
+              <text x="150" y="198" text-anchor="middle" font-size="12">Internet</text>
+              <!-- Egress Connections -->
+              <path d="M 150 80 V 40 L 50 40 V 80" stroke="#22c55e" stroke-width="3" fill="none" />
+              <text x="50" y="65" font-size="9" fill="#166534">LP: 200</text>
+              <path d="M 150 80 V 40 L 250 40 V 80" stroke="#d1d5db" stroke-width="1.5" fill="none" stroke-dasharray="4" />
+              <text x="250" y="65" font-size="9" fill="#6b7280">LP: 100</text>
+              <text x="150" y="60" text-anchor="middle" font-weight="bold" font-size="10">EGRESS (Upload)</text>
+              <!-- Ingress Connections -->
+              <path d="M 150 140 V 180 L 50 180 V 140" stroke="#22c55e" stroke-width="3" fill="none" />
+              <text x="50" y="155" font-size="9" fill="#166534">AS-Path: Normal</text>
+              <path d="M 150 140 V 180 L 250 180 V 140" stroke="#d1d5db" stroke-width="1.5" fill="none" stroke-dasharray="4" />
+              <text x="250" y="155" font-size="9" fill="#6b7280">AS-Path: Prepend</text>
+              <text x="150" y="160" text-anchor="middle" font-weight="bold" font-size="10">INGRESS (Download)</text>
+            </svg>
+          </div>
+          <div class="code-block">
+            <span class="comment"># Lab 24 & 25: Konfigurasi Primary/Backup</span><br /><br />
+            <span class="comment"># 1. Atur Egress/Upload: Jadikan ISP-A jalur utama</span><br />
+            <span class="cmd">/routing filter rule add</span> <span class="param">chain=from-isp-a rule="set bgp-local-pref 200; accept"</span><br />
+            <span class="cmd">/routing bgp connection set</span> <span class="param">[find name=to-isp-a] input.filter=from-isp-a</span><br /><br />
+            <span class="comment"># 2. Atur Ingress/Download: Buat jalur via ISP-B tidak menarik</span><br />
+            <span class="cmd">/routing filter rule add</span> <span class="param">chain=to-isp-b rule="set bgp-prepend 3; accept"</span><br />
+            <span class="cmd">/routing bgp connection set</span> <span class="param">[find name=to-isp-b] output.filter=to-isp-b</span>
+          </div>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

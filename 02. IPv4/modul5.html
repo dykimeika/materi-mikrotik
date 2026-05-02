@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Modul 5: Koneksi Internet MikroTik</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet" />
+    <style>
+      body {
+        background-color: #0f172a;
+        color: #e2e8f0;
+        font-family: "Inter", sans-serif;
+      }
+      .glass-panel {
+        background: rgba(30, 41, 59, 0.7);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      }
+      .nav-link:hover {
+        color: #38bdf8;
+        text-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+      }
+      /* Step progress styling */
+      .step-active {
+        border-color: #38bdf8;
+        background-color: rgba(56, 189, 248, 0.1);
+      }
+      .step-disabled {
+        opacity: 0.5;
+        pointer-events: none;
+        filter: grayscale(100%);
+      }
+      .terminal-window {
+        background-color: #1e1e1e;
+        color: #00ff00;
+        font-family: "JetBrains Mono", monospace;
+        padding: 1rem;
+        border-radius: 0.5rem;
+        border: 1px solid #333;
+        min-height: 100px;
+        max-height: 150px;
+        overflow-y: auto;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex flex-col">
+    <!-- Navbar -->
+    <nav class="bg-slate-900 border-b border-slate-700 p-4 sticky top-0 z-50">
+      <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+        <a href="index.html" class="font-bold text-sky-400 text-xl hover:text-sky-300 transition"> <i class="fas fa-network-wired mr-2"></i>IPv4 Mastering <span class="text-slate-500 text-sm font-normal">| Modul 5</span> </a>
+        <div class="flex gap-4 text-sm font-mono overflow-x-auto w-full md:w-auto pb-2 md:pb-0">
+          <a href="modul1.html" class="text-slate-400 nav-link">1. Intro</a>
+          <a href="modul2.html" class="text-slate-400 nav-link">2. Kelas</a>
+          <a href="modul3.html" class="text-slate-400 nav-link">3. Struktur</a>
+          <a href="modul4.html" class="text-slate-400 nav-link">4. Hitung</a>
+          <a href="modul5.html" class="text-sky-400 font-bold border-b-2 border-sky-400">5. Koneksi</a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Content -->
+    <main class="flex-1 p-4 md:p-8 max-w-5xl mx-auto w-full">
+      <div class="text-center mb-8">
+        <h1 class="text-3xl md:text-4xl font-bold mb-2">Basic Configuration Lab</h1>
+        <p class="text-slate-400">Hubungkan Router MikroTik ke Internet: Step-by-Step</p>
+      </div>
+
+      <!-- Topology Info -->
+      <div class="glass-panel p-4 rounded-xl mb-8 flex flex-col md:flex-row items-center justify-between gap-4 border-l-4 border-purple-500">
+        <div class="text-sm">
+          <h3 class="font-bold text-white mb-1"><i class="fas fa-info-circle mr-2"></i>Informasi ISP (Skenario)</h3>
+          <ul class="text-slate-300 space-y-1">
+            <li>Gateway ISP: <span class="font-mono text-yellow-400">192.168.100.1</span></li>
+            <li>Subnet Mask: <span class="font-mono text-yellow-400">/24 (255.255.255.0)</span></li>
+            <li>DNS Public: <span class="font-mono text-yellow-400">8.8.8.8</span></li>
+          </ul>
+        </div>
+        <div class="bg-black/40 p-3 rounded font-mono text-xs md:text-sm text-right">
+          <div>[ INTERNET ]</div>
+          <div class="text-center">|</div>
+          <div>[ ISP GW: 192.168.100.1 ]</div>
+          <div class="text-center">|</div>
+          <div class="text-sky-400">[ MikroTik: ether1 ]</div>
+        </div>
+      </div>
+
+      <!-- STEP 1: IP Address -->
+      <div id="step1-panel" class="glass-panel p-6 rounded-xl mb-6 step-active transition-all duration-300">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-xl font-bold text-sky-400"><span class="bg-sky-500/20 px-2 py-1 rounded text-sm mr-2 border border-sky-500/50">Langkah 1</span> Setting IP Address</h3>
+          <i class="fas fa-ethernet text-slate-500 text-2xl"></i>
+        </div>
+        <p class="text-slate-400 mb-4 text-sm">Berikan IP Address pada interface yang terhubung ke ISP (ether1). IP harus satu segmen dengan Gateway ISP (192.168.100.x).</p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-1">IP Address / Netmask</label>
+              <input type="text" id="input-ip" placeholder="ex: 192.168.100.2/24" class="w-full bg-slate-900 border border-slate-600 rounded px-3 py-2 font-mono text-white focus:border-sky-500 outline-none transition" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-1">Interface</label>
+              <select class="w-full bg-slate-900 border border-slate-600 rounded px-3 py-2 font-mono text-white outline-none">
+                <option value="ether1">ether1 (To ISP)</option>
+                <option value="ether2">ether2 (LAN)</option>
+              </select>
+            </div>
+            <button onclick="verifyStep1()" class="w-full bg-sky-600 hover:bg-sky-500 text-white font-bold py-2 rounded transition shadow-lg shadow-sky-500/20"><i class="fas fa-save mr-2"></i>Apply & Ping Gateway</button>
+          </div>
+
+          <!-- Verification Terminal -->
+          <div class="terminal-window" id="term1"><span class="text-slate-500">admin@MikroTik] ></span> Silakan masukkan IP dan Apply...</div>
+        </div>
+      </div>
+
+      <!-- STEP 2: Default Gateway -->
+      <div id="step2-panel" class="glass-panel p-6 rounded-xl mb-6 step-disabled transition-all duration-300">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-xl font-bold text-sky-400"><span class="bg-sky-500/20 px-2 py-1 rounded text-sm mr-2 border border-sky-500/50">Langkah 2</span> Default Route (Gateway)</h3>
+          <i class="fas fa-route text-slate-500 text-2xl"></i>
+        </div>
+        <p class="text-slate-400 mb-4 text-sm">Agar router bisa keluar ke internet, tentukan "Pintu Keluar" (Gateway). Arahkan 0.0.0.0/0 ke IP Gateway ISP.</p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-1">Dst. Address</label>
+              <input type="text" value="0.0.0.0/0" disabled class="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 font-mono text-slate-400 cursor-not-allowed" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-1">Gateway IP</label>
+              <input type="text" id="input-gw" placeholder="Masukkan IP Gateway ISP" class="w-full bg-slate-900 border border-slate-600 rounded px-3 py-2 font-mono text-white focus:border-sky-500 outline-none transition" />
+            </div>
+            <button onclick="verifyStep2()" class="w-full bg-sky-600 hover:bg-sky-500 text-white font-bold py-2 rounded transition shadow-lg shadow-sky-500/20"><i class="fas fa-plus-circle mr-2"></i>Add Route & Ping 8.8.8.8</button>
+          </div>
+
+          <div class="terminal-window" id="term2"><span class="text-slate-500">admin@MikroTik] ></span> Menunggu Langkah 1...</div>
+        </div>
+      </div>
+
+      <!-- STEP 3: DNS -->
+      <div id="step3-panel" class="glass-panel p-6 rounded-xl mb-6 step-disabled transition-all duration-300">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-xl font-bold text-sky-400"><span class="bg-sky-500/20 px-2 py-1 rounded text-sm mr-2 border border-sky-500/50">Langkah 3</span> Setting DNS</h3>
+          <i class="fas fa-book text-slate-500 text-2xl"></i>
+        </div>
+        <p class="text-slate-400 mb-4 text-sm">Agar bisa ping nama domain (google.com), router butuh DNS Server.</p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-1">DNS Servers</label>
+              <input type="text" id="input-dns" placeholder="ex: 8.8.8.8" class="w-full bg-slate-900 border border-slate-600 rounded px-3 py-2 font-mono text-white focus:border-sky-500 outline-none transition" />
+            </div>
+            <div class="flex items-center gap-2">
+              <input type="checkbox" id="allow-remote" class="w-4 h-4 rounded border-slate-600 bg-slate-900 text-sky-600 focus:ring-sky-500" />
+              <label for="allow-remote" class="text-sm text-slate-300">Allow Remote Requests</label>
+            </div>
+            <button onclick="verifyStep3()" class="w-full bg-sky-600 hover:bg-sky-500 text-white font-bold py-2 rounded transition shadow-lg shadow-sky-500/20"><i class="fas fa-check mr-2"></i>Set DNS & Ping Google.com</button>
+          </div>
+
+          <div class="terminal-window" id="term3"><span class="text-slate-500">admin@MikroTik] ></span> Menunggu Langkah 2...</div>
+        </div>
+      </div>
+
+      <!-- STEP 4: NAT -->
+      <div id="step4-panel" class="glass-panel p-6 rounded-xl mb-6 step-disabled transition-all duration-300">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-xl font-bold text-sky-400"><span class="bg-sky-500/20 px-2 py-1 rounded text-sm mr-2 border border-sky-500/50">Langkah 4</span> Konfigurasi NAT</h3>
+          <i class="fas fa-random text-slate-500 text-2xl"></i>
+        </div>
+        <p class="text-slate-400 mb-4 text-sm">Terakhir, agar client di bawah router (LAN) bisa akses internet, aktifkan NAT Masquerade.</p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="space-y-3 bg-slate-800/50 p-3 rounded border border-slate-700">
+            <div class="grid grid-cols-2 gap-2 text-sm">
+              <div>Chain: <span class="text-yellow-400 font-mono">srcnat</span></div>
+              <div>Out-Interface: <span class="text-yellow-400 font-mono">ether1</span></div>
+              <div>Action: <span class="text-yellow-400 font-mono">masquerade</span></div>
+            </div>
+            <hr class="border-slate-700 my-2" />
+            <button onclick="verifyStep4()" class="w-full bg-green-600 hover:bg-green-500 text-white font-bold py-2 rounded transition shadow-lg shadow-green-500/20"><i class="fas fa-power-off mr-2"></i>Enable NAT & Test Client</button>
+          </div>
+
+          <div class="terminal-window" id="term4"><span class="text-slate-500">PC-Client] ></span> Menunggu Router Konek...</div>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      // Configuration Constants (Skenario Lab)
+      const ISP_GATEWAY = "192.168.100.1";
+      const ISP_NETWORK = "192.168.100.";
+
+      // Helper: Sleep function for terminal effect
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+      // Helper: Write to terminal
+      async function typeWriter(elementId, text, isError = false) {
+        const el = document.getElementById(elementId);
+        el.innerHTML += `<div class="${isError ? "text-red-400" : "text-green-400"} mt-1">> ${text}</div>`;
+        el.scrollTop = el.scrollHeight;
+        await sleep(300);
+      }
+
+      // STEP 1 Verification
+      async function verifyStep1() {
+        const input = document.getElementById("input-ip").value.trim();
+        const term = "term1";
+
+        document.getElementById(term).innerHTML = '<span class="text-slate-500">admin@MikroTik] ></span> ip address add address=' + input + " interface=ether1<br>";
+
+        // Simple Validation: Must contain /24 and start with 192.168.100.
+        if (!input.includes("/24") || !input.startsWith(ISP_NETWORK)) {
+          await typeWriter(term, "Error: IP Address tidak satu segmen dengan ISP (192.168.100.x) atau lupa prefix /24.", true);
+          return;
+        }
+
+        if (input.split("/")[0] === ISP_GATEWAY) {
+          await typeWriter(term, "Error: IP Conflict! Jangan gunakan IP Gateway (192.168.100.1) untuk Router Anda.", true);
+          return;
+        }
+
+        await typeWriter(term, "IP assigned successfully.");
+        await typeWriter(term, `ping ${ISP_GATEWAY} count=3`);
+
+        await sleep(500);
+        await typeWriter(term, `  seq=1 host=${ISP_GATEWAY} size=56 ttl=64 time=2ms`);
+        await typeWriter(term, `  seq=2 host=${ISP_GATEWAY} size=56 ttl=64 time=1ms`);
+        await typeWriter(term, `  seq=3 host=${ISP_GATEWAY} size=56 ttl=64 time=1ms`);
+        await typeWriter(term, "Ping Success! Gateway reachable.");
+
+        // Unlock Step 2
+        document.getElementById("step2-panel").classList.remove("step-disabled");
+        document.getElementById("step2-panel").classList.add("step-active");
+        document.getElementById("input-gw").focus();
+      }
+
+      // STEP 2 Verification
+      async function verifyStep2() {
+        const input = document.getElementById("input-gw").value.trim();
+        const term = "term2";
+
+        document.getElementById(term).innerHTML = '<span class="text-slate-500">admin@MikroTik] ></span> ip route add gateway=' + input + "<br>";
+
+        if (input !== ISP_GATEWAY) {
+          await typeWriter(term, "Error: Gateway Unreachable. Pastikan Gateway mengarah ke IP ISP (192.168.100.1).", true);
+          await typeWriter(term, `ping 8.8.8.8`);
+          await typeWriter(term, `  timeout`, true);
+          await typeWriter(term, `  timeout`, true);
+          return;
+        }
+
+        await typeWriter(term, "Route added.");
+        await typeWriter(term, `ping 8.8.8.8 count=3`);
+        await sleep(500);
+        await typeWriter(term, `  seq=1 host=8.8.8.8 size=56 ttl=54 time=25ms`);
+        await typeWriter(term, `  seq=2 host=8.8.8.8 size=56 ttl=54 time=24ms`);
+        await typeWriter(term, "Success! Internet Connected (IP Only).");
+
+        // Unlock Step 3
+        document.getElementById("step3-panel").classList.remove("step-disabled");
+        document.getElementById("step3-panel").classList.add("step-active");
+        document.getElementById("input-dns").focus();
+      }
+
+      // STEP 3 Verification
+      async function verifyStep3() {
+        const input = document.getElementById("input-dns").value.trim();
+        const term = "term3";
+
+        document.getElementById(term).innerHTML = '<span class="text-slate-500">admin@MikroTik] ></span> ip dns set servers=' + input + "<br>";
+
+        if (input.length < 7) {
+          // Simple check
+          await typeWriter(term, "Error: DNS Invalid.", true);
+          return;
+        }
+
+        await typeWriter(term, "DNS set.");
+        await typeWriter(term, `ping google.com count=2`);
+        await sleep(600);
+        await typeWriter(term, `  seq=1 host=google.com (142.250.x.x) time=28ms`);
+        await typeWriter(term, `  seq=2 host=google.com (142.250.x.x) time=29ms`);
+        await typeWriter(term, "DNS Resolved! Router Full Connected.");
+
+        // Unlock Step 4
+        document.getElementById("step4-panel").classList.remove("step-disabled");
+        document.getElementById("step4-panel").classList.add("step-active");
+      }
+
+      // STEP 4 Verification
+      async function verifyStep4() {
+        const term = "term4";
+
+        document.getElementById(term).innerHTML = '<span class="text-slate-500">admin@MikroTik] ></span> ip firewall nat add chain=srcnat action=masquerade out-interface=ether1<br>';
+        await sleep(500);
+        await typeWriter(term, "NAT Rule Added.");
+
+        await typeWriter(term, "<br>-- TESTING FROM CLIENT PC --");
+        await typeWriter(term, "C:\\> ping google.com");
+        await sleep(800);
+        await typeWriter(term, "Reply from 142.250.190.46: bytes=32 time=30ms TTL=54");
+        await typeWriter(term, "Reply from 142.250.190.46: bytes=32 time=31ms TTL=54");
+
+        // Final Success Animation
+        const panels = document.querySelectorAll(".glass-panel");
+        panels.forEach((p) => {
+          p.style.borderColor = "#4ade80"; // Green border
+          p.style.boxShadow = "0 0 15px rgba(74, 222, 128, 0.2)";
+        });
+
+        alert("Selamat Pak Supono! Konfigurasi Basic MikroTik selesai. Internet sudah jalan di Router dan Client.");
+      }
+    </script>
+  </body>
+</html>

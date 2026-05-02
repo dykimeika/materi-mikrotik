@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bab 1: Model OSI & TCP/IP - Pak Supono</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap");
+      body {
+        font-family: "Inter", sans-serif;
+      }
+      .fade-in {
+        animation: fadeIn 0.5s ease-in-out;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Sidebar Active State */
+      .nav-link.active {
+        background-color: #eff6ff;
+        color: #1d4ed8;
+        border-right: 4px solid #2563eb;
+      }
+
+      /* Details Summary Animation */
+      details > summary {
+        list-style: none;
+      }
+      details > summary::-webkit-details-marker {
+        display: none;
+      }
+      details[open] summary ~ * {
+        animation: sweep 0.3s ease-in-out;
+      }
+      @keyframes sweep {
+        0% {
+          opacity: 0;
+          transform: translateY(-10px);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+  <body class="bg-slate-50 text-slate-800 flex h-screen overflow-hidden">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-white border-r border-slate-200 flex-shrink-0 hidden md:flex flex-col z-20">
+      <div class="p-6 border-b border-slate-100 bg-slate-800 text-white">
+        <a href="index.html" class="flex items-center gap-2 hover:text-blue-300 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+          <span class="font-bold">Kembali ke Home</span>
+        </a>
+        <p class="text-xs text-slate-400 mt-2">Modul Jaringan</p>
+      </div>
+      <nav class="flex-1 overflow-y-auto p-4 space-y-1">
+        <a href="bab1_osi.html" class="block px-4 py-3 rounded text-sm font-medium nav-link active">1. OSI & TCP/IP</a>
+        <a href="bab2_ieee.html" class="block px-4 py-3 rounded text-sm font-medium text-slate-600 hover:bg-slate-50">2. Pengenalan IEEE</a>
+        <a href="bab3_ethernet.html" class="block px-4 py-3 rounded text-sm font-medium text-slate-600 hover:bg-slate-50">3. Ethernet (Kabel)</a>
+        <a href="bab4_wifi.html" class="block px-4 py-3 rounded text-sm font-medium text-slate-600 hover:bg-slate-50">4. Wi-Fi (Wireless)</a>
+        <a href="bab5_kuis.html" class="block px-4 py-3 rounded text-sm font-medium text-slate-600 hover:bg-slate-50">5. Kuis</a>
+        <a href="bab6_deepdive.html" class="block px-4 py-3 rounded text-sm font-medium text-slate-600 hover:bg-slate-50">6. Deep Dive Visual</a>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-y-auto p-6 md:p-10 relative">
+      <!-- Mobile Header -->
+      <div class="md:hidden mb-6 flex justify-between items-center">
+        <a href="index.html" class="text-blue-600 font-bold flex items-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+          Home
+        </a>
+        <h1 class="text-lg font-bold">Bab 1: OSI Layer</h1>
+      </div>
+
+      <div class="fade-in max-w-4xl mx-auto">
+        <div class="flex items-center gap-4 mb-6">
+          <div class="bg-blue-100 p-3 rounded-full text-3xl">🏗️</div>
+          <div>
+            <h1 class="text-3xl font-bold text-slate-800">Model Referensi Jaringan</h1>
+            <p class="text-slate-500">Fondasi teori komunikasi data.</p>
+          </div>
+        </div>
+
+        <!-- Content Section 1 -->
+        <div class="bg-white p-8 rounded-xl shadow-sm border border-slate-200 mb-8">
+          <h3 class="text-xl font-bold text-blue-800 mb-4">Mengapa Muncul OSI Layer?</h3>
+          <p class="text-gray-600 mb-4 leading-relaxed">
+            Pada tahun 1970-an, dunia jaringan kacau balau karena setiap vendor (seperti IBM, DEC, Apple) memiliki protokol sendiri yang tertutup (proprietary). Komputer IBM hanya bisa bicara dengan IBM. Untuk mengatasi ini,
+            <strong>ISO (International Organization for Standardization)</strong> merilis model <strong>OSI (Open Systems Interconnection)</strong> pada tahun 1984 sebagai kerangka kerja standar agar semua perangkat bisa saling
+            berkomunikasi (interoperabilitas).
+          </p>
+          <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4">
+            <p class="text-sm text-yellow-800"><strong>Intinya:</strong> OSI Layer adalah "Bahasa Persatuan" agar semua merek komputer bisa ngobrol satu sama lain.</p>
+          </div>
+        </div>
+
+        <!-- Content Section 2: Interactive Details -->
+        <div class="mb-10">
+          <h3 class="text-xl font-bold text-slate-800 mb-4">Detail 7 Lapisan OSI Layer</h3>
+          <p class="text-xs text-gray-500 mb-2 italic">Klik pada nama layer untuk membuka penjelasannya:</p>
+
+          <div class="flex flex-col-reverse space-y-reverse space-y-3">
+            <!-- Layer 1 -->
+            <details class="group bg-red-50 p-4 rounded-lg border border-red-200">
+              <summary class="font-bold text-red-800 cursor-pointer flex justify-between items-center">
+                <span>1. Physical Layer</span>
+                <span class="text-xs bg-white px-2 py-1 rounded border border-red-200 shadow-sm">Unit: Bits</span>
+              </summary>
+              <div class="mt-3 text-sm text-gray-700 pl-4 border-l-2 border-red-300">
+                <p class="mb-2"><strong>Fungsi:</strong> Mengirimkan bit mentah (0 dan 1) melalui media fisik (kabel tembaga, fiber optik, atau gelombang radio).</p>
+                <p><strong>Perangkat:</strong> Hub, Repeater, Kabel (UTP/Fiber), NIC (bagian fisik).</p>
+              </div>
+            </details>
+
+            <!-- Layer 2 -->
+            <details class="group bg-orange-50 p-4 rounded-lg border border-orange-200">
+              <summary class="font-bold text-orange-800 cursor-pointer flex justify-between items-center">
+                <span>2. Data Link Layer</span>
+                <span class="text-xs bg-white px-2 py-1 rounded border border-orange-200 shadow-sm">Unit: Frames</span>
+              </summary>
+              <div class="mt-3 text-sm text-gray-700 pl-4 border-l-2 border-orange-300">
+                <p class="mb-2"><strong>Fungsi:</strong> Mengatur akses ke media fisik (MAC Address) dan mendeteksi error transmisi. Di sinilah standar <strong>IEEE 802</strong> bekerja.</p>
+                <p><strong>Perangkat:</strong> Switch, Bridge.</p>
+              </div>
+            </details>
+
+            <!-- Layer 3 -->
+            <details class="group bg-yellow-50 p-4 rounded-lg border border-yellow-200">
+              <summary class="font-bold text-yellow-800 cursor-pointer flex justify-between items-center">
+                <span>3. Network Layer</span>
+                <span class="text-xs bg-white px-2 py-1 rounded border border-yellow-200 shadow-sm">Unit: Packets</span>
+              </summary>
+              <div class="mt-3 text-sm text-gray-700 pl-4 border-l-2 border-yellow-300">
+                <p class="mb-2"><strong>Fungsi:</strong> Menentukan rute terbaik (Routing) dan pengalamatan logis (IP Address). Menghubungkan jaringan yang berbeda.</p>
+                <p><strong>Perangkat:</strong> Router, Layer 3 Switch.</p>
+              </div>
+            </details>
+
+            <!-- Layer 4 -->
+            <details class="group bg-green-50 p-4 rounded-lg border border-green-200">
+              <summary class="font-bold text-green-800 cursor-pointer flex justify-between items-center">
+                <span>4. Transport Layer</span>
+                <span class="text-xs bg-white px-2 py-1 rounded border border-green-200 shadow-sm">Unit: Segments</span>
+              </summary>
+              <div class="mt-3 text-sm text-gray-700 pl-4 border-l-2 border-green-300">
+                <p class="mb-2"><strong>Fungsi:</strong> Menjamin pengiriman data end-to-end.</p>
+                <ul class="list-disc pl-5">
+                  <li><strong>TCP:</strong> Reliable (Data dijamin sampai, jika hilang dikirim ulang). Lambat.</li>
+                  <li><strong>UDP:</strong> Unreliable (Kirim terus tanpa cek sampai/tidak). Cepat (Streaming/Game).</li>
+                </ul>
+              </div>
+            </details>
+
+            <!-- Layer 5 -->
+            <details class="group bg-teal-50 p-4 rounded-lg border border-teal-200">
+              <summary class="font-bold text-teal-800 cursor-pointer flex justify-between items-center">
+                <span>5. Session Layer</span>
+                <span class="text-xs bg-white px-2 py-1 rounded border border-teal-200 shadow-sm">Unit: Data</span>
+              </summary>
+              <div class="mt-3 text-sm text-gray-700 pl-4 border-l-2 border-teal-300">
+                <p><strong>Fungsi:</strong> Membangun, memelihara, dan mengakhiri sesi komunikasi antar aplikasi. Menjaga agar data aplikasi A tidak tertukar dengan aplikasi B.</p>
+              </div>
+            </details>
+
+            <!-- Layer 6 -->
+            <details class="group bg-blue-50 p-4 rounded-lg border border-blue-200">
+              <summary class="font-bold text-blue-800 cursor-pointer flex justify-between items-center">
+                <span>6. Presentation Layer</span>
+                <span class="text-xs bg-white px-2 py-1 rounded border border-blue-200 shadow-sm">Unit: Data</span>
+              </summary>
+              <div class="mt-3 text-sm text-gray-700 pl-4 border-l-2 border-blue-300">
+                <p><strong>Fungsi:</strong> Penerjemah data. Menangani enkripsi/dekripsi (SSL/TLS), kompresi (ZIP), dan format data (JPEG, ASCII, MP4) agar bisa dibaca.</p>
+              </div>
+            </details>
+
+            <!-- Layer 7 -->
+            <details class="group bg-indigo-50 p-4 rounded-lg border border-indigo-200" open>
+              <summary class="font-bold text-indigo-800 cursor-pointer flex justify-between items-center">
+                <span>7. Application Layer</span>
+                <span class="text-xs bg-white px-2 py-1 rounded border border-indigo-200 shadow-sm">Unit: Data</span>
+              </summary>
+              <div class="mt-3 text-sm text-gray-700 pl-4 border-l-2 border-indigo-300">
+                <p><strong>Fungsi:</strong> Antarmuka langsung dengan pengguna. Protokol layanan jaringan:</p>
+                <ul class="list-disc pl-5 mt-1">
+                  <li><strong>HTTP/HTTPS:</strong> Web Browsing.</li>
+                  <li><strong>SMTP/IMAP:</strong> Email.</li>
+                  <li><strong>FTP:</strong> Transfer File.</li>
+                </ul>
+              </div>
+            </details>
+          </div>
+        </div>
+
+        <!-- Content Section 3: Visual Comparison -->
+        <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200">
+          <h3 class="font-bold text-center text-xl text-slate-800 mb-6">Visualisasi: OSI (Teori) vs TCP/IP (Praktik)</h3>
+
+          <div class="w-full overflow-x-auto flex justify-center">
+            <svg viewBox="0 0 600 520" class="w-full max-w-lg h-auto">
+              <defs>
+                <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#94a3b8" /></marker>
+              </defs>
+
+              <!-- Columns Background -->
+              <rect x="50" y="20" width="200" height="460" rx="10" fill="#f8fafc" stroke="#e2e8f0" />
+              <text x="150" y="50" text-anchor="middle" font-weight="bold" fill="#334155" font-size="16">OSI Model (7 Layer)</text>
+
+              <rect x="350" y="20" width="200" height="460" rx="10" fill="#f0f9ff" stroke="#bae6fd" />
+              <text x="450" y="50" text-anchor="middle" font-weight="bold" fill="#0369a1" font-size="16">TCP/IP Model (4 Layer)</text>
+
+              <!-- OSI Blocks -->
+              <rect x="70" y="70" width="160" height="40" rx="5" fill="#e0e7ff" stroke="#6366f1" />
+              <text x="150" y="95" text-anchor="middle" font-size="12">7. Application</text>
+              <rect x="70" y="120" width="160" height="40" rx="5" fill="#dbeafe" stroke="#3b82f6" />
+              <text x="150" y="145" text-anchor="middle" font-size="12">6. Presentation</text>
+              <rect x="70" y="170" width="160" height="40" rx="5" fill="#ccfbf1" stroke="#14b8a6" />
+              <text x="150" y="195" text-anchor="middle" font-size="12">5. Session</text>
+              <rect x="70" y="220" width="160" height="40" rx="5" fill="#dcfce7" stroke="#22c55e" />
+              <text x="150" y="245" text-anchor="middle" font-size="12">4. Transport</text>
+              <rect x="70" y="270" width="160" height="40" rx="5" fill="#fef9c3" stroke="#eab308" />
+              <text x="150" y="295" text-anchor="middle" font-size="12">3. Network</text>
+              <rect x="70" y="320" width="160" height="40" rx="5" fill="#ffedd5" stroke="#f97316" />
+              <text x="150" y="345" text-anchor="middle" font-size="12">2. Data Link</text>
+              <rect x="70" y="370" width="160" height="40" rx="5" fill="#fee2e2" stroke="#ef4444" />
+              <text x="150" y="395" text-anchor="middle" font-size="12">1. Physical</text>
+
+              <!-- TCP/IP Blocks -->
+              <rect x="370" y="70" width="160" height="140" rx="5" fill="#e0e7ff" stroke="#4338ca" stroke-width="2" />
+              <text x="450" y="135" text-anchor="middle" font-weight="bold" fill="#4338ca">Application</text>
+              <text x="450" y="155" text-anchor="middle" font-size="10" fill="#6366f1">(HTTP, FTP, DNS)</text>
+
+              <rect x="370" y="220" width="160" height="40" rx="5" fill="#dcfce7" stroke="#15803d" stroke-width="2" />
+              <text x="450" y="245" text-anchor="middle" font-weight="bold" fill="#15803d">Transport</text>
+
+              <rect x="370" y="270" width="160" height="40" rx="5" fill="#fef9c3" stroke="#a16207" stroke-width="2" />
+              <text x="450" y="295" text-anchor="middle" font-weight="bold" fill="#a16207">Internet</text>
+
+              <rect x="370" y="320" width="160" height="90" rx="5" fill="#ffedd5" stroke="#c2410c" stroke-width="2" />
+              <text x="450" y="360" text-anchor="middle" font-weight="bold" fill="#c2410c">Network Access</text>
+              <text x="450" y="380" text-anchor="middle" font-size="10" fill="#ea580c">(Ethernet, Wi-Fi)</text>
+
+              <!-- Connectors (Mapping) -->
+              <path d="M230,90 L370,140" stroke="#94a3b8" stroke-dasharray="4" fill="none" />
+              <path d="M230,140 L370,140" stroke="#94a3b8" stroke-dasharray="4" fill="none" />
+              <path d="M230,190 L370,140" stroke="#94a3b8" stroke-dasharray="4" fill="none" />
+
+              <line x1="230" y1="240" x2="360" y2="240" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)" />
+              <line x1="230" y1="290" x2="360" y2="290" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)" />
+
+              <path d="M230,340 L370,365" stroke="#94a3b8" stroke-dasharray="4" fill="none" />
+              <path d="M230,390 L370,365" stroke="#94a3b8" stroke-dasharray="4" fill="none" />
+            </svg>
+          </div>
+
+          <div class="mt-4 text-center text-sm text-gray-500 italic">Diagram di atas menunjukkan bagaimana 7 layer OSI diringkas menjadi 4 layer TCP/IP.</div>
+        </div>
+
+        <!-- Navigation Footer -->
+        <div class="flex justify-between mt-10 pt-6 border-t border-slate-200">
+          <a href="index.html" class="px-4 py-2 bg-slate-200 rounded hover:bg-slate-300 text-slate-700">← Menu Utama</a>
+          <a href="bab2_ieee.html" class="px-4 py-2 bg-blue-600 rounded hover:bg-blue-700 text-white shadow-lg">Lanjut ke Bab 2 →</a>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

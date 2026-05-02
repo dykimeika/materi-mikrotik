@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Modul 5: Wireless | MikroTik Master</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
+    <script>
+      function toggleAnswer(id) {
+        var x = document.getElementById(id);
+        if (!x) return;
+        var btn = document.querySelector("[onclick*=\"toggleAnswer('" + id + "')\"]") || document.activeElement;
+        var isHidden = x.classList.contains("hidden");
+        if (isHidden) {
+          x.classList.remove("hidden");
+          x.setAttribute("aria-hidden", "false");
+          x.setAttribute("tabindex", "-1");
+          if (btn && btn.tagName)
+            try {
+              btn.setAttribute("aria-expanded", "true");
+            } catch (e) {}
+          try {
+            x.focus();
+          } catch (e) {}
+        } else {
+          x.classList.add("hidden");
+          x.setAttribute("aria-hidden", "true");
+          if (btn && btn.tagName)
+            try {
+              btn.setAttribute("aria-expanded", "false");
+            } catch (e) {}
+        }
+      }
+      document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll(".answer-box").forEach(function (el) {
+          if (el.classList.contains("hidden")) el.setAttribute("aria-hidden", "true");
+        });
+      });
+      function toggleSidebar() {
+        const sidebar = document.getElementById("sidebar");
+        sidebar.classList.toggle("-translate-x-full");
+      }
+    </script>
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: #f8fafc;
+        color: #334155;
+      }
+
+      /* Custom Scrollbar */
+      ::-webkit-scrollbar {
+        width: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #f1f5f9;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+      }
+
+      .nav-link {
+        display: flex;
+        align-items: center;
+        padding: 0.75rem 1rem;
+        color: #94a3b8;
+        transition: all 0.2s;
+        border-radius: 0.375rem;
+        margin-bottom: 0.25rem;
+        font-size: 0.875rem;
+      }
+      .nav-link:hover {
+        background-color: #1e293b;
+        color: white;
+      }
+      .nav-link.active {
+        background-color: #1e293b;
+        color: white;
+        border-right: 3px solid #ef4444;
+      }
+      .nav-link i {
+        margin-right: 0.75rem;
+        width: 1.25rem;
+        text-align: center;
+      }
+
+      .code-box {
+        background: #1e293b;
+        color: #34d399;
+        padding: 1.5rem;
+        border-radius: 0.5rem;
+        font-family: monospace;
+        overflow-x: auto;
+        margin-bottom: 1.5rem;
+        border-left: 4px solid #10b981;
+        font-size: 0.85rem;
+      }
+
+      .section-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin: 3rem 0 1.5rem;
+        border-bottom: 2px solid #e2e8f0;
+        padding-bottom: 0.5rem;
+      }
+      .section-icon {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        background: #e0e7ff;
+        color: #4338ca;
+        font-size: 1.2rem;
+      }
+
+      h1 {
+        font-size: 2.25rem;
+        font-weight: 800;
+        color: #111827;
+        margin-bottom: 1rem;
+      }
+      h2 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin: 0;
+      }
+      h3 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #334155;
+        margin-top: 1.5rem;
+        margin-bottom: 0.75rem;
+      }
+
+      .quiz-card {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 0.5rem;
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+        transition: all 0.2s;
+      }
+      .quiz-card:hover {
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        border-color: #cbd5e1;
+      }
+      .quiz-btn {
+        background-color: #4f46e5;
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 0.375rem;
+        font-size: 0.875rem;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+      .quiz-btn:hover {
+        background-color: #4338ca;
+      }
+      .answer-box {
+        margin-top: 1rem;
+        padding: 1rem;
+        background-color: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        border-radius: 0.375rem;
+        color: #166534;
+      }
+    </style>
+  </head>
+  <body class="flex h-screen overflow-hidden">
+    <aside id="sidebar" class="bg-gray-900 w-64 flex-shrink-0 fixed inset-y-0 left-0 transform -translate-x-full md:relative md:translate-x-0 transition-transform duration-200 z-50 flex flex-col h-full border-r border-gray-800">
+      <div class="h-16 flex items-center px-6 bg-gray-950 border-b border-gray-800">
+        <i class="fas fa-network-wired text-red-500 text-xl mr-3"></i>
+        <span class="text-white font-bold text-lg">MikroTik<span class="text-red-500">Master</span></span>
+      </div>
+      <div class="flex-1 overflow-y-auto py-4 space-y-1 custom-scrollbar">
+        <div class="px-6 mb-2 text-xs font-bold text-gray-500 uppercase tracking-wider mt-4">Main Menu</div>
+
+        <a href="index.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-th-large text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          Dashboard
+        </a>
+
+        <div class="px-6 mt-6 mb-2 text-xs font-bold text-gray-500 uppercase tracking-wider">Modul 0: Pre-request</div>
+
+        <a href="fundamental.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-cube text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          Fundamental Net
+        </a>
+
+        <a href="osi_module.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-layer-group text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          OSI Layer Model
+        </a>
+
+        <a href="ip_module.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-globe text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          IP & Subnetting
+        </a>
+
+        <a href="mac_module.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-fingerprint text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          MAC Address
+        </a>
+
+        <div class="px-6 mt-6 mb-2 text-xs font-bold text-gray-500 uppercase tracking-wider">Modul MTCNA</div>
+
+        <a href="mtcna_module.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-power-off text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          1. Intro & Mgmt
+        </a>
+
+        <a href="mtcna_dhcp.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-server text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          2. DHCP & ARP
+        </a>
+
+        <a href="mtcna_bridge.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-random text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          3. Bridging
+        </a>
+
+        <a href="mtcna_routing.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-route text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          4. Routing
+        </a>
+
+        <a href="mtcna_wireless.html" class="block px-6 py-3 text-sm font-medium bg-gray-800 text-white border-r-4 border-red-500 transition-all group">
+          <i class="fas fa-wifi text-red-500 w-6 text-center mr-2"></i>
+          5. Wireless
+        </a>
+
+        <a href="mtcna_firewall.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-shield-alt text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          6. Firewall
+        </a>
+
+        <a href="mtcna_qos.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-tachometer-alt text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          7. QoS
+        </a>
+
+        <a href="mtcna_tunnel.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-archway text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          8. Tunnels
+        </a>
+      </div>
+      <div class="p-4 bg-gray-950 border-t border-gray-800 text-xs text-gray-500 text-center">&copy; 2026 Edisi Lengkap V3</div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col h-full overflow-hidden relative">
+      <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6 md:px-8 z-40 shadow-sm">
+        <button onclick="toggleSidebar()" class="md:hidden text-gray-600 focus:outline-none"><i class="fas fa-bars text-xl"></i></button>
+        <div class="text-sm font-medium text-gray-500 hidden md:block">Learning Path: MTCNA Certification</div>
+        <a href="index.html" class="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-200"><i class="fas fa-th-large mr-2"></i> Dashboard</a>
+      </header>
+
+      <main class="flex-1 overflow-y-auto p-6 md:p-10 bg-gray-50">
+        <div class="max-w-5xl mx-auto">
+          <div class="border-b pb-6 mb-8">
+            <span class="bg-blue-100 text-blue-800 text-xs font-bold px-3 py-1 rounded-full uppercase mb-2 inline-block">Modul 5</span>
+            <h1 class="text-4xl font-bold text-gray-900">Wireless Advanced</h1>
+            <p class="text-lg text-gray-600 mt-2">Mode operasi, keamanan WPA2, dan konfigurasi AP/Client.</p>
+          </div>
+
+          <!-- BAGIAN 1: MATERI -->
+          <span class="inline-block py-1 px-3 rounded-full bg-blue-100 text-blue-800 font-bold px-4 py-1 text-xs uppercase mb-4">Bagian 1: Materi Penjelasan</span>
+          <div class="section-header">
+            <div class="section-icon bg-blue-100 text-blue-600"><i class="fas fa-book-open"></i></div>
+            <h2 class="text-2xl font-bold">Materi Penjelasan</h2>
+          </div>
+
+          <h3 class="text-xl font-bold text-gray-800 mb-4">1. Wireless Modes & Bridging</h3>
+          <p>Pemilihan mode wireless sangat krusial agar bridging berjalan lancar (DHCP lewat).</p>
+
+          <div class="overflow-x-auto mb-6">
+            <table class="w-full text-sm text-left text-gray-600 border border-gray-200 rounded-lg">
+              <thead class="bg-gray-100 uppercase text-xs font-bold">
+                <tr>
+                  <th class="px-4 py-3 border">Mode</th>
+                  <th class="px-4 py-3 border">Peran</th>
+                  <th class="px-4 py-3 border">Support Bridge L2?</th>
+                  <th class="px-4 py-3 border">Keterangan</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="bg-yellow-50">
+                  <td class="px-4 py-3 border font-bold">ap-bridge</td>
+                  <td class="px-4 py-3 border">AP (Server)</td>
+                  <td class="px-4 py-3 border text-green-600 font-bold"><i class="fas fa-check"></i> YES</td>
+                  <td class="px-4 py-3 border">PTMP (Banyak Client). Butuh Lisensi Level 4.</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-3 border font-bold">bridge</td>
+                  <td class="px-4 py-3 border">AP (Server)</td>
+                  <td class="px-4 py-3 border text-green-600 font-bold"><i class="fas fa-check"></i> YES</td>
+                  <td class="px-4 py-3 border">PTP (Cuma 1 Client). Bisa di Lisensi Level 3.</td>
+                </tr>
+                <tr class="bg-red-50">
+                  <td class="px-4 py-3 border font-bold">station</td>
+                  <td class="px-4 py-3 border">Client</td>
+                  <td class="px-4 py-3 border text-red-600 font-bold"><i class="fas fa-times"></i> NO</td>
+                  <td class="px-4 py-3 border">Mode standar. Routing only (L3). Paling stabil.</td>
+                </tr>
+                <tr class="bg-green-50">
+                  <td class="px-4 py-3 border font-bold">station-bridge</td>
+                  <td class="px-4 py-3 border">Client</td>
+                  <td class="px-4 py-3 border text-green-600 font-bold"><i class="fas fa-check"></i> YES</td>
+                  <td class="px-4 py-3 border">Wajib sesama Mikrotik. Mendukung bridging transparan.</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-3 border font-bold">station-pseudobridge</td>
+                  <td class="px-4 py-3 border">Client</td>
+                  <td class="px-4 py-3 border text-green-600 font-bold"><i class="fas fa-check"></i> YES*</td>
+                  <td class="px-4 py-3 border">Universal L2 bridge. Kurang stabil dibanding station-bridge.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="text-xl font-bold text-gray-800 mb-4">2. Wireless Security</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="border p-4 rounded bg-red-50 border-red-200">
+              <strong class="text-red-700">WEP (Wired Equivalent Privacy)</strong>
+              <p class="text-xs text-gray-600 mt-1">Sangat TIDAK aman. Mudah di-hack dalam hitungan menit. Jangan digunakan.</p>
+            </div>
+            <div class="border p-4 rounded bg-green-50 border-green-200">
+              <strong class="text-green-700">WPA2 (AES-CCMP)</strong>
+              <p class="text-xs text-gray-600 mt-1">Standar keamanan wajib saat ini. Menggunakan enkripsi hardware AES yang cepat dan aman.</p>
+            </div>
+          </div>
+
+          <!-- BAGIAN 2: LAB -->
+          <hr class="my-8 border-t-2 border-gray-200" />
+          <span class="section-badge inline-block padding-2 rounded-full bg-green-100 text-green-800 font-bold px-4 py-1 text-xs uppercase mb-4">Bagian 2: Lab & Konfigurasi</span>
+          <div class="section-header">
+            <div class="section-icon bg-green-100 text-green-600"><i class="fas fa-terminal"></i></div>
+            <h2 class="text-2xl font-bold">Lab & Konfigurasi</h2>
+          </div>
+
+          <h3>Lab 1: Konfigurasi AP (Access Point) WPA2</h3>
+          <div class="code-box">
+            <span class="text-gray-500"># 1. Buat Security Profile (Password)</span><br />
+            /interface wireless security-profiles add name="profil-kantor" mode=dynamic-keys authentication-types=wpa2-psk wpa2-pre-shared-key="AdminGanteng123" unicast-ciphers=aes-ccm group-ciphers=aes-ccm<br /><br />
+
+            <span class="text-gray-500"># 2. Setup Interface WLAN (Mode AP-Bridge)</span><br />
+            /interface wireless set wlan1 mode=ap-bridge ssid="Mikrotik-Master" frequency=auto band=2ghz-b/g/n disabled=no security-profile="profil-kantor"
+          </div>
+
+          <h3>Lab 2: Konfigurasi Station (Client)</h3>
+          <div class="code-box">
+            <span class="text-gray-500"># 1. Buat Profile yang sama dengan AP</span><br />
+            # (Sama seperti langkah di atas)<br /><br />
+
+            <span class="text-gray-500"># 2. Setup Interface (Mode Station-Bridge untuk L2)</span><br />
+            /interface wireless set wlan1 mode=station-bridge ssid="Mikrotik-Master" security-profile="profil-kantor" disabled=no
+          </div>
+
+          <h3>Lab 3: Mac Filtering (Access List)</h3>
+          <div class="code-box">
+            <span class="text-gray-500"># Tolak semua kecuali yang terdaftar</span><br />
+            /interface wireless access-list add mac-address=AA:BB:CC:DD:EE:FF authentication=yes forwarding=yes<br />
+            /interface wireless set wlan1 default-authentication=no
+          </div>
+
+          <!-- BAGIAN 3: QUIZ -->
+          <hr class="my-8 border-t-2 border-gray-200" />
+          <span class="section-badge inline-block padding-2 rounded-full bg-purple-100 text-purple-800 font-bold px-4 py-1 text-xs uppercase mb-4">Bagian 3: Kuis & Latihan</span>
+          <div class="section-header">
+            <div class="section-icon bg-purple-100 text-purple-600"><i class="fas fa-question-circle"></i></div>
+            <h2 class="text-2xl font-bold">Kuis & Latihan</h2>
+          </div>
+
+          <!-- Auto-Quiz Wireless -->
+          <div class="quiz-card" id="autoQuizWireless">
+            <p class="font-bold mb-2">Soal Latihan Wireless (Auto-Grade)</p>
+            <div class="text-sm text-gray-700 mb-3">
+              <div class="mb-2" data-correct="a">
+                <div class="font-medium">1) Mode client yang memungkinkan L2 bridging adalah …</div>
+                <label><input type="radio" name="w1" value="a" /> a) station-bridge</label><br />
+                <label><input type="radio" name="w1" value="b" /> b) station</label>
+                <div class="mt-1 mq-feedback text-sm"></div>
+              </div>
+              <div class="mb-2" data-correct="a">
+                <div class="font-medium">2) Fungsi WDS pada AP adalah …</div>
+                <label><input type="radio" name="w2" value="a" /> a) Mengoperasikan link L2 antar AP</label><br />
+                <label><input type="radio" name="w2" value="b" /> b) Hanya memberi akses L3</label>
+                <div class="mt-1 mq-feedback text-sm"></div>
+              </div>
+              <div class="mb-2" data-correct="b">
+                <div class="font-medium">3) Untuk whitelist client berdasarkan MAC, fitur apa yang digunakan?</div>
+                <label><input type="radio" name="w3" value="a" /> a) WDS</label><br />
+                <label><input type="radio" name="w3" value="b" /> b) Access List (default-authenticate=no)</label>
+                <div class="mt-1 mq-feedback text-sm"></div>
+              </div>
+            </div>
+            <div class="flex gap-2 items-center">
+              <button class="quiz-btn" onclick="gradeQuiz('autoQuizWireless')">Grade</button>
+              <button class="quiz-btn bg-gray-200 text-gray-800" onclick="resetQuiz('autoQuizWireless')">Reset</button>
+              <div id="autoQuizWirelessResult" class="text-sm text-gray-700 ml-3"></div>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <div class="quiz-card">
+              <p class="font-bold text-gray-800 mb-3">1. Mode wireless apa yang harus digunakan di sisi Client jika ingin terhubung ke AP Mikrotik dan mendapatkan DHCP dari pusat?</p>
+              <button type="button" onclick="toggleAnswer('q1')" aria-controls="q1" aria-expanded="false" class="text-sm bg-indigo-100 text-indigo-700 px-3 py-1 rounded hover:bg-indigo-200 font-bold transition">Lihat Jawaban</button>
+              <div id="q1" class="hidden mt-3 p-3 bg-gray-50 rounded text-sm border-l-4 border-indigo-500 text-gray-700"><strong>station-bridge.</strong> Mode ini mendukung L2 bridging secara transparan sesama Mikrotik.</div>
+            </div>
+            <div class="quiz-card">
+              <p class="font-bold text-gray-800 mb-3">2. Apa fungsi fitur "Default Authenticate = No" di Wireless?</p>
+              <button type="button" onclick="toggleAnswer('q2')" aria-controls="q2" aria-expanded="false" class="text-sm bg-indigo-100 text-indigo-700 px-3 py-1 rounded hover:bg-indigo-200 font-bold transition">Lihat Jawaban</button>
+              <div id="q2" class="hidden mt-3 p-3 bg-gray-50 rounded text-sm border-l-4 border-indigo-500 text-gray-700">
+                Sebagai <strong>Mac Filtering (Whitelist)</strong>. Router akan menolak koneksi dari client manapun kecuali MAC Address-nya sudah didaftarkan di Access List.
+              </div>
+            </div>
+            <div class="quiz-card">
+              <p class="font-bold text-gray-800 mb-3">3. Jika AP menggunakan mode "bridge", berapa client yang bisa terkoneksi?</p>
+              <button type="button" onclick="toggleAnswer('q3')" aria-controls="q3" aria-expanded="false" class="text-sm bg-indigo-100 text-indigo-700 px-3 py-1 rounded hover:bg-indigo-200 font-bold transition">Lihat Jawaban</button>
+              <div id="q3" class="hidden mt-3 p-3 bg-gray-50 rounded text-sm border-l-4 border-indigo-500 text-gray-700"><strong>Hanya 1 Client (Point-to-Point).</strong> Untuk banyak client, gunakan mode "ap-bridge".</div>
+            </div>
+
+            <div class="quiz-card">
+              <p class="font-bold mb-2">4. Mode client yang mendukung L2 bridging adalah ...</p>
+              <button type="button" onclick="toggleAnswer('ew1')" aria-controls="ew1" aria-expanded="false" class="quiz-btn">Lihat Jawaban</button>
+              <div id="ew1" class="answer-box hidden">station-bridge (atau station-wds untuk WDS links).</div>
+            </div>
+            <div class="quiz-card">
+              <p class="font-bold mb-2">5. Perintah untuk melihat registration table pada AP?</p>
+              <button type="button" onclick="toggleAnswer('ew2')" aria-controls="ew2" aria-expanded="false" class="quiz-btn">Lihat Jawaban</button>
+              <div id="ew2" class="answer-box hidden">/interface wireless registration-table print</div>
+            </div>
+            <div class="quiz-card">
+              <p class="font-bold mb-2">6. Fitur mana yang digunakan untuk whitelist berdasarkan MAC di Wireless?</p>
+              <button type="button" onclick="toggleAnswer('ew3')" aria-controls="ew3" aria-expanded="false" class="quiz-btn">Lihat Jawaban</button>
+              <div id="ew3" class="answer-box hidden">Access List dengan <strong>default-authenticate=no</strong> (MAC whitelist).</div>
+            </div>
+          </div>
+        </div>
+        <script src="assets/js/quiz-grader.js"></script>
+        <footer class="mt-12 text-center text-gray-400 text-sm pb-8"><p>&copy; 2026 MikroTik Master. Materi Pendidikan Jaringan Komputer.</p></footer>
+      </main>
+    </div>
+  </body>
+</html>
+"},{

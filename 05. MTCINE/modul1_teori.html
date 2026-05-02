@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modul 1: BGP Teori - MTCINE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .nav-item { transition: all 0.2s; }
+        .nav-item:hover { transform: translateX(4px); }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 h-screen flex overflow-hidden">
+
+    <!-- Light Sidebar -->
+    <aside class="w-64 bg-white border-r border-gray-200 hidden md:flex flex-col z-10">
+        <!-- Brand -->
+        <div class="h-16 flex items-center px-6 border-b border-gray-100">
+            <i class="fas fa-network-wired text-red-600 text-2xl mr-3"></i>
+            <div>
+                <h1 class="font-bold text-lg tracking-tight">MTCINE Portal</h1>
+                <p class="text-[10px] text-gray-400 font-semibold tracking-wider uppercase">Expert Level v7</p>
+            </div>
+        </div>
+        
+        <!-- Navigation -->
+        <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+            <a href="index.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+                <i class="fas fa-home w-6 text-gray-400 group-hover:text-gray-500"></i> Dashboard
+            </a>
+
+            <!-- Modul 1 -->
+            <div class="pt-5 pb-2 px-3 text-xs font-bold text-gray-400 uppercase tracking-wider">Modul 1: BGP</div>
+            <a href="modul1_teori.html" class="flex items-center px-3 py-2 text-sm font-medium text-red-700 bg-red-50 rounded-lg group">
+                <i class="fas fa-book w-6 text-red-500"></i> Teori Dasar
+            </a>
+            <a href="modul1_advanced.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+                <i class="fas fa-graduation-cap w-6 text-gray-400 group-hover:text-gray-500"></i> Teori Lanjutan
+            </a>
+            <a href="modul1_lab.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+                <i class="fas fa-flask w-6 text-gray-400 group-hover:text-gray-500"></i> Lab
+            </a>
+            <a href="modul1_kuis.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+                <i class="fas fa-question-circle w-6 text-gray-400 group-hover:text-gray-500"></i> Kuis
+            </a>
+
+            <!-- Modul 2 -->
+            <div class="pt-5 pb-2 px-3 text-xs font-bold text-gray-400 uppercase tracking-wider">Modul 2: MPLS</div>
+            <a href="modul2_teori.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+                <i class="fas fa-tags w-6 text-gray-400 group-hover:text-gray-500"></i> Teori
+            </a>
+            <a href="modul2_lab.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+                <i class="fas fa-project-diagram w-6 text-gray-400 group-hover:text-gray-500"></i> Lab
+            </a>
+            <a href="modul2_kuis.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+                <i class="fas fa-question-circle w-6 text-gray-400 group-hover:text-gray-500"></i> Kuis
+            </a>
+
+            <!-- Modul 3 -->
+            <div class="pt-5 pb-2 px-3 text-xs font-bold text-gray-400 uppercase tracking-wider">Modul 3: Traffic Eng</div>
+            <a href="modul3_teori.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+                <i class="fas fa-traffic-light w-6 text-gray-400 group-hover:text-gray-500"></i> Teori
+            </a>
+            <a href="modul3_lab.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+                <i class="fas fa-tools w-6 text-gray-400 group-hover:text-gray-500"></i> Lab
+            </a>
+            <a href="modul3_kuis.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+                <i class="fas fa-question-circle w-6 text-gray-400 group-hover:text-gray-500"></i> Kuis
+            </a>
+
+            <!-- Modul 4 -->
+            <div class="pt-5 pb-2 px-3 text-xs font-bold text-gray-400 uppercase tracking-wider">Modul 4: VPLS</div>
+            <a href="modul4_teori.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+                <i class="fas fa-network-wired w-6 text-gray-400 group-hover:text-gray-500"></i> Teori
+            </a>
+            <a href="modul4_lab.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+                <i class="fas fa-laptop-code w-6 text-gray-400 group-hover:text-gray-500"></i> Lab
+            </a>
+            <a href="modul4_kuis.html" class="nav-item flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 group">
+                <i class="fas fa-question-circle w-6 text-gray-400 group-hover:text-gray-500"></i> Kuis
+            </a>
+        </nav>
+
+        <!-- Footer -->
+        <div class="p-4 border-t border-gray-200">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center text-red-600">
+                    <i class="fas fa-user-shield text-xs"></i>
+                </div>
+                <div>
+                    <p class="text-xs font-medium text-gray-700">ISO 27001 Ready</p>
+                    <p class="text-[10px] text-gray-500">Ver: RouterOS v7</p>
+                </div>
+            </div>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-y-auto p-6 md:p-12">
+        <div class="max-w-4xl mx-auto">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6 border-b border-gray-200 pb-4">Modul 1: Border Gateway Protocol (BGP) - Teori</h2>
+            
+            <div class="bg-white shadow rounded-lg p-6 mb-6">
+                <h3 class="text-xl font-semibold text-red-600 mb-3">1. Evolusi BGP di RouterOS v7</h3>
+                <p class="text-gray-700 mb-4">
+                    RouterOS v7 menghadirkan perombakan total pada stack routing BGP. Perbedaan utamanya adalah kemampuan <strong>Multi-core processing</strong> melalui <em>Affinity</em>.
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                    <div class="p-4 bg-gray-100 rounded">
+                        <h4 class="font-bold text-gray-800">RouterOS v6</h4>
+                        <ul class="list-disc pl-4 text-sm text-gray-600">
+                            <li>Single Core process.</li>
+                            <li>Istilah: Peers & Instances.</li>
+                            <li>Routing Filters: Linear matching (lambat untuk full table).</li>
+                        </ul>
+                    </div>
+                    <div class="p-4 bg-blue-50 rounded border border-blue-200">
+                        <h4 class="font-bold text-blue-800">RouterOS v7</h4>
+                        <ul class="list-disc pl-4 text-sm text-blue-700">
+                            <li>Multi-threaded I/O.</li>
+                            <li>Istilah Baru: <strong>Connection</strong>, <strong>Template</strong>, <strong>Session</strong>.</li>
+                            <li>Routing Filters: Script-like syntax (if/else), sangat cepat.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white shadow rounded-lg p-6 mb-6">
+                <h3 class="text-xl font-semibold text-gray-800 mb-3">2. Tipe Pesan BGP & Status Sesi</h3>
+                <p class="text-gray-600 mb-4">BGP berkomunikasi menggunakan 4 tipe pesan utama melalui TCP port 179 untuk membangun dan memelihara koneksi:</p>
+                <ul class="list-disc pl-5 space-y-2 text-sm text-gray-700">
+                    <li><strong>OPEN:</strong> Memulai sesi dan negosiasi parameter (AS number, timers, dll).</li>
+                    <li><strong>UPDATE:</strong> Mengirim informasi prefix baru atau menarik prefix yang tidak valid.</li>
+                    <li><strong>KEEPALIVE:</strong> "Detak jantung" BGP yang dikirim secara periodik untuk memastikan peer masih hidup.</li>
+                    <li><strong>NOTIFICATION:</strong> Menginformasikan adanya error, setelah itu sesi akan ditutup.</li>
+                </ul>
+                <p class="text-gray-600 mt-4">Status sesi yang paling diharapkan adalah <strong>Established</strong>, yang menandakan sesi BGP telah berhasil terbentuk.</p>
+            </div>
+
+            <div class="bg-white shadow rounded-lg p-6 mb-6">
+                <h3 class="text-xl font-semibold text-gray-800 mb-3">3. Autentikasi BGP (MD5)</h3>
+                <p class="text-gray-600 mb-4">
+                    Untuk mengamankan sesi BGP dari peer yang tidak sah, sangat disarankan untuk menggunakan autentikasi. Metode yang paling umum adalah dengan <strong>TCP MD5 Signature</strong>.
+                </p>
+                <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 text-sm">
+                    <p class="text-yellow-800">Kedua router yang akan peering harus dikonfigurasi dengan <strong>key (password) yang sama persis</strong>. Jika tidak, sesi BGP tidak akan pernah terbentuk (status Idle).</p>
+                </div>
+            </div>
+
+            <div class="bg-white shadow rounded-lg p-6 mb-6">
+                <h3 class="text-xl font-semibold text-gray-800 mb-3">4. iBGP vs eBGP & Metode Peering</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <h4 class="font-bold">eBGP (External BGP)</h4>
+                        <p class="text-sm text-gray-600">Digunakan untuk peering antar <strong>AS (Autonomous System)</strong> yang berbeda. Contoh: peering antara ISP Anda dengan provider upstream. Biasanya menggunakan interface fisik yang terhubung langsung.</p>
+                    </div>
+                    <div>
+                        <h4 class="font-bold">iBGP (Internal BGP)</h4>
+                        <p class="text-sm text-gray-600">Digunakan untuk peering di dalam <strong>satu AS yang sama</strong>. Tujuannya adalah menyebarkan route eksternal ke semua router di dalam AS Anda. Sangat disarankan menggunakan <strong>interface loopback</strong> untuk peering demi redundansi.</p>
+                    </div>
+                </div>
+                 <div class="mt-4 bg-gray-50 p-4 rounded-lg border">
+                    <h4 class="font-semibold text-gray-700">Kenapa Loopback untuk iBGP?</h4>
+                    <p class="text-sm text-gray-600 mt-1">Peering ke alamat IP fisik akan putus jika kabel/link fisik tersebut mati. Peering ke alamat loopback tetap aktif selama ada jalur alternatif menuju loopback tersebut (ditemukan via OSPF/protokol IGP lain). Ini membuat sesi iBGP lebih stabil.</p>
+                </div>
+            </div>
+
+            <div class="bg-white shadow rounded-lg p-6 mb-6">
+                <h3 class="text-xl font-semibold text-gray-800 mb-3">5. Masalah Skalabilitas iBGP: Full-Mesh</h3>
+                <p class="text-gray-600 mb-4">
+                    iBGP memiliki aturan loop-prevention yang ketat: <strong>"Route yang dipelajari dari satu peer iBGP tidak akan diiklankan ke peer iBGP lainnya"</strong>.
+                    Akibatnya, semua router iBGP harus terhubung satu sama lain dalam topologi <strong>Full-Mesh</strong> agar semua router mendapatkan informasi route yang lengkap.
+                </p>
+                <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 text-sm">
+                    <p class="text-yellow-800">Jumlah koneksi iBGP yang dibutuhkan adalah <code>n * (n-1) / 2</code>, di mana 'n' adalah jumlah router. Untuk 10 router, dibutuhkan 45 koneksi. Ini tidak skalabel.</p>
+                </div>
+            </div>
+
+            <div class="bg-white shadow rounded-lg p-6 mb-6">
+                <h3 class="text-xl font-semibold text-red-600 mb-3">6. Solusi Full-Mesh: Route Reflector & Confederation</h3>
+                <p class="text-gray-600 mb-4">Untuk menghindari konfigurasi full-mesh yang rumit, ada dua solusi utama:</p>
+                <div class="space-y-4">
+                    <div class="p-4 bg-blue-50 rounded-lg border border-blue-200">
+                        <h4 class="font-bold text-blue-800">Route Reflector (RR) - Paling Umum</h4>
+                        <p class="text-sm text-blue-700 mt-1">Satu router ditunjuk sebagai "Route Reflector". Router lain menjadi "Client"-nya. RR "memantulkan" route yang diterima dari satu client ke semua client lainnya, sehingga menyederhanakan topologi. Router yang bukan client disebut "non-client".</p>
+                    </div>
+                    <div class="p-4 bg-gray-100 rounded-lg border">
+                        <h4 class="font-bold text-gray-800">Confederation - Alternatif Kompleks</h4>
+                        <p class="text-sm text-gray-600 mt-1">Membagi satu AS besar menjadi beberapa sub-AS. Di dalam sub-AS, iBGP full-mesh atau RR tetap dibutuhkan. Antar sub-AS, koneksi eBGP digunakan. Konfigurasi ini lebih rumit dan jarang digunakan dibandingkan Route Reflector.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white shadow rounded-lg p-6 mb-6">
+                <h3 class="text-xl font-semibold text-gray-800 mb-3">7. Best Path Selection (Dasar)</h3>
+                <p class="text-gray-600 mb-4">Ketika router menerima update untuk network yang sama dari beberapa peer, router menggunakan algoritma ini untuk memilih 1 jalur terbaik.</p>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full text-sm text-left text-gray-500">
+                        <thead class="text-xs text-gray-700 uppercase bg-gray-100">
+                            <tr>
+                                <th class="px-6 py-3">Urutan</th>
+                                <th class="px-6 py-3">Atribut</th>
+                                <th class="px-6 py-3">Logika</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="bg-white border-b"><td class="px-6 py-4 font-bold">1</td><td>Weight</td><td>Nilai Tertinggi (Cisco proprietary, local router only).</td></tr>
+                            <tr class="bg-gray-50 border-b"><td class="px-6 py-4 font-bold">2</td><td>Local Preference</td><td>Nilai Tertinggi (Disebar di iBGP).</td></tr>
+                            <tr class="bg-white border-b"><td class="px-6 py-4 font-bold">3</td><td>AS Path</td><td>Terpendek (Sedikit hops).</td></tr>
+                            <tr class="bg-gray-50"><td class="px-6 py-4 font-bold">4</td><td>Origin</td><td>IGP > EGP > Incomplete.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="bg-green-50 border border-green-200 p-6 rounded-xl mt-8 text-center">
+                <h3 class="font-bold text-green-800 mb-2">Materi Dasar Selesai!</h3>
+                <p class="text-sm text-green-700 mb-4">Anda telah memahami konsep fundamental BGP. Lanjutkan ke materi lanjutan untuk mempelajari manipulasi trafik dan kebijakan routing yang lebih kompleks.</p>
+                <a href="modul1_advanced.html" class="bg-green-600 text-white font-bold py-2 px-5 rounded-lg hover:bg-green-700 transition">
+                    Lanjut ke Teori Lanjutan <i class="fas fa-arrow-right ml-2"></i>
+                </a>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>4. Routing | MikroTik Master</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
+    <script>
+      function toggleAnswer(id) {
+        var x = document.getElementById(id);
+        if (!x) return;
+        var btn = document.querySelector("[onclick*=\"toggleAnswer('" + id + "')\"]") || document.activeElement;
+        var isHidden = x.classList.contains("hidden");
+        if (isHidden) {
+          x.classList.remove("hidden");
+          x.setAttribute("aria-hidden", "false");
+          x.setAttribute("tabindex", "-1");
+          if (btn && btn.tagName)
+            try {
+              btn.setAttribute("aria-expanded", "true");
+            } catch (e) {}
+          try {
+            x.focus();
+          } catch (e) {}
+        } else {
+          x.classList.add("hidden");
+          x.setAttribute("aria-hidden", "true");
+          if (btn && btn.tagName)
+            try {
+              btn.setAttribute("aria-expanded", "false");
+            } catch (e) {}
+        }
+      }
+      document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll(".answer-box").forEach(function (el) {
+          if (el.classList.contains("hidden")) el.setAttribute("aria-hidden", "true");
+        });
+      });
+      function toggleSidebar() {
+        const sidebar = document.getElementById("sidebar");
+        sidebar.classList.toggle("-translate-x-full");
+      }
+    </script>
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: #f8fafc;
+        color: #334155;
+      }
+      .nav-link:hover {
+        background-color: #1e293b;
+        color: white;
+      }
+      .code-box {
+        background: #1e293b;
+        color: #34d399;
+        padding: 1.5rem;
+        border-radius: 0.5rem;
+        font-family: monospace;
+        overflow-x: auto;
+        margin-bottom: 1.5rem;
+        border-left: 4px solid #10b981;
+        font-size: 0.85rem;
+      }
+      .section-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin: 3rem 0 1.5rem;
+        border-bottom: 2px solid #e2e8f0;
+        padding-bottom: 0.5rem;
+      }
+      .section-icon {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        background: #e0e7ff;
+        color: #4338ca;
+        font-size: 1.2rem;
+      }
+      h2 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin: 0;
+      }
+      h3 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #334155;
+        margin-top: 1.5rem;
+        margin-bottom: 0.75rem;
+      }
+      ul,
+      ol {
+        margin-bottom: 1rem;
+        padding-left: 1.5rem;
+      }
+      ul {
+        list-style-type: disc;
+      }
+      ol {
+        list-style-type: decimal;
+      }
+      p {
+        margin-bottom: 1rem;
+        line-height: 1.7;
+      }
+
+      /* Visual Diagrams */
+      .diagram-container {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 0.75rem;
+        padding: 2rem;
+        margin: 2rem 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 2rem;
+      }
+      .device-node {
+        background: #f1f5f9;
+        border: 2px solid #cbd5e1;
+        padding: 1rem;
+        border-radius: 8px;
+        text-align: center;
+        min-width: 100px;
+        font-weight: bold;
+        font-size: 0.8rem;
+      }
+
+      /* Quiz */
+      .quiz-card {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 0.5rem;
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+        transition: all 0.2s;
+      }
+      .quiz-card:hover {
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        border-color: #cbd5e1;
+      }
+      .quiz-btn {
+        background-color: #4f46e5;
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 0.375rem;
+        font-size: 0.875rem;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+      .quiz-btn:hover {
+        background-color: #4338ca;
+      }
+      .answer-box {
+        margin-top: 1rem;
+        padding: 1rem;
+        background-color: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        border-radius: 0.375rem;
+        color: #166534;
+      }
+
+      /* OSI Layer Specifics */
+      .layer-box {
+        transition: transform 0.2s;
+        cursor: default;
+      }
+      .layer-box:hover {
+        transform: scale(1.02);
+        z-index: 10;
+      }
+      .flow-arrow {
+        width: 2px;
+        height: 100%;
+        background: #cbd5e1;
+        position: absolute;
+        left: -20px;
+        top: 0;
+      }
+      .flow-arrow::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: -4px;
+        width: 10px;
+        height: 10px;
+        background: #cbd5e1;
+        border-radius: 50%;
+      }
+      .flow-arrow::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -4px;
+        width: 10px;
+        height: 10px;
+        background: #cbd5e1;
+        border-radius: 50%;
+      }
+    </style>
+  </head>
+  <body class="flex h-screen overflow-hidden">
+    <aside id="sidebar" class="bg-gray-900 w-64 flex-shrink-0 fixed inset-y-0 left-0 transform -translate-x-full md:relative md:translate-x-0 transition-transform duration-200 z-50 flex flex-col h-full border-r border-gray-800">
+      <div class="h-16 flex items-center px-6 bg-gray-950 border-b border-gray-800">
+        <i class="fas fa-network-wired text-red-500 text-xl mr-3"></i>
+        <span class="text-white font-bold text-lg">MikroTik<span class="text-red-500">Master</span></span>
+      </div>
+      <div class="flex-1 overflow-y-auto py-4 space-y-1 custom-scrollbar">
+        <div class="px-6 mb-2 text-xs font-bold text-gray-500 uppercase tracking-wider mt-4">Main Menu</div>
+
+        <a href="index.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-th-large text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          Dashboard
+        </a>
+
+        <div class="px-6 mt-6 mb-2 text-xs font-bold text-gray-500 uppercase tracking-wider">Modul 0: Pre-request</div>
+
+        <a href="fundamental.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-cube text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          Fundamental Net
+        </a>
+
+        <a href="osi_module.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-layer-group text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          OSI Layer Model
+        </a>
+
+        <a href="ip_module.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-globe text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          IP & Subnetting
+        </a>
+
+        <a href="mac_module.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-fingerprint text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          MAC Address
+        </a>
+
+        <div class="px-6 mt-6 mb-2 text-xs font-bold text-gray-500 uppercase tracking-wider">Modul MTCNA</div>
+
+        <a href="mtcna_module.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-power-off text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          1. Intro & Mgmt
+        </a>
+
+        <a href="mtcna_dhcp.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-server text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          2. DHCP & ARP
+        </a>
+
+        <a href="mtcna_bridge.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-random text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          3. Bridging
+        </a>
+
+        <a href="mtcna_routing.html" class="block px-6 py-3 text-sm font-medium bg-gray-800 text-white border-r-4 border-red-500 transition-all group">
+          <i class="fas fa-route text-red-500 w-6 text-center mr-2"></i>
+          4. Routing
+        </a>
+
+        <a href="mtcna_wireless.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-wifi text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          5. Wireless
+        </a>
+
+        <a href="mtcna_firewall.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-shield-alt text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          6. Firewall
+        </a>
+
+        <a href="mtcna_qos.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-tachometer-alt text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          7. QoS
+        </a>
+
+        <a href="mtcna_tunnel.html" class="block px-6 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-all nav-link group">
+          <i class="fas fa-archway text-gray-500 group-hover:text-white w-6 text-center mr-2"></i>
+          8. Tunnels
+        </a>
+      </div>
+      <div class="p-4 bg-gray-950 border-t border-gray-800 text-xs text-gray-500 text-center">&copy; 2026 Edisi Lengkap V3</div>
+    </aside>
+
+    <div class="flex-1 flex flex-col h-full overflow-hidden relative">
+      <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6 md:px-8 z-40 shadow-sm">
+        <button onclick="toggleSidebar()" class="md:hidden text-gray-600"><i class="fas fa-bars text-xl"></i></button>
+        <div class="text-sm font-medium text-gray-500 hidden md:block"><i class="fas fa-graduation-cap mr-2"></i> Learning Path: MTCNA Certification</div>
+        <a href="index.html" class="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-200"><i class="fas fa-th-large mr-2"></i> Dashboard</a>
+      </header>
+      <main class="flex-1 overflow-y-auto p-6 md:p-10 bg-gray-50">
+        <div class="max-w-5xl mx-auto">
+          <div class="border-b pb-6 mb-8">
+            <span class="bg-blue-100 text-blue-800 text-xs font-bold px-3 py-1 rounded-full uppercase mb-2 inline-block">Modul 4</span>
+            <h1 class="text-4xl font-bold text-gray-900">Routing</h1>
+          </div>
+          <div class="section-header">
+            <div class="section-icon"><i class="fas fa-book-open"></i></div>
+            <h2 class="text-2xl font-bold">Materi</h2>
+          </div>
+          <h3 class="text-xl font-bold text-gray-800 mb-4">1. Apa itu Routing?</h3>
+          <div class="bg-green-50 p-6 rounded-xl border border-green-200 mb-6">
+            <h3 class="text-green-800 font-bold mb-2">Analogi</h3>
+            <p class="text-sm">Router = Polisi Lalu Lintas. Routing Table = Papan Penunjuk Jalan.</p>
+          </div>
+          <h3 class="text-xl font-bold text-gray-800 mb-4">2. Logika Pemilihan Rute</h3>
+          <ol class="list-decimal pl-5">
+            <li><strong>Prefix Length:</strong> /32 menang dari /24. (Hukum Tertinggi).</li>
+            <li><strong>Distance (Administrative Distance):</strong> Nilai lebih kecil menang (0, 1, 110...).</li>
+          </ol>
+
+          <div class="mt-4">
+            <h3 class="text-lg font-bold mb-2">Bagaimana Router Memilih Rute Terbaik?</h3>
+            <ol class="text-sm text-gray-700 list-decimal pl-6 mb-3">
+              <li><strong>Longest Prefix Match:</strong> Pilih rute yang paling spesifik (panjang prefix terbesar).</li>
+              <li><strong>Administrative Distance:</strong> Jika ada lebih dari satu rute dengan prefix yang sama, pilih rute dengan <em>distance</em> terkecil.</li>
+              <li><strong>Metric / Cost:</strong> Jika distance juga sama (mis. dua rute dari protocol sama), gunakan metric / cost yang lebih kecil (contoh: OSPF cost, RIP metric, BGP local-pref).</li>
+              <li><strong>Next-hop Reachability:</strong> Rute yang next-hop-nya tidak reachable dianggap tidak aktif; router memilih rute alternatif yang aktif.</li>
+              <li>
+                <strong>Aturan Tambahan:</strong> RouterOS dan vendor lain mungkin memiliki tie-breaker tambahan (mis. prefer route yang lebih lama/lebih baru, atau menggunakan route tag). Selalu periksa dokumentasi vendor jika hasil
+                membingungkan.
+              </li>
+            </ol>
+          </div>
+
+          <div class="mt-6">
+            <h3 class="text-lg font-bold mb-2">Static Routing</h3>
+            <p class="text-sm text-gray-700">
+              Static route adalah rute yang ditambahkan manual oleh administrator. Sangat berguna untuk rute default, jaringan kecil, atau sebagai backup. Kelebihan: sederhana, predictable. Kekurangan: tidak scalable untuk topologi besar
+              dan tidak adaptif pada perubahan link.
+            </p>
+            <div class="code-box mt-3">
+              <span class="text-gray-400"># Tambah static default route dengan distance khusus</span><br />
+              /ip route add dst-address=0.0.0.0/0 gateway=192.168.1.1 distance=5<br />
+              <span class="text-gray-400"># Lihat routing table</span><br />
+              /ip route print detail
+            </div>
+          </div>
+
+          <div class="mt-6">
+            <h3 class="text-lg font-bold mb-2">Dynamic Routing — IGP vs EGP</h3>
+            <p class="text-sm text-gray-700">Dynamic routing menggunakan protokol untuk bertukar informasi rute antar router. Ada dua kategori utama:</p>
+            <ul class="text-sm text-gray-700 list-disc pl-6 mb-3">
+              <li><strong>IGP (Interior Gateway Protocol):</strong> Dipakai di dalam satu administrative domain / AS. Contoh: RIP (distance-vector), OSPF dan IS-IS (link-state).</li>
+              <li><strong>EGP (Exterior Gateway Protocol):</strong> Dipakai antar AS. Contoh utama: BGP (path-vector).</li>
+            </ul>
+
+            <h4 class="text-md font-bold mt-3">Beberapa protokol populer</h4>
+            <ul class="text-sm text-gray-700 list-disc pl-6 mb-3">
+              <li><strong>RIP:</strong> Simple, jarang dipakai di jaringan modern; hop-count sebagai metric.</li>
+              <li><strong>OSPF:</strong> Link-state, cepat konvergen, scalable untuk enterprise; cost berbasis bandwidth.</li>
+              <li><strong>IS-IS:</strong> Link-state serupa OSPF, banyak dipakai di ISP/transport.</li>
+              <li><strong>BGP:</strong> Path-vector, digunakan untuk routing antar-AS di Internet; memutuskan rute berdasarkan atribut (local-pref, AS-path, MED, dll).</li>
+            </ul>
+          </div>
+
+          <div class="mt-6">
+            <h3 class="text-lg font-bold mb-2">Best Practices terkait dst-address & distance</h3>
+            <ul class="text-sm text-gray-700 list-disc pl-6 mb-3">
+              <li>Gunakan static route untuk rute default atau backup dengan distance lebih tinggi (mis. distance=5) agar tidak menggantikan rute dinamik prefered.</li>
+              <li>Jika ada beberapa sumber rute (mis. static + BGP), atur distance agar rute yang Anda inginkan dipilih.</li>
+              <li>Selalu verifikasi next-hop reachable (arp/neighbor/registration-table) ketika diagnosing missing route.</li>
+            </ul>
+          </div>
+
+          <div class="mt-6 overflow-x-auto">
+            <h3 class="text-lg font-bold mb-2">Tabel: Default Administrative Distance (umum)</h3>
+            <table class="w-full text-sm border-collapse">
+              <thead>
+                <tr class="bg-gray-100">
+                  <th class="p-2 text-left border-b">Sumber/Protocol</th>
+                  <th class="p-2 text-left border-b">Default Distance</th>
+                  <th class="p-2 text-left border-b">Catatan</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="p-2 border-b">Connected (langsung)</td>
+                  <td class="p-2 border-b">0</td>
+                  <td class="p-2 border-b">Interface up, route langsung</td>
+                </tr>
+                <tr>
+                  <td class="p-2 border-b">Static route</td>
+                  <td class="p-2 border-b">1</td>
+                  <td class="p-2 border-b">Rute manual; dapat diubah dengan parameter <code>distance</code></td>
+                </tr>
+                <tr>
+                  <td class="p-2 border-b">eBGP (external BGP)</td>
+                  <td class="p-2 border-b">20</td>
+                  <td class="p-2 border-b">BGP antar-AS</td>
+                </tr>
+                <tr>
+                  <td class="p-2 border-b">OSPF</td>
+                  <td class="p-2 border-b">110</td>
+                  <td class="p-2 border-b">IGP link-state</td>
+                </tr>
+                <tr>
+                  <td class="p-2 border-b">IS-IS</td>
+                  <td class="p-2 border-b">115</td>
+                  <td class="p-2 border-b">IGP link-state</td>
+                </tr>
+                <tr>
+                  <td class="p-2 border-b">RIP</td>
+                  <td class="p-2 border-b">120</td>
+                  <td class="p-2 border-b">Distance-vector, hop-count</td>
+                </tr>
+                <tr>
+                  <td class="p-2 border-b">iBGP (internal BGP)</td>
+                  <td class="p-2 border-b">200</td>
+                  <td class="p-2 border-b">BGP dalam AS (lebih rendah preferensi dibanding eBGP)</td>
+                </tr>
+                <tr>
+                  <td class="p-2 border-b">EIGRP internal</td>
+                  <td class="p-2 border-b">90 (vendor)</td>
+                  <td class="p-2 border-b">Jika digunakan dalam vendor yang mendukung (umum di Cisco)</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="text-sm text-gray-500 mt-2">
+              Catatan: Angka-angka di atas adalah nilai umum yang banyak dipakai (mis. konvensi Cisco / RouterOS mengikuti pola serupa). Di RouterOS, Anda dapat mengubah distance pada static route (<code>/ip route</code>) atau men-set
+              preferensi di konfigurasi protocol jika tersedia.
+            </div>
+          </div>
+
+          <div class="mt-6">
+            <h3 class="text-lg font-bold mb-2">Contoh Praktis Verifikasi</h3>
+            <div class="code-box mt-3">
+              <span class="text-gray-400"># lihat routing table dan source</span><br />
+              /ip route print detail<br />
+              <span class="text-gray-400"># cek next-hop dan reachability</span><br />
+              /ip route get dst-address=8.8.8.8<br />
+              /ping 8.8.8.8
+            </div>
+            <div class="text-sm text-gray-500">Jika rute yang Anda harapkan tidak muncul, periksa : (1) apakah prefix lebih spesifik ada, (2) apakah ada rute dengan distance lebih kecil yang menimpa, (3) apakah next-hop reachable.</div>
+
+            <div class="mt-6">
+              <h3 class="text-lg font-bold mb-2">Demo Interaktif: Pemilihan Rute (Prefix vs Distance)</h3>
+              <p class="text-sm text-gray-700">
+                Demo singkat: pertama bandingkan dua rute dengan prefix sama (pilih yang <em>distance</em> terkecil), lalu tunjukkan bahwa rute lebih spesifik (longer prefix) menang walau distance lebih besar.
+              </p>
+
+              <div class="diagram-container">
+                <div class="relative w-full p-4 bg-gray-50 rounded">
+                  <div class="flex items-center justify-between mb-4">
+                    <div class="text-center">
+                      <div class="font-bold">Router</div>
+                      <div class="text-xs text-gray-500">Mengambil rute terbaik</div>
+                    </div>
+
+                    <div class="text-center">
+                      <div class="font-bold">Next-hop A</div>
+                      <div class="text-xs text-gray-500">gateway 192.0.2.1</div>
+                    </div>
+
+                    <div class="text-center">
+                      <div class="font-bold">Next-hop B</div>
+                      <div class="text-xs text-gray-500">gateway 192.0.2.2</div>
+                    </div>
+                  </div>
+
+                  <div class="relative mt-2 h-36 bg-white rounded border p-4 overflow-hidden">
+                    <div id="routeA" class="route-node left">/24 — via 192.0.2.1<br /><span class="text-xs text-gray-300">distance=110 (OSPF)</span></div>
+                    <div id="routeB" class="route-node right">/24 — via 192.0.2.2<br /><span class="text-xs text-gray-300">distance=1 (Static)</span></div>
+                    <div id="routeC" class="route-node center hidden">/32 — via 192.0.2.254<br /><span class="text-xs text-gray-300">distance=200 (iBGP)</span></div>
+
+                    <svg class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
+                      <line x1="28%" y1="40%" x2="50%" y2="20%" stroke="#e2e8f0" stroke-width="2"></line>
+                      <line x1="72%" y1="40%" x2="50%" y2="20%" stroke="#e2e8f0" stroke-width="2"></line>
+                      <circle cx="50%" cy="20%" r="28" fill="#fff" stroke="#e2e8f0"></circle>
+                    </svg>
+
+                    <div class="absolute left-4 bottom-4 text-xs text-gray-600 bg-white p-2 rounded border">
+                      <div class="font-semibold">Selection</div>
+                      <div id="routeSelected" class="text-xs text-gray-700 mt-1">(belum dipilih)</div>
+                    </div>
+                  </div>
+
+                  <div class="mt-4 flex gap-3 items-center">
+                    <button id="rsPlay" class="quiz-btn">Play</button>
+                    <button id="rsPause" class="quiz-btn hidden">Pause</button>
+                    <button id="rsStep" class="quiz-btn">Step</button>
+                    <button id="rsReset" class="quiz-btn">Reset</button>
+                    <div class="text-sm text-gray-500">Animasi: 1) bandingkan dua rute sama prefix (pilih distance kecil) 2) tambahkan /32 dan lihat prefix lebih spesifik menang.</div>
+                  </div>
+
+                  <div id="rsStepInfo" class="step-info mt-3">Status: Siap — tekan Play atau Step.</div>
+                  <div id="rsLive" aria-live="polite" aria-atomic="true" style="position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0"></div>
+                </div>
+              </div>
+
+              <style>
+                .route-node {
+                  position: absolute;
+                  top: 26%;
+                  padding: 10px 12px;
+                  background: linear-gradient(90deg, #60a5fa, #06b6d4);
+                  color: white;
+                  border-radius: 8px;
+                  font-weight: 700;
+                  min-width: 160px;
+                  text-align: center;
+                  opacity: 0.95;
+                }
+                .route-node.left {
+                  left: 8%;
+                }
+                .route-node.right {
+                  right: 8%;
+                }
+                .route-node.center {
+                  left: 42%;
+                }
+                .route-node.hidden {
+                  display: none;
+                }
+                .route-node.selected {
+                  box-shadow: 0 8px 24px rgba(6, 78, 59, 0.12);
+                  border: 3px solid #fde68a;
+                  transform: scale(1.04);
+                }
+              </style>
+
+              <script>
+                (function () {
+                  const play = document.getElementById("rsPlay");
+                  const pause = document.getElementById("rsPause");
+                  const step = document.getElementById("rsStep");
+                  const reset = document.getElementById("rsReset");
+                  const routeA = document.getElementById("routeA");
+                  const routeB = document.getElementById("routeB");
+                  const routeC = document.getElementById("routeC");
+                  const info = document.getElementById("rsStepInfo");
+                  const live = document.getElementById("rsLive");
+                  const selected = document.getElementById("routeSelected");
+                  let timers = [],
+                    running = false,
+                    stage = 0;
+
+                  function announce(text) {
+                    live.textContent = text;
+                    info.textContent = text;
+                    selected.textContent = text.split(" — ")[0];
+                  }
+                  function clearAll() {
+                    timers.forEach((t) => clearTimeout(t));
+                    timers = [];
+                  }
+                  function resetAll() {
+                    clearAll();
+                    [routeA, routeB, routeC].forEach((r) => {
+                      r.classList.remove("selected");
+                      r.classList.remove("hidden");
+                      r.style.opacity = 0.95;
+                    });
+                    routeC.classList.add("hidden");
+                    running = false;
+                    stage = 0;
+                    pause.classList.add("hidden");
+                    play.classList.remove("hidden");
+                    announce("Status: Siap — tekan Play atau Step.");
+                  }
+
+                  function stepSeq() {
+                    resetAll();
+                    // Step 1: Compare A vs B (same prefix /24): B (static, distance=1) wins
+                    announce("Langkah 1 — /24 vs /24: memilih route dengan distance lebih kecil (Static via 192.0.2.2) — distance=1");
+                    routeB.classList.add("selected");
+
+                    timers.push(
+                      setTimeout(() => {
+                        // Step 2: Add /32 route (more specific) and it overrides
+                        announce("Langkah 2 — Masukkan /32 (lebih spesifik) — /32 menang walau distance lebih besar");
+                        routeB.classList.remove("selected");
+                        routeC.classList.remove("hidden");
+                        routeC.classList.add("selected");
+                      }, 1600)
+                    );
+                  }
+
+                  function loop() {
+                    if (!running) return;
+                    stepSeq();
+                    timers.push(setTimeout(loop, 3800));
+                  }
+
+                  play.addEventListener("click", () => {
+                    running = true;
+                    play.classList.add("hidden");
+                    pause.classList.remove("hidden");
+                    stepSeq();
+                    timers.push(setTimeout(loop, 3800));
+                  });
+                  pause.addEventListener("click", () => {
+                    running = false;
+                    pause.classList.add("hidden");
+                    play.classList.remove("hidden");
+                    clearAll();
+                  });
+                  step.addEventListener("click", () => {
+                    running = false;
+                    pause.classList.add("hidden");
+                    play.classList.remove("hidden");
+                    clearAll();
+                    stepSeq();
+                  });
+                  reset.addEventListener("click", resetAll);
+
+                  window.addEventListener("unload", () => clearAll());
+                  resetAll();
+                })();
+              </script>
+            </div>
+
+            <div class="mt-4">
+              <h4 class="text-md font-bold mb-2">Contoh Output (Mock): cek rute sebelum /32</h4>
+              <div class="code-box mt-2">
+                <span class="text-gray-400"># /ip route print detail (sebelum /32)</span><br />
+                #0 dst-address=203.0.113.0/24 gateway=192.0.2.1 distance=110 protocol=ospf<br />
+                #1 dst-address=203.0.113.0/24 gateway=192.0.2.2 distance=1 protocol=static<br />
+                <span class="text-gray-400"># hasil /ip route get dst-address=203.0.113.5</span><br />
+                gateway=192.0.2.2 distance=1 protocol=static
+              </div>
+
+              <h4 class="text-md font-bold mb-2">Contoh Output (Mock): setelah /32 ditambahkan</h4>
+              <div class="code-box mt-2">
+                <span class="text-gray-400"># /ip route print detail (setelah /32)</span><br />
+                #0 dst-address=203.0.113.5/32 gateway=192.0.2.254 distance=200 protocol=ibgp<br />
+                #1 dst-address=203.0.113.0/24 gateway=192.0.2.2 distance=1 protocol=static<br />
+                #2 dst-address=203.0.113.0/24 gateway=192.0.2.1 distance=110 protocol=ospf<br />
+                <span class="text-gray-400"># hasil /ip route get dst-address=203.0.113.5</span><br />
+                dst-address=203.0.113.5/32 gateway=192.0.2.254 distance=200 protocol=ibgp
+              </div>
+
+              <div class="text-sm text-gray-500 mt-2">Penjelasan: meskipun /32 memiliki distance yang lebih besar, karena prefix lebih spesifik (longest prefix match), rute /32 dipilih untuk alamat host tersebut.</div>
+
+              <div class="mt-4">
+                <h4 class="text-md font-bold mb-2">Troubleshooting Checklist</h4>
+                <ul class="text-sm text-gray-700 list-disc pl-6 mb-3">
+                  <li>Periksa apakah ada rute lebih spesifik yang menimpa (longest prefix).</li>
+                  <li>Periksa sumber rute dan <em>distance</em> (static &lt; dynamic biasanya).</li>
+                  <li>Jika distance sama, periksa metric/cost (contoh: OSPF cost).</li>
+                  <li>Pastikan next-hop reachable (arp / neighbor / ping / traceroute).</li>
+                  <li>Periksa route filters, firewall rules, policy routing, atau routing marks yang mungkin mempengaruhi pemilihan.</li>
+                  <li>Untuk BGP: periksa atribut (local-pref, AS-PATH, MED) dan policy yang diterapkan.</li>
+                  <li>Gunakan packet sniffer atau traceroute untuk melihat apakah paket diarahkan sesuai ekspektasi.</li>
+                </ul>
+
+                <h4 class="text-md font-bold mb-2">Masukkan Output RouterOS (opsional)</h4>
+                <p class="text-sm text-gray-500 mb-2">Anda dapat menempelkan output CLI dari RouterOS untuk menggantikan contoh di halaman ini — hanya untuk tujuan verifikasi visual. Hati-hati menghapus data sensitif sebelum menempel.</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label class="text-sm font-medium">Output: sebelum /32</label>
+                    <textarea id="beforeOutput" class="w-full p-3 mt-2 border rounded h-32" placeholder="Paste output /ip route print detail sebelum /32 di sini..."></textarea>
+                    <div class="mt-2 flex items-center gap-2">
+                      <button id="applyBefore" class="quiz-btn">Terapkan ke Contoh Sebelum</button>
+                      <span id="msgBefore" class="text-sm text-green-600"></span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label class="text-sm font-medium">Output: setelah /32</label>
+                    <textarea id="afterOutput" class="w-full p-3 mt-2 border rounded h-32" placeholder="Paste output /ip route print detail setelah /32 di sini..."></textarea>
+                    <div class="mt-2 flex items-center gap-2">
+                      <button id="applyAfter" class="quiz-btn">Terapkan ke Contoh Setelah</button>
+                      <span id="msgAfter" class="text-sm text-green-600"></span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="text-sm text-gray-500 mt-3">
+                  Perintah untuk menangkap output di RouterOS: <code>/ip route print detail</code>, <code>/ip route get dst-address=...</code>, <code>/interface bridge host print</code>, <code>/routing bgp peer print</code>.
+                </div>
+
+                <script>
+                  (function () {
+                    function escapeHtml(str) {
+                      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+                    }
+                    document.getElementById("applyBefore").addEventListener("click", function () {
+                      var txt = document.getElementById("beforeOutput").value || "(kosong)";
+                      var el = document.getElementById("mockBefore");
+                      if (!el) {
+                        alert("Target contoh sebelum tidak ditemukan.");
+                        return;
+                      }
+                      el.innerHTML = escapeHtml(txt).replace(/\n/g, "<br/>");
+                      var m = document.getElementById("msgBefore");
+                      m.textContent = "Terapkan sukses";
+                      setTimeout(function () {
+                        m.textContent = "";
+                      }, 2500);
+                    });
+                    document.getElementById("applyAfter").addEventListener("click", function () {
+                      var txt = document.getElementById("afterOutput").value || "(kosong)";
+                      var el = document.getElementById("mockAfter");
+                      if (!el) {
+                        alert("Target contoh setelah tidak ditemukan.");
+                        return;
+                      }
+                      el.innerHTML = escapeHtml(txt).replace(/\n/g, "<br/>");
+                      var m = document.getElementById("msgAfter");
+                      m.textContent = "Terapkan sukses";
+                      setTimeout(function () {
+                        m.textContent = "";
+                      }, 2500);
+                    });
+                  })();
+                </script>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-header">
+            <div class="section-icon bg-green-100 text-green-600"><i class="fas fa-terminal"></i></div>
+            <h2 class="text-2xl font-bold">Lab</h2>
+          </div>
+          <div class="code-box">/ip route add dst-address=0.0.0.0/0 gateway=192.168.1.1</div>
+          <div class="section-header">
+            <div class="section-icon bg-purple-100 text-purple-600"><i class="fas fa-question-circle"></i></div>
+            <h2 class="text-2xl font-bold">Kuis</h2>
+          </div>
+
+          <div class="text-sm text-gray-600 mb-4">Untuk mengetes pemahaman setelah belajar, kerjakan Kuis ini</div>
+
+          <!-- Auto-Quiz Widget: Routing -->
+          <div class="quiz-card" id="autoQuizRouting">
+            <p class="font-bold mb-2">Try Auto-Quiz: Pilih jawaban untuk tiap soal lalu klik <em>Grade</em>.</p>
+            <div class="text-sm text-gray-700 mb-3">
+              <div class="mb-2" data-correct="b">
+                <div class="font-medium">1) Default Administrative Distance untuk static route adalah …</div>
+                <label><input type="radio" name="r1" value="a" /> a) 0</label><br />
+                <label><input type="radio" name="r1" value="b" /> b) 1</label><br />
+                <label><input type="radio" name="r1" value="c" /> c) 110</label>
+                <div class="mt-1 mq-feedback text-sm"></div>
+              </div>
+              <div class="mb-2" data-correct="b">
+                <div class="font-medium">2) Jika ada /24 (distance=1) dan /32 (distance=200), rute mana untuk alamat /32?</div>
+                <label><input type="radio" name="r2" value="a" /> a) /24</label><br />
+                <label><input type="radio" name="r2" value="b" /> b) /32</label><br />
+                <label><input type="radio" name="r2" value="c" /> c) Gabungan</label>
+                <div class="mt-1 mq-feedback text-sm"></div>
+              </div>
+              <div class="mb-2" data-correct="b">
+                <div class="font-medium">3) Pilih protokol IGP berbasis link-state:</div>
+                <label><input type="radio" name="r3" value="a" /> a) RIP</label><br />
+                <label><input type="radio" name="r3" value="b" /> b) OSPF</label><br />
+                <label><input type="radio" name="r3" value="c" /> c) BGP</label>
+                <div class="mt-1 mq-feedback text-sm"></div>
+              </div>
+            </div>
+            <div class="flex gap-2 items-center">
+              <button class="quiz-btn" onclick="gradeQuiz('autoQuizRouting')">Grade</button>
+              <button class="quiz-btn bg-gray-200 text-gray-800" onclick="resetQuiz('autoQuizRouting')">Reset</button>
+              <div id="autoQuizRoutingResult" class="text-sm text-gray-700 ml-3"></div>
+            </div>
+          </div>
+
+          <style>
+            /* auto-quiz feedback styles */
+            #autoQuizRouting .mq-correct {
+              background: #ecfdf5;
+              border-left: 4px solid #10b981;
+              padding: 0.5rem;
+              border-radius: 6px;
+            }
+            #autoQuizRouting .mq-wrong {
+              background: #fff1f2;
+              border-left: 4px solid #ef4444;
+              padding: 0.5rem;
+              border-radius: 6px;
+            }
+          </style>
+
+          <script src="assets/js/quiz-grader.js"></script>
+
+          <div class="quiz-card">
+            <p class="font-bold mb-2">1. Default Administrative Distance untuk static route adalah …</p>
+            <ol class="list-decimal pl-5 mb-3">
+              <li>0</li>
+              <li>1</li>
+              <li>110</li>
+            </ol>
+            <button type="button" onclick="toggleAnswer('pq1')" aria-controls="pq1" aria-expanded="false" class="quiz-btn">Lihat Jawaban</button>
+            <div id="pq1" class="answer-box hidden">Jawaban: 2) <strong>1</strong>. Static route default distance biasanya 1 (dapat diubah).</div>
+          </div>
+
+          <div class="quiz-card">
+            <p class="font-bold mb-2">2. Jika ada dua rute ke jaringan yang sama: /24 via gateway A (distance=1) dan /32 via gateway B (distance=200), rute mana yang akan dipilih untuk host di alamat /32?</p>
+            <ol class="list-decimal pl-5 mb-3">
+              <li>/24 (karena distance lebih kecil)</li>
+              <li>/32 (karena lebih spesifik)</li>
+              <li>Menggabungkan keduanya</li>
+            </ol>
+            <button type="button" onclick="toggleAnswer('pq2')" aria-controls="pq2" aria-expanded="false" class="quiz-btn">Lihat Jawaban</button>
+            <div id="pq2" class="answer-box hidden">Jawaban: 2) <strong>/32</strong>. Longest prefix match mengalahkan administrative distance untuk pemilihan host-specific route.</div>
+          </div>
+
+          <div class="quiz-card">
+            <p class="font-bold mb-2">3. Pilih protokol IGP yang berbasis link-state:</p>
+            <ol class="list-decimal pl-5 mb-3">
+              <li>RIP</li>
+              <li>OSPF</li>
+              <li>BGP</li>
+            </ol>
+            <button type="button" onclick="toggleAnswer('pq3')" aria-controls="pq3" aria-expanded="false" class="quiz-btn">Lihat Jawaban</button>
+            <div id="pq3" class="answer-box hidden">Jawaban: 2) <strong>OSPF</strong>. (RIP = distance-vector; BGP = path-vector/EGP).</div>
+          </div>
+
+          <div class="quiz-card">
+            <p class="font-bold mb-2">4. BGP attribute mana yang biasanya dipakai untuk memilih rute prefer di dalam satu AS (higher better)?</p>
+            <ol class="list-decimal pl-5 mb-3">
+              <li>AS-PATH</li>
+              <li>MED</li>
+              <li>LOCAL-PREF</li>
+            </ol>
+            <button type="button" onclick="toggleAnswer('pq4')" aria-controls="pq4" aria-expanded="false" class="quiz-btn">Lihat Jawaban</button>
+            <div id="pq4" class="answer-box hidden">Jawaban: 3) <strong>LOCAL-PREF</strong>. Local preference lebih tinggi lebih disukai untuk memilih outbound route dalam AS.</div>
+          </div>
+
+          <div class="quiz-card">
+            <p class="font-bold mb-2">5. Urutan pesan pada proses DHCP DORA adalah …</p>
+            <ol class="list-decimal pl-5 mb-3">
+              <li>Discover → Offer → Request → Ack</li>
+              <li>Discover → Request → Offer → Ack</li>
+              <li>Offer → Discover → Request → Ack</li>
+            </ol>
+            <button type="button" onclick="toggleAnswer('pq5')" aria-controls="pq5" aria-expanded="false" class="quiz-btn">Lihat Jawaban</button>
+            <div id="pq5" class="answer-box hidden">Jawaban: 1) <strong>Discover → Offer → Request → Ack</strong>.</div>
+          </div>
+
+          <div class="quiz-card">
+            <p class="font-bold mb-2">6. Pada WDS dynamic, apakah AP meneruskan MAC client end-to-end sehingga terlihat oleh remote AP?</p>
+            <ol class="list-decimal pl-5 mb-3">
+              <li>Ya, WDS meneruskan frame L2 (MAC) end-to-end.</li>
+              <li>Tidak, WDS hanya meneruskan IP (L3).</li>
+            </ol>
+            <button type="button" onclick="toggleAnswer('pq6')" aria-controls="pq6" aria-expanded="false" class="quiz-btn">Lihat Jawaban</button>
+            <div id="pq6" class="answer-box hidden">Jawaban: 1) <strong>Ya</strong>. Dengan WDS (atau station-wds), MAC client dapat diteruskan L2 lewat link wireless.</div>
+          </div>
+
+          <div class="quiz-card">
+            <p class="font-bold mb-2">7. Pada RouterOS, perintah mana digunakan untuk menambahkan bridge?</p>
+            <ol class="list-decimal pl-5 mb-3">
+              <li>/interface bridge add name=BR1</li>
+              <li>/ip bridge add name=BR1</li>
+              <li>/bridge add BR1</li>
+            </ol>
+            <button type="button" onclick="toggleAnswer('pq7')" aria-controls="pq7" aria-expanded="false" class="quiz-btn">Lihat Jawaban</button>
+            <div id="pq7" class="answer-box hidden">Jawaban: 1) <strong>/interface bridge add name=BR1</strong>.</div>
+          </div>
+
+          <div class="quiz-card">
+            <p class="font-bold mb-2">8. Jika dua route memiliki prefix sama dan distance sama, apa parameter berikutnya yang biasanya dipakai untuk memilih?</p>
+            <ol class="list-decimal pl-5 mb-3">
+              <li>Prefix length</li>
+              <li>Metric / cost (mis. OSPF cost)</li>
+              <li>MAC address</li>
+            </ol>
+            <button type="button" onclick="toggleAnswer('pq8')" aria-controls="pq8" aria-expanded="false" class="quiz-btn">Lihat Jawaban</button>
+            <div id="pq8" class="answer-box hidden">Jawaban: 2) <strong>Metric / cost</strong>. Jika distance sama, protokol biasanya menggunakan metric / cost untuk memilih rute terbaik.</div>
+          </div>
+
+          <div class="quiz-card">
+            <p class="font-bold mb-2">9. Default administrative distance untuk OSPF adalah ...</p>
+            <button type="button" onclick="toggleAnswer('er1')" aria-controls="er1" aria-expanded="false" class="quiz-btn">Lihat Jawaban</button>
+            <div id="er1" class="answer-box hidden">110</div>
+          </div>
+          <div class="quiz-card">
+            <p class="font-bold mb-2">10. Apa arti Longest Prefix Match dalam routing?</p>
+            <button type="button" onclick="toggleAnswer('er2')" aria-controls="er2" aria-expanded="false" class="quiz-btn">Lihat Jawaban</button>
+            <div id="er2" class="answer-box hidden">Rute paling spesifik (prefix terpanjang) menang walau administrative distance lebih tinggi.</div>
+          </div>
+          <div class="quiz-card">
+            <p class="font-bold mb-2">11. Perintah menambahkan default route di RouterOS?</p>
+            <button type="button" onclick="toggleAnswer('er3')" aria-controls="er3" aria-expanded="false" class="quiz-btn">Lihat Jawaban</button>
+            <div id="er3" class="answer-box hidden">/ip route add dst-address=0.0.0.0/0 gateway=192.168.1.1</div>
+          </div>
+        </div>
+        <footer class="mt-12 text-center text-gray-400 text-sm pb-8"><p>&copy; 2026 MikroTik Master. Materi Pendidikan Jaringan Komputer.</p></footer>
+      </main>
+    </div>
+  </body>
+</html>
